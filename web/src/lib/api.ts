@@ -516,6 +516,7 @@ const PROVIDER_DOMAINS: Record<string, string> = {
   "Undi95": "undi95.com",
   "Relace": "relace.ai",
   "Replicate": "replicate.com",
+  "Berget": "berget.ai",
 };
 
 export function providerFaviconUrl(provider: string): string {

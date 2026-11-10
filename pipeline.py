@@ -1188,6 +1188,148 @@ def fetch_sambanova_direct():
 
 
 # ============================================
+# BERGET AI DIRECT API CONNECTOR (Swedish EU-sovereign host)
+# ============================================
+
+BERGET_API = "https://api.berget.ai/v1/models"
+FX_URL_EUR = "https://open.er-api.com/v6/latest/EUR"
+
+# Fallback EUR->USD (1 EUR = this many USD). Refreshed at scrape time from
+# ExchangeRate-API; if that fetch fails we keep this. Checked Nov 2026.
+EUR_USD_FALLBACK = 1.1205
+
+
+def _fetch_eur_usd(timeout: int = 12) -> float:
+    """Fetch current EUR->USD rate, falling back to a stored constant."""
+    try:
+        r = requests.get(FX_URL_EUR, timeout=timeout, headers={"User-Agent": "InferenceIndexer/1.0 (pricing bot)"})
+        r.raise_for_status()
+        d = r.json()
+        usd = d.get("rates", {}).get("USD")
+        if isinstance(usd, (int, float)) and usd > 0:
+            print(f"  Berget FX: 1 EUR = {usd} USD (live)")
+            return float(usd)
+    except Exception as e:
+        print(f"  Berget FX fetch failed ({e}); using fallback rate")
+    return EUR_USD_FALLBACK
+
+
+def fetch_berget_direct():
+    """Fetch model catalog and pricing directly from Berget AI's API.
+
+    Berget AI (berget.ai) is a Swedish inference provider: EU-only hardware,
+    Swedish jurisdiction, zero data retention. OpenAI-compatible API, no auth
+    on the public /v1/models endpoint, per-model pricing included.
+
+    Pricing is in EUR per M token (chat/embeddings/rerank) or EUR per second
+    (speech-to-text). STT is EXCLUDED: per-second audio pricing does not fit
+    the $/M token index (same scope rule as the Makernice rejection) and a
+    per-second -> per-token conversion would require an assumed throughput.
+    Models in `eval` lifecycle are also skipped until they go stable.
+
+    Returns (endpoints, new_models).
+    """
+    print(f"[{datetime.now(timezone.utc).isoformat()}] Fetching Berget AI direct API...")
+
+    try:
+        resp = requests.get(BERGET_API, timeout=30, headers={"User-Agent": "InferenceIndexer/1.0 (pricing bot)"})
+        resp.raise_for_status()
+        data = resp.json()
+        models = data.get("data", [])
+        print(f"  Berget API returned {len(models)} models")
+    except Exception as e:
+        print(f"  ERROR fetching Berget API: {e}")
+        return [], []
+
+    rate = _fetch_eur_usd()
+    endpoints = []
+    new_models = []
+    skipped = 0
+
+    for m in models:
+        model_id = m.get("id", "")
+        if not model_id:
+            continue
+
+        # Only stable models get endpoint rows; eval-stage models stay out
+        # of the index (prices/availability can churn during evaluation).
+        if m.get("lifecycle_state") not in (None, "stable"):
+            skipped += 1
+            continue
+
+        model_type = m.get("model_type", "text")
+        if model_type == "speech-to-text":
+            # Per-second audio pricing: out of token-index scope, excluded
+            # entirely (no endpoint, no model row).
+            skipped += 1
+            continue
+
+        pricing = m.get("pricing", {})
+        try:
+            input_eur = float(pricing.get("input", 0))
+            output_eur = float(pricing.get("output", 0))
+        except (ValueError, TypeError):
+            skipped += 1
+            continue
+
+        # EUR -> USD
+        input_usd = input_eur * rate
+        output_usd = output_eur * rate
+        if input_usd <= 0 and output_usd <= 0:
+            skipped += 1
+            continue
+        input_price = round(input_usd, 6)
+        output_price = round(output_usd, 6)
+        blended = round((BLENDED_INPUT_WEIGHT * input_price) + (BLENDED_OUTPUT_WEIGHT * output_price), 6)
+
+        # Canonical lowercase id; org twins (zai-org/ -> z-ai/) are remapped
+        # downstream by upsert_venice_models via model_aliases/ORG_CANONICAL.
+        canonical_id = canonical_model_id(model_id)
+
+        endpoints.append({
+            "endpoint_provider": "Berget",
+            "model_id": canonical_id,
+            "input_price_per_m": input_price,
+            "output_price_per_m": output_price,
+            "blended_price_per_m": blended,
+            "context_length": None,  # not exposed by Berget's API
+            "source": "berget_direct",
+            "raw_data": {
+                "berget_id": model_id,
+                "owned_by": m.get("owned_by"),
+                "hosting_type": "self-hosted",
+                "quantization": m.get("quantization"),
+                "currency": pricing.get("currency"),
+                "unit": pricing.get("unit"),
+                "model_type": model_type,
+                "lifecycle_state": m.get("lifecycle_state"),
+                "fx_rate_eur_usd": rate,
+                "status_latency_ms": (m.get("status") or {}).get("latency"),
+                "tokens_per_second": (m.get("status") or {}).get("tokens_per_second"),
+            },
+        })
+
+        if model_type == "embedding":
+            modality = "embedding"
+        elif model_type == "rerank":
+            modality = "reranker"
+        else:
+            modality = "text"
+
+        new_models.append({
+            "model_id": canonical_id,
+            "name": (m.get("name") or model_id.split("/")[-1]).replace("-", " "),
+            "provider": "Berget",
+            "context_length": None,
+            "is_reasoning": False,
+            "modality": modality,
+        })
+
+    print(f"  Models with pricing: {len(endpoints)}, Skipped: {skipped}")
+    return endpoints, new_models
+
+
+# ============================================
 # INFERENCE.NET DIRECT API CONNECTOR
 # ============================================
 
@@ -3699,6 +3841,12 @@ def main():
     if sambanova_endpoints:
         endpoint_data.extend(sambanova_endpoints)
         print(f"  SambaNova direct: {len(sambanova_endpoints)} endpoints added")
+
+    # Berget AI direct (Swedish EU-sovereign host, EUR pricing, no auth)
+    berget_endpoints, berget_new_models = fetch_berget_direct()
+    if berget_endpoints:
+        endpoint_data.extend(berget_endpoints)
+        print(f"  Berget direct: {len(berget_endpoints)} endpoints added")
     
     # Fetch Jina direct API (hourly - one HTTP call, no auth)
     jina_endpoints, jina_new_models = fetch_jina_direct()
@@ -3869,6 +4017,8 @@ def main():
             upsert_venice_models(conn, novita_new_models, priced)
         if sambanova_endpoints:
             upsert_venice_models(conn, sambanova_new_models, priced)
+        if berget_new_models:
+            upsert_venice_models(conn, berget_new_models, priced)
         if jina_endpoints:
             upsert_venice_models(conn, jina_new_models, priced)
         if infernet_endpoints:

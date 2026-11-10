@@ -246,6 +246,7 @@ def main():
         "sarvam_direct": 1,
         "tensorx_direct": 5,
         "engy_direct": 1,
+        "berget_direct": 4,
     }
     cur.execute("""
         SELECT source, COUNT(DISTINCT model_id) AS n_models
