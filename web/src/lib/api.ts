@@ -374,8 +374,8 @@ export interface EmbeddingModel {
   model_id: string;
   name: string;
   provider: string;
-  context_length: number;
-  embedding_dimensions: number;
+  context_length: number | null;
+  embedding_dimensions: number | null;
   creator_country: string | null;
   input_price_per_m: number;
   fetched_at: string;

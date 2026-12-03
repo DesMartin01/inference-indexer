@@ -769,7 +769,7 @@ async def get_sit_history(
 @app.get("/v1/models")
 async def get_models(
     request: Request,
-    tier: Optional[str] = Query(None, regex="^(frontier|standard|budget|micro)$"),
+    tier: Optional[str] = Query(None, regex="^(composite|frontier|standard|budget|micro|spread|zdr|eu)$"),
     provider: Optional[str] = Query(None),
     search: Optional[str] = Query(None, max_length=120, description="Text search on model id and name"),
     sort: str = Query("sit_adjusted_price", regex="^(blended|input|output|sit_score|sit_adjusted_price)$"),
@@ -777,7 +777,12 @@ async def get_models(
     offset: int = Query(0, ge=0),
     authorization: Optional[str] = Header(None)
 ):
-    """Returns all tracked models with current pricing."""
+    """Returns all tracked models with current pricing.
+
+    tier=zdr / tier=eu are compatibility aliases (PRD-II-v2 Phase 0):
+    zdr -> only models with at least one verified default/self_serve ZDR endpoint
+    eu  -> only models with at least one endpoint on an EU-sovereign provider
+    """
     api_user = get_api_user(authorization)
     limits = check_rate_limit(api_user, is_ssr=_is_ssr_request(request))
     
@@ -825,8 +830,30 @@ async def get_models(
     params = []
     
     if tier:
-        query += " AND m.tier = %s"
-        params.append(tier)
+        # tier=zdr / tier=eu alias filters (Phase 0 fix for the 422s).
+        # Both resolve against provider flags so the constraint matches what
+        # the provider-level flag actually says (same data the homepage uses).
+        if tier == "zdr":
+            query += """ AND EXISTS (
+                SELECT 1 FROM model_endpoints me2
+                JOIN providers p2 ON me2.endpoint_provider = p2.name
+                WHERE me2.model_id = m.id
+                  AND p2.is_zdr = TRUE
+                  AND me2.blended_price_per_m > 0
+                  AND COALESCE(me2.raw_data->>'service_tier','') NOT IN ('flex','priority','ultrafast','spot','fast','us')
+            )"""
+        elif tier == "eu":
+            query += """ AND EXISTS (
+                SELECT 1 FROM model_endpoints me2
+                JOIN providers p2 ON me2.endpoint_provider = p2.name
+                WHERE me2.model_id = m.id
+                  AND p2.is_eu_sovereign = TRUE
+                  AND me2.blended_price_per_m > 0
+                  AND COALESCE(me2.raw_data->>'service_tier','') NOT IN ('flex','priority','ultrafast','spot','fast','us')
+            )"""
+        else:
+            query += " AND m.tier = %s"
+            params.append(tier)
     
     if provider:
         query += " AND m.provider ILIKE %s"
@@ -2827,7 +2854,135 @@ async def get_model(
         })
     api_user = get_api_user(authorization)
     limits = check_rate_limit(api_user, is_ssr=_is_ssr_request(request))
-    
+    headers = get_rate_limit_headers(api_user, limits)
+
+    # ---- Fast path (PRD-II-v2 Phase 0): mv_model_detail matview ----
+    # One indexed matview row replaces the legacy 6-query path (latest_prices
+    # join + per-tier ranking scan + sit_index lookups + change windows).
+    # Falls back to the legacy queries below if the row is missing or the
+    # matview lags (freshness guard: fetched_at within 26h).
+    try:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT model_id, name, provider, tier, context_length, aa_index_score,
+                   modality, tokenizer, is_reasoning, created_at, description,
+                   input_price_per_m, output_price_per_m, blended_price_per_m,
+                   sit_score, reasoning_multiplier, sit_adjusted_price,
+                   source, fetched_at, source_count,
+                   tier_rank, tier_total, tier_median_price, composite_price,
+                   change_24h, change_7d
+            FROM mv_model_detail
+            WHERE model_id = %s
+              AND fetched_at > NOW() - INTERVAL '26 hours'
+        """, (model_id,))
+        mrow = cur.fetchone()
+        cur.close()
+        conn.close()
+        if mrow:
+            blended_mv = mrow[13]
+            reasoning_multiplier_mv = mrow[15] if mrow[15] else 1.0
+            sit_adjusted_mv = mrow[16]
+            tier_median = mrow[22] if mrow[22] else None
+            composite_price = mrow[23] if mrow[23] else None
+            comparisons_mv = {}
+            if tier_median and tier_median > 0 and blended_mv is not None:
+                comparisons_mv["below_tier_avg_pct"] = round(((tier_median - blended_mv) / tier_median) * 100, 1) if blended_mv < tier_median else 0
+                comparisons_mv["above_tier_avg_pct"] = round(((blended_mv - tier_median) / tier_median) * 100, 1) if blended_mv > tier_median else 0
+            if composite_price and composite_price > 0 and blended_mv is not None:
+                comparisons_mv["above_composite_pct"] = round(((blended_mv - composite_price) / composite_price) * 100, 1) if blended_mv > composite_price else 0
+
+            # Cached pricing + batch variant: cheap single-row lookups kept
+            cached_pricing = None
+            batch_pricing = None
+            conn2 = None
+            cur2 = None
+            try:
+                conn2 = get_db()
+                cur2 = conn2.cursor()
+                cur2.execute("""
+                    SELECT raw_data FROM price_snapshots
+                    WHERE model_id = %s ORDER BY fetched_at DESC LIMIT 1
+                """, (model_id,))
+                raw_row = cur2.fetchone()
+                if raw_row and raw_row[0]:
+                    import json as _json
+                    raw = raw_row[0]
+                    if isinstance(raw, str):
+                        raw = _json.loads(raw)
+                    pricing = raw.get("pricing", {}) if raw else {}
+                    cache_read = pricing.get("input_cache_read")
+                    cache_write = pricing.get("input_cache_write")
+                    if cache_read:
+                        cached_pricing = {
+                            "cache_read_per_m": round(float(cache_read) * 1_000_000, 6),
+                            "cache_write_per_m": round(float(cache_write) * 1_000_000, 6) if cache_write else None,
+                            "cache_discount_pct": round((1 - float(cache_read) / float(pricing.get("prompt", 1))) * 100, 1) if float(pricing.get("prompt", 0)) > 0 else None,
+                        }
+                cur2.execute("""
+                    SELECT lp.input_price_per_m, lp.output_price_per_m, lp.blended_price_per_m
+                    FROM models m
+                    JOIN latest_prices lp ON m.id = lp.model_id
+                    WHERE m.id = %s AND m.is_active = TRUE
+                """, (model_id + ":batch",))
+                batch_row = cur2.fetchone()
+                if batch_row and batch_row[2] and batch_row[2] > 0:
+                    batch_pricing = {
+                        "input_price_per_m": batch_row[0],
+                        "output_price_per_m": batch_row[1],
+                        "blended_price_per_m": batch_row[2],
+                        "discount_pct": round((1 - batch_row[2] / blended_mv) * 100, 1) if blended_mv and blended_mv > 0 else None,
+                    }
+            except Exception:
+                pass
+            finally:
+                if cur2 is not None:
+                    try: cur2.close()
+                    except: pass
+                if conn2 is not None:
+                    try: conn2.close()
+                    except: pass
+
+            return JSONResponse(
+                content={
+                    "model_id": mrow[0],
+                    "name": mrow[1],
+                    "provider": mrow[2],
+                    "tier": mrow[3],
+                    "context_length": mrow[4],
+                    "aa_index_score": mrow[5],
+                    "modality": mrow[6],
+                    "tokenizer": mrow[7],
+                    "is_reasoning": mrow[8],
+                    "description": mrow[10],
+                    "date_added": mrow[9].isoformat() if mrow[9] else None,
+                    "input_price_per_m": mrow[11],
+                    "output_price_per_m": mrow[12],
+                    "blended_price_per_m": blended_mv,
+                    "sit_score": mrow[14],
+                    "reasoning_multiplier": reasoning_multiplier_mv,
+                    "sit_adjusted_price": sit_adjusted_mv,
+                    "change_24h": mrow[24],
+                    "change_7d": mrow[25],
+                    "tier_average_price": round(tier_median, 4) if tier_median else None,
+                    "tier_rank": mrow[20],
+                    "tier_total_models": mrow[21],
+                    "comparisons": comparisons_mv,
+                    "source": mrow[17] if mrow[17] else "aggregator",
+                    "source_count": mrow[19] if mrow[19] else 1,
+                    "cached_pricing": cached_pricing,
+                    "batch_pricing": batch_pricing,
+                    "fetched_at": mrow[18].isoformat() if mrow[18] else None,
+                },
+                headers=headers
+            )
+    except HTTPException:
+        raise
+    except Exception:
+        # Matview unavailable or lagging: fall through to the legacy path below.
+        pass
+
+    # ---- Legacy path (fallback) ----
     conn = get_db()
     cur = conn.cursor()
     
@@ -2911,7 +3066,7 @@ async def get_model(
     cur.close()
     conn.close()
 
-    headers = get_rate_limit_headers(api_user, limits)
+    # headers already computed at the top of this handler (fast path shares it)
 
     # Extract cached pricing from raw_data if available
     cached_pricing = None
@@ -2998,6 +3153,196 @@ async def get_model(
         },
         headers=headers
     )
+
+# ============================================
+# TRUST, COMPLIANCE & ALERTS (PRD-II-v2 Phase 1)
+# ============================================
+
+@app.get("/v1/trust/events")
+async def trust_events(
+    request: Request,
+    limit: int = Query(10, ge=1, le=50),
+    event_type: Optional[str] = Query(None, regex="^(dpa_diff|zdr_change|fidelity_drop|host_added|model_added)$"),
+    authorization: Optional[str] = Header(None)
+):
+    """Returns recently published trust & fidelity changelog events (public)."""
+    api_user = get_api_user(authorization)
+    limits = check_rate_limit(api_user, is_ssr=_is_ssr_request(request))
+    conn = get_db()
+    cur = conn.cursor()
+    query = """
+        SELECT id, event_type, provider_name, model_id, title, summary,
+               severity, source_url, event_date, published_at
+        FROM trust_events
+        WHERE status = 'published'
+    """
+    params = []
+    if event_type:
+        query += " AND event_type = %s"
+        params.append(event_type)
+    query += " ORDER BY event_date DESC LIMIT %s"
+    params.append(limit)
+    cur.execute(query, params)
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    events = []
+    for r in rows:
+        events.append({
+            "id": r[0],
+            "event_type": r[1],
+            "provider_name": r[2],
+            "model_id": r[3],
+            "title": r[4],
+            "summary": r[5],
+            "severity": r[6],
+            "source_url": r[7],
+            "event_date": r[8].isoformat() if r[8] else None,
+            "published_at": r[9].isoformat() if r[9] else None,
+        })
+    return JSONResponse(
+        content={"count": len(events), "events": events},
+        headers={"Cache-Control": "public, max-age=300"}
+    )
+
+
+@app.get("/v1/providers/{provider_name}/compliance")
+async def provider_compliance_endpoint(
+    provider_name: str,
+    request: Request,
+    authorization: Optional[str] = Header(None)
+):
+    """Full audited compliance dossier + 7d latency/uptime summary for one provider."""
+    api_user = get_api_user(authorization)
+    limits = check_rate_limit(api_user, is_ssr=_is_ssr_request(request))
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT provider_name, tier, entity_country, eu_entity, regions, zdr_mode,
+               abuse_log_days, caching_breaks_zdr, forwarding_carveout, training_default,
+               soc2_type2, iso27001, hipaa_baa, hds_certified, intermediary_chain,
+               onboarding_friction, console_keys_url, openrouter_provider_slug,
+               exact_clause_quote, zdr_exceptions, source_urls, vercel_audited_zdr_url,
+               human_verified, verified_by, verified_at, updated_at
+        FROM provider_compliance
+        WHERE provider_name = %s
+    """, (provider_name,))
+    row = cur.fetchone()
+    if not row:
+        cur.close()
+        conn.close()
+        raise HTTPException(status_code=404, detail={
+            "error": {
+                "code": "not_found",
+                "message": f"No audited compliance dossier for provider '{provider_name}'. Providers not yet in the Audited Tier 1 list have no dossier.",
+            }
+        })
+
+    # 7d probe summary (same shape as provider detail quality data)
+    cur.execute("""
+        SELECT
+            COUNT(*) AS total_probes,
+            COUNT(*) FILTER (WHERE success = TRUE) AS successful,
+            ROUND(AVG(ttft_ms) FILTER (WHERE success = TRUE AND ttft_ms IS NOT NULL)::numeric, 0) AS avg_ttft_ms,
+            COUNT(*) FILTER (WHERE success = TRUE) * 100.0 / NULLIF(COUNT(*), 0) AS success_rate,
+            MAX(probed_at) AS last_probe
+        FROM provider_latency_snapshots
+        WHERE provider = %s AND probed_at >= NOW() - INTERVAL '7 days'
+    """, (provider_name,))
+    qrow = cur.fetchone()
+    cur.close()
+    conn.close()
+    assert qrow is not None  # aggregate query always returns one row
+
+    dossier = {
+        "provider_name": row[0],
+        "tier": row[1],
+        "entity_country": row[2],
+        "eu_entity": row[3],
+        "regions": row[4] or [],
+        "zdr_mode": row[5],
+        "abuse_log_days": row[6],
+        "caching_breaks_zdr": row[7],
+        "forwarding_carveout": row[8],
+        "training_default": row[9],
+        "certifications": {
+            "soc2_type2": row[10],
+            "iso27001": row[11],
+            "hipaa_baa": row[12],
+            "hds": row[13],
+        },
+        "intermediary_chain": row[14],
+        "onboarding_friction": row[15],
+        "console_keys_url": row[16],
+        "openrouter_provider_slug": row[17],
+        "receipt": {
+            "exact_clause_quote": row[18],
+            "zdr_exceptions": row[19],
+            "source_urls": row[20] if row[20] else [],
+            "vercel_audited_zdr_url": row[21],
+            "human_verified": row[22],
+            "verified_by": row[23],
+            "verified_at": row[24].isoformat() if row[24] else None,
+            "updated_at": row[25].isoformat() if row[25] else None,
+        },
+        "telemetry_7d": {
+            "total_probes": qrow[0] or 0,
+            "successful_probes": qrow[1] or 0,
+            "avg_ttft_ms": float(qrow[2]) if qrow[2] else None,
+            "success_rate": round(float(qrow[3]), 1) if qrow[3] else None,
+            "last_probe": qrow[4].isoformat() if qrow[4] else None,
+        },
+        "disclaimer": "Informational audit sourced from provider legal documents. Not legal advice.",
+    }
+    return JSONResponse(
+        content=dossier,
+        headers={"Cache-Control": "public, max-age=300"}
+    )
+
+
+@app.post("/v1/alerts/subscribe")
+async def alerts_subscribe(request: Request):
+    """Early-access DPA/drift alert signup (Phase 1 validation capture)."""
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail={
+            "error": {"code": "invalid_body", "message": "JSON body required with an 'email' field."}
+        })
+    email = (body.get("email") or "").strip().lower()
+    source_page = (body.get("source_page") or "/")[:120]
+    if not email or "@" not in email or "." not in email.split("@")[-1] or len(email) > 320:
+        raise HTTPException(status_code=422, detail={
+            "error": {"code": "invalid_email", "message": "A valid email address is required."}
+        })
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            INSERT INTO trust_alert_subscribers (email, source_page)
+            VALUES (%s, %s)
+            ON CONFLICT (email) DO UPDATE SET source_page = EXCLUDED.source_page
+            RETURNING (xmax = 0) AS inserted
+        """, (email, source_page))
+        res = cur.fetchone()
+        inserted = bool(res[0]) if res is not None else True
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        cur.close()
+        conn.close()
+        raise HTTPException(status_code=500, detail={
+            "error": {"code": "subscribe_failed", "message": "Could not save subscription. Try again later."}
+        })
+    cur.close()
+    conn.close()
+    return JSONResponse(content={
+        "ok": True,
+        "message": "Subscribed. You will receive the weekly verified DPA & drift digest.",
+        "already_subscribed": not inserted,
+    })
+
 
 # ============================================
 # RAW DATA EXPORT

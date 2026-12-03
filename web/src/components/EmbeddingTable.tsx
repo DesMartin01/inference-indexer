@@ -81,9 +81,9 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
         case "provider":
           return a.provider.localeCompare(b.provider) * sign;
         case "dims":
-          return (a.embedding_dimensions - b.embedding_dimensions) * sign;
+          return ((a.embedding_dimensions ?? 0) - (b.embedding_dimensions ?? 0)) * sign;
         case "context":
-          return (a.context_length - b.context_length) * sign;
+          return ((a.context_length ?? 0) - (b.context_length ?? 0)) * sign;
         case "price":
           return (a.input_price_per_m - b.input_price_per_m) * sign;
         case "c24":
@@ -371,7 +371,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       fontFamily: "var(--font-jetbrains-mono), monospace",
                     }}
                   >
-                    {m.embedding_dimensions != null ? m.embedding_dimensions.toLocaleString() : "-"}
+                    {m.embedding_dimensions ? m.embedding_dimensions.toLocaleString() : "—"}
                   </div>
 
                   {/* Max Context */}
@@ -387,7 +387,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       fontFamily: "var(--font-jetbrains-mono), monospace",
                     }}
                   >
-                    {m.context_length != null ? m.context_length.toLocaleString() : "-"}
+                    {m.context_length ? m.context_length.toLocaleString() : "—"}
                   </div>
 
                   {/* $/M tokens (3 decimal places) */}
