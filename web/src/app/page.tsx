@@ -29,20 +29,24 @@ const COVERAGE_ROSTER = [
 
 const SPEC_LEDGER = [
   {
-    title: "Effective task cost",
-    body: "Effective cost per solved task from deterministic, code-graded evals. No benchmark score is divided into price: the metric is what solving your workload actually costs. Evals are in live data collection now.",
+    name: "Effective task cost",
+    body: "Effective cost per solved task from deterministic, code-graded evals. No benchmark score is divided into price: the metric is what solving your workload actually costs.",
+    proof: "Evals in live collection",
   },
   {
-    title: "Host quality, latency and fidelity",
+    name: "Host quality, latency and fidelity",
     body: "Live TTFT and uptime probes on every audited host, plus daily cross-host fidelity canaries that flag a host whose pass rate drops against the reference checkpoint of the same open weights.",
+    proof: "Probes hourly to 6h",
   },
   {
-    title: "Audited privacy and geography",
+    name: "Audited privacy and geography",
     body: "Human-verified DPA dossiers per provider: ZDR posture, retention windows, forwarding carve-outs, EU entity vs EU-hosted, with exact clause quotes and primary-source links.",
+    proof: "15 dossiers, receipts",
   },
   {
-    title: "Security and zero-friction switching",
+    name: "Security and zero-friction switching",
     body: "Certifications, intermediary chain (direct vs hyperscaler vs router), and copy-paste switch recipes for every recommendation: a two-line Direct SDK drop-in, an OpenRouter host pin, or LiteLLM YAML.",
+    proof: "0% router commission",
   },
 ];
 
@@ -94,7 +98,6 @@ export default async function HomePage() {
   for (const d of rosterDossiers) {
     dossierRecord[d.provider_name] = d;
   }
-
   const frontierPricePerM: number | null = null;
 
   const [trustEvents, sit, matrixModels] = await Promise.all([
@@ -109,15 +112,18 @@ export default async function HomePage() {
   const presentTiers = tierOrder.filter((t) => sitTiers[t]);
 
   const fmtMoney = (v: number) => (v >= 1 ? `$${v.toFixed(2)}` : `$${v.toFixed(3)}`);
-  const fmtChange = (v?: number) =>
-    v === undefined ? "n/a" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+  const fmtDelta = (v: number | undefined) => {
+    if (v === undefined || v === null) return "n/a";
+    return `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+  };
 
   return (
     <>
       <Header />
-      <main className="hp-main">
+      <main>
+        {/* Hero */}
         <section className="hero">
-          <div className="container">
+          <div className="ii-container">
             <div className="hero-head">
               <h1 className="hero-title">Verify AI inference before you ship it.</h1>
               <p className="hero-sub">
@@ -148,129 +154,206 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="workbench-section">
-          <div className="container">
+        {/* Recommender Workbench: pre-loaded on first paint */}
+        <section className="section">
+          <div className="ii-container">
             <WorkbenchPanel dossiers={dossierRecord} frontierPricePerM={frontierPricePerM} />
           </div>
         </section>
 
+        {/* Coverage strip */}
         <section className="coverage-strip">
-          <div className="container coverage-inner-pad">
-            <div className="coverage-caption">Audited hosts, human-verified dossiers:</div>
-            <div className="coverage-tags">
+          <div className="ii-container coverage-inner">
+            <div className="coverage-title">Audited hosts, human-verified dossiers</div>
+            <div className="coverage-names">
               {rosterDossiers.map((d) => (
                 <Link
                   key={d.provider_name}
                   href={`/providers/${encodeURIComponent(d.provider_name)}`}
-                  className="tag"
                 >
                   {d.provider_name}
-                  <span className="coverage-iso">{d.entity_country}</span>
+                  <span className="coverage-region">{d.entity_country}</span>
                 </Link>
               ))}
             </div>
           </div>
         </section>
 
+        {/* Specification Ledger */}
         <section className="spec-ledger">
-          <div className="container ledger-inner-pad">
-            <h2 className="section-title">What we verify</h2>
-            <div className="ledger-rows">
-              {SPEC_LEDGER.map((row) => (
-                <div key={row.title} className="ledger-row">
-                  <div className="ledger-title">{row.title}</div>
-                  <div className="ledger-body">{row.body}</div>
-                </div>
-              ))}
+          {SPEC_LEDGER.map((row) => (
+            <div key={row.name} className="spec-row">
+              <div className="spec-name">{row.name}</div>
+              <div className="spec-body">{row.body}</div>
+              <div className="spec-proof">
+                <span className="spec-metric">{row.proof}</span>
+              </div>
             </div>
-          </div>
+          ))}
         </section>
 
-        <section className="matrix-section">
-          <div className="container">
-            <h2 className="section-title">Same model weights. Different host reality.</h2>
+        {/* Cross-Host Matrix */}
+        <section className="section">
+          <div className="ii-container">
+            <div className="section-head">
+              <div>
+                <h2 className="section-title">Same model weights. Different host reality.</h2>
+                <p className="section-desc">
+                  Every audited host of the same open weights, side by side: price,
+                  jurisdiction, ZDR mode, latency, and canary fidelity.
+                </p>
+              </div>
+            </div>
             <CrossHostMatrix models={matrixModels} />
           </div>
         </section>
 
-        <section className="trust-log-section">
-          <div className="container">
-            <div className="trust-log-grid">
-              <div className="trust-log-panel">
-                <h2 className="section-title">Weekly trust log</h2>
-                {trustEvents.length > 0 ? (
-                  <div className="trust-log-rows">
-                    {trustEvents.map((ev) => (
-                      <div key={ev.id} className="trust-log-row">
-                        <span className={`trust-sev trust-sev-${ev.severity}`}>
-                          {ev.severity}
-                        </span>
-                        <span className="trust-log-title">{ev.title}</span>
-                        <span className="trust-log-date">
-                          {(ev.published_at || ev.event_date || "").slice(0, 10)}
+        {/* Trust Log + SIT card */}
+        <section className="section">
+          <div className="ii-container radar-grid">
+            <div>
+              <div className="section-head">
+                <div>
+                  <h2 className="section-title">Weekly trust log</h2>
+                  <p className="section-desc">
+                    Published diffs and drift events. The daily DPA watcher flags every
+                    change; a human verifies each before it lands here.
+                  </p>
+                </div>
+              </div>
+              {trustEvents.length > 0 ? (
+                <div className="log-list">
+                  {trustEvents.map((ev) => (
+                    <div key={ev.id} className="log-item">
+                      <div className="log-date">
+                        {(ev.published_at || ev.event_date || "").slice(0, 10)}
+                      </div>
+                      <div>
+                        <div className="log-title">{ev.title}</div>
+                        <div className="log-desc">{ev.summary}</div>
+                      </div>
+                      <span className={`tag tag-${ev.severity === "critical" || ev.severity === "warn" ? "warn" : "ok"}`}>
+                        {ev.severity}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="log-empty">
+                  No published events yet. The daily DPA diff watcher is live: when a
+                  provider edits its DPA or drops ZDR, the verified diff lands here with
+                  receipts.
+                </p>
+              )}
+            </div>
+            <div className="sit-panel">
+              <div>
+                <div className="sit-label">Standard Inference Token</div>
+                {sitComposite ? (
+                  <>
+                    <div className="sit-headline">
+                      <span className="num">${fmtMoney(sitComposite.price_per_m)}</span>
+                      <span className="sit-unit">/ 1M blended</span>
+                    </div>
+                    <p className="sit-explain">
+                      The median Standard-tier blended price across {sitComposite.models}{" "}
+                      models from {sitComposite.providers} providers. Full methodology
+                      tracks every tier daily.
+                    </p>
+                    <div className="sit-deltas">
+                      <div>
+                        <span className="delta-k">24h</span>
+                        <span className={`delta-v num${(sitComposite.change_24h ?? 0) < 0 ? " up" : ""}`}>
+                          {fmtDelta(sitComposite.change_24h)}
                         </span>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="trust-log-empty">
-                    No published events yet. The daily DPA diff watcher is live, and every
-                    verified change gets logged here with receipts.
-                  </p>
-                )}
-              </div>
-              <div className="sit-card">
-                <h3 className="sit-title">Standard Inference Token</h3>
-                {sitComposite ? (
-                  <div className="sit-body">
-                    <span className="sit-price num">
-                      ${fmtMoney(sitComposite.price_per_m)}
-                    </span>
-                    <span className="sit-sub">
-                      per 1M blended tokens across {sitComposite.models} models
-                    </span>
-                    <div className="sit-tiers">
-                      {presentTiers.map((t) => (
-                        <div key={t} className="sit-tier-row">
-                          <span className="sit-tier-name">{t}</span>
-                          <span className="sit-tier-price num">
-                            ${fmtMoney(sitTiers[t].price_per_m)}
-                          </span>
-                          <span className="sit-tier-delta num">
-                            {fmtChange(sitTiers[t].change_24h)}
-                          </span>
-                        </div>
-                      ))}
+                      <div>
+                        <span className="delta-k">7d</span>
+                        <span className={`delta-v num${(sitComposite.change_7d ?? 0) < 0 ? " up" : ""}`}>
+                          {fmtDelta(sitComposite.change_7d)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="delta-k">30d</span>
+                        <span className={`delta-v num${(sitComposite.change_30d ?? 0) < 0 ? " up" : ""}`}>
+                          {fmtDelta(sitComposite.change_30d)}
+                        </span>
+                      </div>
                     </div>
-                    <Link href="/methodology" className="sit-methodology">
-                      How the index is built
-                    </Link>
-                  </div>
+                  </>
                 ) : (
-                  <span className="sit-sub">Index data unavailable right now.</span>
+                  <p className="sit-explain">Index data unavailable right now.</p>
                 )}
               </div>
+              {presentTiers.length > 0 && (
+                <div className="sit-tiers">
+                  {presentTiers.map((t) => (
+                    <div key={t} className="sit-tier-row">
+                      <span className="sit-label">{t}</span>
+                      <span className="sit-headline" style={{ fontSize: "18px" }}>
+                        <span className="num">${fmtMoney(sitTiers[t].price_per_m)}</span>
+                        <span className="sit-unit">/M</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Link href="/methodology" className="setup-link">
+                How the index is built
+              </Link>
             </div>
           </div>
         </section>
 
-        <section className="dev-code-section">
-          <div className="container">
-            <h2 className="section-title">API and MCP</h2>
+        {/* API & MCP */}
+        <section className="section">
+          <div className="ii-container dev-grid">
+            <div>
+              <div className="section-head">
+                <div>
+                  <h2 className="section-title">API and MCP</h2>
+                  <p className="section-desc">
+                    The same verified data, queryable: REST endpoints for agents, an MCP
+                    server for tool use, and anonymous keys in one POST.
+                  </p>
+                </div>
+              </div>
+              <ul className="dev-list">
+                <li>
+                  <strong>1,000 requests/day</strong> without a key, 60/min, no signup
+                </li>
+                <li>
+                  <strong>10,000 requests/day</strong> free with an anonymous key
+                </li>
+                <li>
+                  <strong>MCP server</strong> with 10 tools including recommend and explain
+                </li>
+                <li>
+                  <strong>Compliance dossiers</strong> as JSON:{" "}
+                  <code>GET /v1/providers/{"{name}"}/compliance</code>
+                </li>
+              </ul>
+              <Link href="/for-agents" className="btn btn-secondary">
+                Agent integration guide
+              </Link>
+            </div>
             <HomeDevCode />
           </div>
         </section>
 
+        {/* DPA alerts band */}
         <section className="alerts-band">
-          <div className="container alerts-inner-pad">
-            <div className="alerts-copy">
+          <div className="ii-container alerts-grid">
+            <div>
               <h2 className="section-title">DPA and drift alerts</h2>
-              <p className="alerts-sub">
+              <p className="section-desc" style={{ marginTop: "12px" }}>
                 We diff-check every audited provider&apos;s DPA daily. If a provider edits
                 its DPA or drops ZDR, the diff lands here and in your inbox the same day.
               </p>
             </div>
-            <AlertsSignup />
+            <div>
+              <AlertsSignup />
+            </div>
           </div>
         </section>
       </main>
