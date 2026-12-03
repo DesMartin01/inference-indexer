@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: "/embeddings", priority: 0.6, changeFrequency: "daily" as const },
     { url: "/model-type", priority: 0.6, changeFrequency: "monthly" as const },
     { url: "/data-quality", priority: 0.5, changeFrequency: "monthly" as const },
+    { url: "/reports/zdr-audit-dec-2026", priority: 0.7, changeFrequency: "weekly" as const },
     { url: "/about", priority: 0.5, changeFrequency: "monthly" as const },
     { url: "/privacy", priority: 0.3, changeFrequency: "yearly" as const },
     { url: "/terms", priority: 0.3, changeFrequency: "yearly" as const },
