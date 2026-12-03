@@ -180,16 +180,33 @@ export default async function HomePage() {
         </section>
 
         {/* Specification Ledger */}
-        <section className="spec-ledger">
-          {SPEC_LEDGER.map((row) => (
-            <div key={row.name} className="spec-row">
-              <div className="spec-name">{row.name}</div>
-              <div className="spec-body">{row.body}</div>
-              <div className="spec-proof">
-                <span className="spec-metric">{row.proof}</span>
+        <section className="section">
+          <div className="ii-container">
+            <div className="section-head">
+              <div>
+                <h2 className="section-title">Everything a routing decision actually depends on.</h2>
+                <p className="section-desc">
+                  Token price tables ignore retry loops. Provider marketing pages omit
+                  30-day abuse logs. InferenceIndexer measures each endpoint
+                  independently and links every ranking to primary evidence.
+                </p>
               </div>
+              <Link href="/methodology" className="btn btn-secondary">
+                Read full methodology
+              </Link>
             </div>
-          ))}
+            <div className="spec-ledger">
+              {SPEC_LEDGER.map((row) => (
+                <div key={row.name} className="spec-row">
+                  <div className="spec-name">{row.name}</div>
+                  <div className="spec-body">{row.body}</div>
+                  <div className="spec-proof">
+                    <span className="spec-metric">{row.proof}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* Cross-Host Matrix */}
