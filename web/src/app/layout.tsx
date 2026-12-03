@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { getModelCount } from "@/lib/api";
 import { CURRENT_MODEL_COUNT } from "@/lib/counts";
 
-const inter = Inter({
-  variable: "--font-inter",
+// PRD-II-v2 section 9 (locked 2 Dec 2026): IBM Plex Sans carries UI and all
+// numbers (tabular-nums preserved), IBM Plex Mono is code-only. Replaces the
+// previous Inter / JetBrains Mono pairing site-wide via the CSS aliases in
+// globals.css (--font-inter / --font-jetbrains-mono point at these).
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -27,6 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
     `The Standard Inference Token (SIT) is a standardized unit for tracking AI inference prices across providers. ${count} models, updated hourly.`,
   };
 }
+
+// Theme bootstrap: Slate is the default; a saved Daylight preference is
+// applied BEFORE first paint so there is no dark flash. Runs inline in <head>,
+// wrapped in try/catch (localStorage can throw in private-mode browsers).
+const themeScript = `try{var t=localStorage.getItem("ii_theme");if(t==="daylight"||t==="slate"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}`;
 
 // Google Analytics
 const GA_ID = "G-8L4MLB262D";
@@ -67,11 +76,17 @@ export default function RootLayout({
   children,
 }: LayoutProps<"/">) {
   return (
+    // suppressHydrationWarning: the inline theme bootstrap may switch
+    // data-theme to a saved Daylight preference before React hydrates.
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      data-theme="slate"
+      suppressHydrationWarning
+      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
     >
       <head>
+        {/* Theme bootstrap must run before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Google Analytics */}
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
         <script dangerouslySetInnerHTML={{ __html: gaScript }} />

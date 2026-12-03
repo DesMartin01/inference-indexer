@@ -1,254 +1,172 @@
 "use client";
 
+// Site header + footer (PRD-II-v2 section 9.3, locked 2 Dec 2026).
+//
+// Header: 5 top-level links (Models, Providers, API & MCP, Methodology, About),
+// the Slate/Daylight theme toggle, and the DPA-alerts CTA. Kept deliberately
+// scannable: the complete page directory lives in the footer so crawlers,
+// agents, and repeat users reach every page in one click.
+//
+// Theme: Slate is the default (html[data-theme="slate"], set in layout.tsx);
+// the toggle writes localStorage "ii_theme" and flips the attribute. The
+// pre-paint bootstrap script in layout.tsx applies the saved choice before
+// first paint, so there is no dark flash.
+
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useModelCount, useProviderCount } from "@/lib/use-model-count";
-import { useIsMobile } from "@/lib/use-is-mobile";
 import { CURRENT_MODEL_COUNT, CURRENT_PROVIDER_COUNT } from "@/lib/counts";
 
-export function Header({ activePage = "" }: { activePage?: string }) {
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [userEmail, setUserEmail] = useState("");
-  const modelCount = useModelCount(CURRENT_MODEL_COUNT);
-  const isMobile = useIsMobile();
+const NAV_LINKS: { href: string; label: string; key: string }[] = [
+  { href: "/models", label: "Models", key: "models" },
+  { href: "/providers", label: "Providers", key: "providers" },
+  { href: "/api-docs", label: "API & MCP", key: "api" },
+  { href: "/methodology", label: "Methodology", key: "methodology" },
+  { href: "/about", label: "About", key: "about" },
+];
 
-  // Sync with URL query param when on homepage (window.location: avoids the
-  // useSearchParams CSR bailout that was turning every page into a client-render shell)
+function ThemeToggle() {
+  const [theme, setTheme] = useState<"slate" | "daylight">("slate");
+
+  // The pre-paint bootstrap in layout.tsx may already have applied a saved
+  // preference; read it after mount and mirror it in the toggle UI.
   useEffect(() => {
-    try {
-      const urlQ = new URLSearchParams(window.location.search).get("q");
-      if (urlQ !== null) setQ(urlQ);
-    } catch {}
+    const current = document.documentElement.getAttribute("data-theme");
+    if (current === "daylight" || current === "slate") setTheme(current);
   }, []);
+
+  const applyTheme = (next: "slate" | "daylight") => {
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("ii_theme", next);
+    } catch {}
+  };
+
+  return (
+    <div className="theme-switch" role="group" aria-label="Color theme">
+      <button
+        type="button"
+        className={`theme-btn${theme === "slate" ? " active" : ""}`}
+        aria-pressed={theme === "slate"}
+        onClick={() => applyTheme("slate")}
+      >
+        Slate
+      </button>
+      <button
+        type="button"
+        className={`theme-btn${theme === "daylight" ? " active" : ""}`}
+        aria-pressed={theme === "daylight"}
+        onClick={() => applyTheme("daylight")}
+      >
+        Daylight
+      </button>
+    </div>
+  );
+}
+
+export function Header({ activePage = "" }: { activePage?: string }) {
+  const [loggedIn, setLoggedIn] = useState(false);
 
   // Check auth state
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getSession().then(({ data: { session } }) => {
       setLoggedIn(!!session);
-      setUserEmail(session?.user?.email || "");
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setLoggedIn(!!session);
-      setUserEmail(session?.user?.email || "");
     });
     return () => subscription.unsubscribe();
   }, []);
 
-  const handleSearch = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && q.trim()) {
-      router.push(`/?q=${encodeURIComponent(q.trim())}`);
-      // If already on homepage, scroll to table
-      const table = document.getElementById("model-table");
-      if (table) table.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   return (
-    <header
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 30,
-        background: "#0a0a0a",
-        borderBottom: "1px solid #222",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1320px",
-          margin: "0 auto",
-          padding: isMobile ? "0 14px" : "0 28px",
-          height: "56px",
-          display: "flex",
-          alignItems: "center",
-          gap: isMobile ? "12px" : "28px",
-        }}
-      >
-        <Link
-          href="/"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "7px",
-            fontSize: "15px",
-            fontWeight: 600,
-            letterSpacing: "-0.01em",
-            color: "#f2f2f2",
-            textDecoration: "none",
-            whiteSpace: "nowrap",
-          }}
-        >
+    <header className="site-header">
+      <div className="ii-container header-inner">
+        <Link href="/" className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/profile-icon.png" alt="InferenceIndexer" width={20} height={20} style={{ borderRadius: "3px" }} />
           <span>
             {"InferenceIndexer"}
-            <span style={{ color: "#C4A038" }}>{".ai"}</span>
+            <span className="brand-tld">{".ai"}</span>
           </span>
         </Link>
-        <div
-          style={{
-            flex: 1,
-            maxWidth: "340px",
-            display: isMobile ? "none" : "flex",
-            alignItems: "center",
-            gap: "8px",
-            height: "30px",
-            padding: "0 10px",
-            border: "1px solid #262626",
-            borderRadius: "4px",
-            background: "#111112",
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "var(--font-jetbrains-mono), monospace",
-              fontSize: "12px",
-              color: "#6a6a6a",
-            }}
-          >
-            /
-          </span>
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={handleSearch}
-            placeholder={`Search ${modelCount} models...`}
-            style={{
-              flex: 1,
-              color: "#c9c9c9",
-              fontFamily: "Inter, sans-serif",
-              fontSize: "12.5px",
-              background: "transparent",
-              border: "none",
-              outline: "none",
-              width: "100%",
-            }}
-          />
-        </div>
-        <div style={{ flex: 1 }} />
-        <nav style={{ display: "flex", alignItems: "center", gap: isMobile ? "13px" : "22px", flexWrap: "wrap" }}>
-          <Link
-            href="/models"
-            style={{
-              fontSize: "12.5px",
-              color: activePage === "models" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            Models
+        <nav className="main-nav" aria-label="Primary">
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.key}
+              href={l.href}
+              style={activePage === l.key ? { color: "var(--accent)" } : undefined}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="header-right">
+          <ThemeToggle />
+          <Link href="/reports/zdr-audit-dec-2026" className="btn btn-primary">
+            Get DPA Alerts
           </Link>
-          <Link
-            href="/providers"
-            style={{
-              fontSize: "12.5px",
-              color: activePage === "providers" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            Providers
-          </Link>
-          <Link
-            href="/api-docs"
-            style={{
-              fontSize: "12.5px",
-              color: activePage === "api" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            API
-          </Link>
-          <Link
-            href="/embed-docs"
-            style={{
-              fontSize: "12.5px",
-              fontWeight: 500,
-              color: activePage === "embed" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            Embed
-          </Link>
-          <Link
-            href="/for-agents"
-            style={{
-              fontSize: "12.5px",
-              color: activePage === "for-agents" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            For agents
-          </Link>
-          {isMobile ? null : (
-          <Link
-            href="/harnesses"
-            style={{
-              fontSize: "12.5px",
-              color: activePage === "harnesses" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            Harnesses
-          </Link>
-          )}
-          {isMobile ? null : (
-          <Link
-            href="/methodology"
-            style={{
-              fontSize: "12.5px",
-              color: activePage === "methodology" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            Methodology
-          </Link>
-          )}
-          {isMobile ? null : (
-          <Link
-            href="/about"
-            style={{
-              fontSize: "12.5px",
-              color: activePage === "about" ? "#C4A038" : "#8a8a8a",
-              textDecoration: "none",
-            }}
-          >
-            About
-          </Link>
-          )}
-          <span style={{ width: "1px", height: "14px", background: "#222", display: isMobile ? "none" : "block" }} />
           {loggedIn ? (
             <Link
               href="/dashboard"
-              style={{ fontSize: "12.5px", color: "#C4A038", textDecoration: "none" }}
+              style={{ fontSize: "13.5px", fontWeight: 500, color: "var(--accent)" }}
             >
               Dashboard
             </Link>
           ) : (
-            <>
-              <Link
-                href="/login"
-                style={{ fontSize: "12.5px", color: "#8a8a8a", textDecoration: "none" }}
-              >
-                Login
-              </Link>
-              <Link
-                href="/signup"
-                style={{ fontSize: "12.5px", color: "#C4A038", textDecoration: "none" }}
-              >
-                Sign Up
-              </Link>
-            </>
+            <Link
+              href="/login"
+              style={{ fontSize: "13.5px", fontWeight: 500, color: "var(--ink-2)" }}
+            >
+              Login
+            </Link>
           )}
-        </nav>
+        </div>
       </div>
     </header>
   );
 }
+
+const FOOTER_GROUPS: { caption: string; links: { href: string; label: string }[] }[] = [
+  {
+    caption: "Core",
+    links: [
+      { href: "/models", label: "Models" },
+      { href: "/providers", label: "Providers" },
+      { href: "/reports/zdr-audit-dec-2026", label: "ZDR Audit Report" },
+      { href: "/methodology", label: "Methodology" },
+    ],
+  },
+  {
+    caption: "Developers & Agents",
+    links: [
+      { href: "/api-docs", label: "API & MCP" },
+      { href: "/for-agents", label: "For Agents" },
+      { href: "/embed-docs", label: "Embed" },
+      { href: "/harnesses", label: "Harnesses" },
+      { href: "/llms.txt", label: "llms.txt" },
+    ],
+  },
+  {
+    caption: "Indexes & Quality",
+    links: [
+      { href: "/embeddings", label: "Embeddings" },
+      { href: "/model-type", label: "Model Type" },
+      { href: "/data-quality", label: "Data Quality" },
+      { href: "/providers/submit", label: "Dispute or Submit DPA Evidence" },
+    ],
+  },
+  {
+    caption: "Company & Legal",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms of Service" },
+    ],
+  },
+];
 
 export function Footer({ models, providers, updatedAt = "" }: { models?: number; providers?: number; updatedAt?: string }) {
   // Single source of truth: the live model count comes from the API hook.
@@ -264,74 +182,58 @@ export function Footer({ models, providers, updatedAt = "" }: { models?: number;
   // charges as an ISR Write even when no data changed. Pages without an
   // explicit updatedAt simply omit the "Last updated" segment.
   const updated = updatedAt;
+
   return (
-    <footer style={{ borderTop: "1px solid #1a1a1a", background: "#0a0a0a", marginTop: "auto" }}>
-      <div
-        style={{
-          maxWidth: "1320px",
-          margin: "0 auto",
-          padding: "22px 28px 34px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "7px", fontSize: "12px", color: "#8a8a8a" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/profile-icon.png" alt="InferenceIndexer" width={16} height={16} style={{ borderRadius: "2px" }} />
-          InferenceIndexer.ai · Inference Recommendation Engine
+    <footer className="site-footer">
+      <div className="ii-container">
+        <div className="footer-inner">
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px", minWidth: "220px" }}>
+            <span style={{ fontSize: "15px", fontWeight: 600, color: "var(--ink)" }}>
+              InferenceIndexer<span style={{ color: "var(--accent)" }}>.ai</span>
+            </span>
+            <span style={{ fontSize: "13px", color: "var(--ink-2)" }}>
+              Independent Inference Trust & Effective-Cost Engine
+            </span>
+          </div>
+          <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
+            {FOOTER_GROUPS.map((group) => (
+              <div key={group.caption} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <span
+                  style={{
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    color: "var(--ink-3)",
+                  }}
+                >
+                  {group.caption}
+                </span>
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  {group.links.map((l) => (
+                    <Link key={l.href + l.label} href={l.href} style={{ fontSize: "13px" }}>
+                      {l.label}
+                    </Link>
+                  ))}
+                  {group.caption === "Company & Legal" && (
+                    <a
+                      href="https://x.com/inferenceindex"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ fontSize: "13px", display: "inline-flex", alignItems: "center", gap: "5px" }}
+                    >
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style={{ opacity: 0.7 }} aria-hidden="true">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                      </svg>
+                      @inferenceindex
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-          <Link href="/providers" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            Providers
-          </Link>
-          <Link href="/model-type" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            Model Type
-          </Link>
-          <Link href="/methodology" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            Methodology
-          </Link>
-          <Link href="/api-docs" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            API Docs
-          </Link>
-          <Link href="/for-agents" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            For Agents
-          </Link>
-          <Link href="/harnesses" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            Harnesses
-          </Link>
-          <Link href="/data-quality" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            Data Quality
-          </Link>
-          <Link href="/about" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            About
-          </Link>
-          <Link href="/privacy" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            Privacy Policy
-          </Link>
-          <Link href="/terms" style={{ fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}>
-            Terms of Service
-          </Link>
-          <a
-            href="https://x.com/inferenceindex"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "#7a7a7a", textDecoration: "none" }}
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style={{ opacity: 0.7 }}>
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-            </svg>
-            @inferenceindex
-          </a>
-        </div>
-        <div
-          style={{
-            fontFamily: "Inter, sans-serif",
-            fontSize: "11.5px",
-            color: "#5f5f5f",
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
+        <div className="footer-meta">
           {liveModels} models · {liveProviders} providers{updated ? ` · Last updated: ${updated}` : ""}
         </div>
       </div>
