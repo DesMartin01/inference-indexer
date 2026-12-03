@@ -32,21 +32,25 @@ const SPEC_LEDGER = [
     name: "Effective task cost",
     body: "Effective cost per solved task from deterministic, code-graded evals. No benchmark score is divided into price: the metric is what solving your workload actually costs.",
     proof: "Evals in live collection",
+    caption: "[COPY: Direct APIs + passive market baseline]",
   },
   {
     name: "Host quality, latency and fidelity",
     body: "Live TTFT and uptime probes on every audited host, plus daily cross-host fidelity canaries that flag a host whose pass rate drops against the reference checkpoint of the same open weights.",
     proof: "Probes hourly to 6h",
+    caption: "[COPY: 7-day probe uptime across 28 hosts]",
   },
   {
     name: "Audited privacy and geography",
     body: "Human-verified DPA dossiers per provider: ZDR posture, retention windows, forwarding carve-outs, EU entity vs EU-hosted, with exact clause quotes and primary-source links.",
     proof: "15 dossiers, receipts",
+    caption: "[COPY: Human-signed receipts on every change]",
   },
   {
     name: "Security and zero-friction switching",
     body: "Certifications, intermediary chain (direct vs hyperscaler vs router), and copy-paste switch recipes for every recommendation: a two-line Direct SDK drop-in, an OpenRouter host pin, or LiteLLM YAML.",
     proof: "0% router commission",
+    caption: "[COPY: Direct or Pinned]",
   },
 ];
 
@@ -202,6 +206,7 @@ export default async function HomePage() {
                   <div className="spec-body">{row.body}</div>
                   <div className="spec-proof">
                     <span className="spec-metric">{row.proof}</span>
+                    <span className="spec-caption">{row.caption}</span>
                   </div>
                 </div>
               ))}
