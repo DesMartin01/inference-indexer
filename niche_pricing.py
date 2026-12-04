@@ -770,12 +770,13 @@ def sync_to_db(endpoints, new_models):
         conn.commit()
         print(f"  Inserted {len(endpoints)} price snapshots")
 
-        # Refresh materialized views
-        cur.execute("REFRESH MATERIALIZED VIEW latest_prices")
-        cur.execute("REFRESH MATERIALIZED VIEW price_changes_24h")
-        cur.execute("REFRESH MATERIALIZED VIEW price_changes_7d")
-        conn.commit()
-        print(f"  Refreshed materialized views")
+        # Matview refresh REMOVED 2026-12-04 (Des approved): the pipeline's :00
+        # CONCURRENTLY refresh with a 300s statement_timeout is the canonical one.
+        # This block re-ran the same refreshes at :05 under the default 120s
+        # timeout - latest_prices alone takes ~142s - and logged 478
+        # QueryCanceled failures (~2-5 min wasted IO per hour). See
+        # references/supabase-disk-io-2026-10.md for the original diagnosis.
+        print("  (Matview refresh handled by hourly pipeline at :00 - skipping duplicate)")
 
         print(f"\n  Niche pricing sync complete at {datetime.now(timezone.utc).isoformat()}")
 
