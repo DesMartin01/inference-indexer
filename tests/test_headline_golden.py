@@ -135,7 +135,7 @@ LIVE_GOLDEN = {
     "openai/gpt-5.5":                 (5.0, 30.0),
     "openai/gpt-5.4-mini":            (0.75, 4.50),
     "openai/gpt-5.5-pro":             (30.0, 180.0),
-    "openai/gpt-5.6-sol":             (4.0, 20.0),
+    "openai/gpt-5.6-sol":             (5.0, 30.0),  # was (4.0, 20.0); OpenAI raised price ~2026-12-02 (developers.openai.com/api/docs/models/gpt-5.6-sol)
     "openai/gpt-5.6-terra":           (2.0, 12.0),
     "openai/gpt-5.6-luna":            (0.2, 1.2),
     "anthropic/claude-opus-5":        (5.0, 25.0),

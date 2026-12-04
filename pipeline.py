@@ -3372,6 +3372,17 @@ def upsert_models(conn, models):
     print(f"  Upserted {count} model records")
     return count
 
+def _endpoint_diet(raw):
+    """model_endpoints raw_data diet (2026-12-04): keep ONLY fields actually read back
+    (service_tier/quantization tier filters + context). The full OpenRouter endpoint
+    payload (~2KB/row, hourly) was regrowing the DB ~30MB/day and is what forced the
+    Supabase Pro upgrade in Oct 2026. See references/supabase-disk-io-2026-10.md."""
+    if not raw:
+        return {}
+    return {k: raw[k] for k in ("service_tier", "quantization", "context_length")
+            if k in raw and raw[k] is not None}
+
+
 def insert_endpoints(conn, endpoint_data):
     """Insert endpoint data into model_endpoints table."""
     cur = conn.cursor()
@@ -3386,7 +3397,7 @@ def insert_endpoints(conn, endpoint_data):
             ep["model_id"], ep["endpoint_provider"],
             ep["input_price_per_m"], ep["output_price_per_m"],
             ep["blended_price_per_m"], ep.get("context_length"),
-            ep.get("source", SOURCE_NAME), json.dumps(ep.get("raw_data", {}))
+            ep.get("source", SOURCE_NAME), json.dumps(_endpoint_diet(ep.get("raw_data", {})))
         ))
         count += 1
     conn.commit()
@@ -3567,7 +3578,8 @@ def insert_price_snapshots(conn, models):
             m["blended_price_per_m"], m.get("sit_score"),
             m.get("reasoning_multiplier", 1.0),
             m.get("sit_adjusted_price"),
-            json.dumps(m["raw_data"]), is_anomalous,
+            json.dumps({"pricing": (m.get("raw_data") or {}).get("pricing")}),  # raw_data diet (Oct 5): pricing only, ~130B vs ~2KB full payload
+            is_anomalous,
             m.get("source_count", 1)
         ))
         count += 1
