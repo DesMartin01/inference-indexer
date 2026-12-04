@@ -36,7 +36,7 @@ export default function EmbedDocsPage() {
               fontWeight: 500,
               letterSpacing: "0.14em",
               textTransform: "uppercase",
-              color: "#C4A038",
+              color: "var(--accent)",
             }}
           >
             Embed
@@ -48,7 +48,7 @@ export default function EmbedDocsPage() {
               fontWeight: 600,
               letterSpacing: "-0.02em",
               lineHeight: 1.15,
-              color: "#f2f2f2",
+              color: "var(--ink)",
               maxWidth: "760px",
             }}
           >
@@ -59,7 +59,7 @@ export default function EmbedDocsPage() {
               margin: "0 0 10px",
               fontSize: "16px",
               lineHeight: 1.65,
-              color: "#8a8a8a",
+              color: "var(--ink-3)",
               maxWidth: "720px",
             }}
           >
@@ -77,7 +77,7 @@ export default function EmbedDocsPage() {
             padding: "8px 28px 48px",
           }}
         >
-          <h2 style={{ fontSize: "20px", fontWeight: 600, color: "#f2f2f2", margin: "0 0 14px" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: 600, color: "var(--ink)", margin: "0 0 14px" }}>
             How it works
           </h2>
           <div style={{ display: "grid", gap: "18px", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
@@ -110,16 +110,16 @@ export default function EmbedDocsPage() {
               <div
                 key={c.h}
                 style={{
-                  border: "1px solid #222",
+                  border: "1px solid var(--ink-3)",
                   borderRadius: "8px",
                   padding: "20px",
-                  background: "#101013",
+                  background: "var(--bg-code)",
                 }}
               >
-                <h3 style={{ margin: "0 0 8px", fontSize: "14px", fontWeight: 600, color: "#f2f2f2" }}>
+                <h3 style={{ margin: "0 0 8px", fontSize: "14px", fontWeight: 600, color: "var(--ink)" }}>
                   {c.h}
                 </h3>
-                <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.6, color: "#8a8a8a" }}>{c.p}</p>
+                <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.6, color: "var(--ink-3)" }}>{c.p}</p>
               </div>
             ))}
           </div>

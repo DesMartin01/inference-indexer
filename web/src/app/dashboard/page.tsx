@@ -133,10 +133,10 @@ export default function DashboardPage() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0a0a0a",
+          background: "var(--bg)",
         }}
       >
-        <p style={{ color: "#8a8a8a", fontSize: "14px" }}>Loading...</p>
+        <p style={{ color: "var(--ink-3)", fontSize: "14px" }}>Loading...</p>
       </div>
     );
   }
@@ -149,7 +149,7 @@ export default function DashboardPage() {
   ${process.env.NEXT_PUBLIC_API_URL || "https://api.inferenceindexer.ai"}/v1/sit/composite/latest`;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0a0a", padding: "40px 20px" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)", padding: "40px 20px" }}>
       <div style={{ maxWidth: "640px", margin: "0 auto" }}>
         {/* Header */}
         <div style={{ marginBottom: "32px" }}>
@@ -157,13 +157,13 @@ export default function DashboardPage() {
             style={{
               fontSize: "24px",
               fontWeight: 600,
-              color: "#e5e5e5",
+              color: "var(--ink-2)",
               marginBottom: "4px",
             }}
           >
             Dashboard
           </h1>
-          <p style={{ fontSize: "13px", color: "#8a8a8a" }}>
+          <p style={{ fontSize: "13px", color: "var(--ink-3)" }}>
             {data?.email}
           </p>
         </div>
@@ -171,13 +171,13 @@ export default function DashboardPage() {
         {error && (
           <div
             style={{
-              background: "#2a1a1a",
-              border: "1px solid #4a2a2a",
+              background: "var(--warn-bg)",
+              border: "1px solid var(--warn-border)",
               borderRadius: "6px",
               padding: "12px 16px",
               marginBottom: "20px",
               fontSize: "13px",
-              color: "#e57474",
+              color: "var(--red)",
             }}
           >
             {error}
@@ -187,8 +187,8 @@ export default function DashboardPage() {
         {/* API Key Card */}
         <div
           style={{
-            background: "#16161a",
-            border: "1px solid #2a2a2a",
+            background: "var(--bg-card)",
+            border: "1px solid var(--ink-3)",
             borderRadius: "8px",
             padding: "24px",
             marginBottom: "20px",
@@ -198,7 +198,7 @@ export default function DashboardPage() {
             style={{
               fontSize: "14px",
               fontWeight: 600,
-              color: "#C4A038",
+              color: "var(--accent)",
               marginBottom: "16px",
               textTransform: "uppercase",
               letterSpacing: "0.5px",
@@ -217,12 +217,12 @@ export default function DashboardPage() {
             <code
               style={{
                 flex: 1,
-                background: "#0a0a0a",
-                border: "1px solid #333",
+                background: "var(--bg)",
+                border: "1px solid var(--border-strong)",
                 borderRadius: "6px",
                 padding: "10px 14px",
                 fontSize: "13px",
-                color: "#e5e5e5",
+                color: "var(--ink-2)",
                 fontFamily: "var(--font-jetbrains-mono), monospace",
                 wordBreak: "break-all",
               }}
@@ -232,9 +232,9 @@ export default function DashboardPage() {
             <button
               onClick={() => setShowKey(!showKey)}
               style={{
-                background: "#222",
-                color: "#8a8a8a",
-                border: "1px solid #333",
+                background: "var(--bg-elev)",
+                color: "var(--ink-3)",
+                border: "1px solid var(--border-strong)",
                 borderRadius: "6px",
                 padding: "10px 14px",
                 fontSize: "12px",
@@ -247,9 +247,9 @@ export default function DashboardPage() {
             <button
               onClick={handleCopy}
               style={{
-                background: copied ? "#1a2a1a" : "#222",
-                color: copied ? "#7ec47e" : "#8a8a8a",
-                border: `1px solid ${copied ? "#2a4a2a" : "#333"}`,
+                background: copied ? "var(--ok-bg)" : "var(--ink-3)",
+                color: copied ? "var(--green)" : "var(--ink-3)",
+                border: `1px solid ${copied ? "var(--ok-border)" : "var(--border-strong)"}`,
                 borderRadius: "6px",
                 padding: "10px 14px",
                 fontSize: "12px",
@@ -264,8 +264,8 @@ export default function DashboardPage() {
           {regenConfirm ? (
             <div
               style={{
-                background: "#2a2a1a",
-                border: "1px solid #4a4a2a",
+                background: "var(--warn-bg)",
+                border: "1px solid var(--warn-border)",
                 borderRadius: "6px",
                 padding: "12px 16px",
                 marginBottom: "12px",
@@ -274,7 +274,7 @@ export default function DashboardPage() {
               <p
                 style={{
                   fontSize: "12.5px",
-                  color: "#e5e5e5",
+                  color: "var(--ink-2)",
                   marginBottom: "10px",
                 }}
               >
@@ -286,8 +286,8 @@ export default function DashboardPage() {
                   onClick={handleRegenerate}
                   disabled={regenerating}
                   style={{
-                    background: regenerating ? "#333" : "#C4A038",
-                    color: regenerating ? "#666" : "#0a0a0a",
+                    background: regenerating ? "var(--bg-hover)" : "var(--accent)",
+                    color: regenerating ? "var(--ink-3)" : "var(--bg)",
                     border: "none",
                     borderRadius: "4px",
                     padding: "6px 12px",
@@ -301,9 +301,9 @@ export default function DashboardPage() {
                 <button
                   onClick={() => setRegenConfirm(false)}
                   style={{
-                    background: "#222",
-                    color: "#8a8a8a",
-                    border: "1px solid #333",
+                    background: "var(--bg-elev)",
+                    color: "var(--ink-3)",
+                    border: "1px solid var(--border-strong)",
                     borderRadius: "4px",
                     padding: "6px 12px",
                     fontSize: "12px",
@@ -319,7 +319,7 @@ export default function DashboardPage() {
               onClick={() => setRegenConfirm(true)}
               style={{
                 background: "transparent",
-                color: "#666",
+                color: "var(--ink-3)",
                 border: "none",
                 fontSize: "12px",
                 cursor: "pointer",
@@ -335,8 +335,8 @@ export default function DashboardPage() {
         {/* Usage Card */}
         <div
           style={{
-            background: "#16161a",
-            border: "1px solid #2a2a2a",
+            background: "var(--bg-card)",
+            border: "1px solid var(--ink-3)",
             borderRadius: "8px",
             padding: "24px",
             marginBottom: "20px",
@@ -346,7 +346,7 @@ export default function DashboardPage() {
             style={{
               fontSize: "14px",
               fontWeight: 600,
-              color: "#C4A038",
+              color: "var(--accent)",
               marginBottom: "16px",
               textTransform: "uppercase",
               letterSpacing: "0.5px",
@@ -365,7 +365,7 @@ export default function DashboardPage() {
               <p
                 style={{
                   fontSize: "11px",
-                  color: "#666",
+                  color: "var(--ink-3)",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
                   marginBottom: "4px",
@@ -377,7 +377,7 @@ export default function DashboardPage() {
                 style={{
                   fontSize: "18px",
                   fontWeight: 600,
-                  color: "#e5e5e5",
+                  color: "var(--ink-2)",
                   textTransform: "capitalize",
                 }}
               >
@@ -388,7 +388,7 @@ export default function DashboardPage() {
               <p
                 style={{
                   fontSize: "11px",
-                  color: "#666",
+                  color: "var(--ink-3)",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
                   marginBottom: "4px",
@@ -400,7 +400,7 @@ export default function DashboardPage() {
                 style={{
                   fontSize: "18px",
                   fontWeight: 600,
-                  color: "#e5e5e5",
+                  color: "var(--ink-2)",
                 }}
               >
                 {(data?.rate_limit_per_day || 10000).toLocaleString()}
@@ -410,7 +410,7 @@ export default function DashboardPage() {
               <p
                 style={{
                   fontSize: "11px",
-                  color: "#666",
+                  color: "var(--ink-3)",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
                   marginBottom: "4px",
@@ -422,7 +422,7 @@ export default function DashboardPage() {
                 style={{
                   fontSize: "18px",
                   fontWeight: 600,
-                  color: "#e5e5e5",
+                  color: "var(--ink-2)",
                 }}
               >
                 {(data?.request_count || 0).toLocaleString()}
@@ -432,7 +432,7 @@ export default function DashboardPage() {
               <p
                 style={{
                   fontSize: "11px",
-                  color: "#666",
+                  color: "var(--ink-3)",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
                   marginBottom: "4px",
@@ -444,7 +444,7 @@ export default function DashboardPage() {
                 style={{
                   fontSize: "18px",
                   fontWeight: 600,
-                  color: "#7ec47e",
+                  color: "var(--green)",
                 }}
               >
                 {((data?.rate_limit_per_day || 10000) - (data?.request_count || 0)).toLocaleString()}
@@ -456,8 +456,8 @@ export default function DashboardPage() {
         {/* Quick Start */}
         <div
           style={{
-            background: "#16161a",
-            border: "1px solid #2a2a2a",
+            background: "var(--bg-card)",
+            border: "1px solid var(--ink-3)",
             borderRadius: "8px",
             padding: "24px",
             marginBottom: "20px",
@@ -467,7 +467,7 @@ export default function DashboardPage() {
             style={{
               fontSize: "14px",
               fontWeight: 600,
-              color: "#C4A038",
+              color: "var(--accent)",
               marginBottom: "16px",
               textTransform: "uppercase",
               letterSpacing: "0.5px",
@@ -478,7 +478,7 @@ export default function DashboardPage() {
           <p
             style={{
               fontSize: "12.5px",
-              color: "#8a8a8a",
+              color: "var(--ink-3)",
               marginBottom: "12px",
             }}
           >
@@ -486,12 +486,12 @@ export default function DashboardPage() {
           </p>
           <pre
             style={{
-              background: "#0a0a0a",
-              border: "1px solid #333",
+              background: "var(--bg)",
+              border: "1px solid var(--border-strong)",
               borderRadius: "6px",
               padding: "14px",
               fontSize: "12px",
-              color: "#e5e5e5",
+              color: "var(--ink-2)",
               fontFamily: "var(--font-jetbrains-mono), monospace",
               overflow: "auto",
               whiteSpace: "pre-wrap",
@@ -500,11 +500,11 @@ export default function DashboardPage() {
           >
             {curlExample}
           </pre>
-          <p style={{ fontSize: "12.5px", color: "#666", marginTop: "12px" }}>
+          <p style={{ fontSize: "12.5px", color: "var(--ink-3)", marginTop: "12px" }}>
             Full docs at{" "}
             <a
               href="/api-docs"
-              style={{ color: "#C4A038", textDecoration: "none" }}
+              style={{ color: "var(--accent)", textDecoration: "none" }}
             >
               API Documentation
             </a>
@@ -516,8 +516,8 @@ export default function DashboardPage() {
           onClick={handleSignOut}
           style={{
             background: "transparent",
-            color: "#666",
-            border: "1px solid #333",
+            color: "var(--ink-3)",
+            border: "1px solid var(--border-strong)",
             borderRadius: "6px",
             padding: "10px 20px",
             fontSize: "13px",

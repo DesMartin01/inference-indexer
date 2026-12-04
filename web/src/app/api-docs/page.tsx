@@ -49,7 +49,7 @@ export default function ApiDocsPage() {
       "https://www.inferenceindexer.ai/api-docs",
   };
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", fontFamily: SANS }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", fontFamily: SANS }}>
       <Header activePage="api" />
       <script
         type="application/ld+json"
@@ -59,10 +59,10 @@ export default function ApiDocsPage() {
       <div style={{ maxWidth: "1320px", margin: "0 auto", padding: "40px 28px 80px" }}>
         {/* Page title */}
         <div style={{ marginBottom: 40 }}>
-          <h1 style={{ fontSize: 28, fontWeight: 700, color: "#ffffff", margin: "0 0 8px" }}>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", margin: "0 0 8px" }}>
             API Documentation
           </h1>
-          <p style={{ fontSize: 14, color: "#8a8a8a", margin: "0 0 20px" }}>
+          <p style={{ fontSize: 14, color: "var(--ink-3)", margin: "0 0 20px" }}>
             Recommendations, pricing, and verification data. 1,000 requests/day public, 10,000/day with a free API key.
           </p>
           <Link
@@ -71,8 +71,8 @@ export default function ApiDocsPage() {
               display: "inline-block",
               fontSize: 14,
               fontWeight: 600,
-              color: "#0a0a0a",
-              background: "#C4A038",
+              color: "var(--bg)",
+              background: "var(--accent)",
               padding: "8px 16px",
               borderRadius: 6,
               textDecoration: "none",
@@ -110,7 +110,7 @@ function Sidebar() {
         top: 56,
         height: "calc(100vh - 56px)",
         overflowY: "auto",
-        borderRight: "1px solid #1a1a1a",
+        borderRight: "1px solid var(--ink-3)",
         paddingRight: 16,
       }}
     >
@@ -146,7 +146,7 @@ function SidebarSection({ title, children }: { title: string; children: React.Re
           fontWeight: 600,
           textTransform: "uppercase",
           letterSpacing: "0.08em",
-          color: "#666666",
+          color: "var(--ink-3)",
           padding: "0 0 8px",
         }}
       >
@@ -165,7 +165,7 @@ function SidebarLink({ href, children }: { href: string; children: React.ReactNo
         display: "block",
         fontSize: 13,
         fontFamily: MONO,
-        color: "#8a8a8a",
+        color: "var(--ink-3)",
         textDecoration: "none",
         padding: "4px 0 4px 12px",
         borderLeft: "2px solid transparent",
@@ -186,10 +186,10 @@ function Section({ id, title, children }: { id: string; title: string; children:
         style={{
           fontSize: 20,
           fontWeight: 600,
-          color: "#f2f2f2",
+          color: "var(--ink)",
           margin: "0 0 20px",
           paddingBottom: 10,
-          borderBottom: "1px solid #1a1a1a",
+          borderBottom: "1px solid var(--ink-3)",
         }}
       >
         {title}
@@ -209,9 +209,9 @@ function AuthSection() {
       </p>
 
       <CodeBlock>
-        <span style={{ color: "#4ade80" }}>$</span>
+        <span style={{ color: "var(--green)" }}>$</span>
         {" curl -X POST "}
-        <span style={{ color: "#4ade80" }}>https://api.inferenceindexer.ai/v1/auth/anonymous</span>
+        <span style={{ color: "var(--green)" }}>https://api.inferenceindexer.ai/v1/auth/anonymous</span>
       </CodeBlock>
       <p style={{ ...pStyle, marginBottom: 8 }}>
         Returns a key valid on the free tier (10,000 requests/day, 30 days of history).
@@ -227,17 +227,17 @@ function AuthSection() {
 
       <p style={{ ...pStyle, marginBottom: 8 }}>Pass your API key in the Authorization header:</p>
       <CodeBlock>
-        <span style={{ color: "#C4A038" }}>Authorization</span>
-        <span style={{ color: "#8a8a8a" }}>: </span>
-        <span style={{ color: "#4ade80" }}>Bearer YOUR_API_KEY</span>
+        <span style={{ color: "var(--accent)" }}>Authorization</span>
+        <span style={{ color: "var(--ink-3)" }}>: </span>
+        <span style={{ color: "var(--green)" }}>Bearer YOUR_API_KEY</span>
         {"\n"}
       </CodeBlock>
 
       <p style={{ ...pStyle, marginTop: 20, marginBottom: 8 }}>Example:</p>
       <CodeBlock>
-        <span style={{ color: "#4ade80" }}>$</span>
+        <span style={{ color: "var(--green)" }}>$</span>
         {" curl -H "}
-        <span style={{ color: "#4ade80" }}>{`"Authorization: Bearer YOUR_API_KEY"`}</span>
+        <span style={{ color: "var(--green)" }}>{`"Authorization: Bearer YOUR_API_KEY"`}</span>
         {" \\\n     https://api.inferenceindexer.ai/v1/sit/composite/latest"}
       </CodeBlock>
     </Section>
@@ -246,7 +246,7 @@ function AuthSection() {
 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
-    <li style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 14, color: "#e5e5e5" }}>
+    <li style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 14, color: "var(--ink-2)" }}>
       <span
         style={{
           display: "inline-flex",
@@ -255,8 +255,8 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
           width: 20,
           height: 20,
           borderRadius: "50%",
-          background: "#C4A038",
-          color: "#0a0a0a",
+          background: "var(--accent)",
+          color: "var(--bg)",
           fontSize: 11,
           fontWeight: 700,
           flexShrink: 0,
@@ -519,8 +519,8 @@ function EndpointCard({
     <div
       id={anchor}
       style={{
-        background: "#1a1a1a",
-        border: "1px solid #2a2a2a",
+        background: "var(--bg-card-alt)",
+        border: "1px solid var(--ink-3)",
         borderRadius: 8,
         padding: 24,
         marginBottom: 20,
@@ -534,7 +534,7 @@ function EndpointCard({
           style={{
             fontFamily: MONO,
             fontSize: 16,
-            color: "#ffffff",
+            color: "var(--ink)",
             wordBreak: "break-all",
           }}
         >
@@ -561,10 +561,10 @@ function EndpointCard({
             <tbody>
               {params.map((p) => (
                 <tr key={p.name}>
-                  <td style={{ ...tdStyle, fontFamily: MONO, color: "#f2f2f2" }}>{p.name}</td>
-                  <td style={{ ...tdStyle, fontFamily: MONO, color: "#8a8a8a" }}>{p.type}</td>
+                  <td style={{ ...tdStyle, fontFamily: MONO, color: "var(--ink)" }}>{p.name}</td>
+                  <td style={{ ...tdStyle, fontFamily: MONO, color: "var(--ink-3)" }}>{p.type}</td>
                   <td style={{ ...tdStyle }}>
-                    <span style={{ color: p.required ? "#C4A038" : "#8a8a8a", fontSize: 13 }}>
+                    <span style={{ color: p.required ? "var(--accent)" : "var(--ink-3)", fontSize: 13 }}>
                       {p.required ? "Yes" : "No"}
                     </span>
                   </td>
@@ -588,7 +588,7 @@ function EndpointCard({
 }
 
 function MethodBadge({ method }: { method: string }) {
-  const bg = method === "GET" ? "#22c55e" : "#8a8a8a";
+  const bg = method === "GET" ? "var(--green)" : "var(--ink-3)";
   return (
     <span
       style={{
@@ -599,7 +599,7 @@ function MethodBadge({ method }: { method: string }) {
         padding: "2px 8px",
         borderRadius: 4,
         background: bg,
-        color: "#ffffff",
+        color: "var(--ink)",
         fontFamily: MONO,
         flexShrink: 0,
       }}
@@ -636,17 +636,17 @@ function RateLimitsSection() {
         Rate limit headers are included in every response:
       </p>
       <CodeBlock>
-        <span style={{ color: "#C4A038" }}>X-RateLimit-Limit</span>
-        <span style={{ color: "#8a8a8a" }}>: </span>
-        <span style={{ color: "#ffffff" }}>1000</span>
+        <span style={{ color: "var(--accent)" }}>X-RateLimit-Limit</span>
+        <span style={{ color: "var(--ink-3)" }}>: </span>
+        <span style={{ color: "var(--ink)" }}>1000</span>
         {"\n"}
-        <span style={{ color: "#C4A038" }}>X-RateLimit-Remaining</span>
-        <span style={{ color: "#8a8a8a" }}>: </span>
-        <span style={{ color: "#ffffff" }}>987</span>
+        <span style={{ color: "var(--accent)" }}>X-RateLimit-Remaining</span>
+        <span style={{ color: "var(--ink-3)" }}>: </span>
+        <span style={{ color: "var(--ink)" }}>987</span>
         {"\n"}
-        <span style={{ color: "#C4A038" }}>X-RateLimit-Reset</span>
-        <span style={{ color: "#8a8a8a" }}>: </span>
-        <span style={{ color: "#ffffff" }}>1691078400</span>
+        <span style={{ color: "var(--accent)" }}>X-RateLimit-Reset</span>
+        <span style={{ color: "var(--ink-3)" }}>: </span>
+        <span style={{ color: "var(--ink)" }}>1691078400</span>
       </CodeBlock>
     </Section>
   );
@@ -655,7 +655,7 @@ function RateLimitsSection() {
 function RateRow({ plan, day, min, history }: { plan: string; day: string; min: string; history: string }) {
   return (
     <tr>
-      <td style={{ ...tdStyle, fontFamily: MONO, color: "#f2f2f2" }}>{plan}</td>
+      <td style={{ ...tdStyle, fontFamily: MONO, color: "var(--ink)" }}>{plan}</td>
       <td style={{ ...tdStyle, fontFamily: MONO }}>{day}</td>
       <td style={{ ...tdStyle, fontFamily: MONO }}>{min}</td>
       <td style={{ ...tdStyle, fontFamily: MONO }}>{history}</td>
@@ -730,7 +730,7 @@ function ErrorsSection() {
 }
 
 function ErrorRow({ code, meaning, tone }: { code: string; meaning: string; tone: "green" | "amber" | "red" }) {
-  const color = tone === "green" ? "#22c55e" : tone === "amber" ? "#fbbf24" : "#ef4444";
+  const color = tone === "green" ? "var(--green)" : tone === "amber" ? "var(--warn)" : "var(--red)";
   return (
     <tr>
       <td style={{ ...tdStyle, fontFamily: MONO, color }}>{code}</td>
@@ -741,13 +741,13 @@ function ErrorRow({ code, meaning, tone }: { code: string; meaning: string; tone
 
 /* ---------- Shared styles ---------- */
 
-const pStyle: React.CSSProperties = { fontSize: 14, color: "#8a8a8a", lineHeight: 1.6, marginBottom: 12 };
+const pStyle: React.CSSProperties = { fontSize: 14, color: "var(--ink-3)", lineHeight: 1.6, marginBottom: 12 };
 const subLabel: React.CSSProperties = {
   fontSize: 11,
   fontWeight: 600,
   textTransform: "uppercase",
   letterSpacing: "0.08em",
-  color: "#8a8a8a",
+  color: "var(--ink-3)",
   margin: "0 0 10px",
 };
 
@@ -755,8 +755,8 @@ const paramTableStyle: React.CSSProperties = {
   width: "100%",
   borderCollapse: "collapse",
   fontSize: 13,
-  background: "#0d0d0d",
-  border: "1px solid #2a2a2a",
+  background: "var(--bg-code)",
+  border: "1px solid var(--ink-3)",
   borderRadius: 6,
   overflow: "hidden",
 };
@@ -764,19 +764,19 @@ const paramTableStyle: React.CSSProperties = {
 const thStyle: React.CSSProperties = {
   textAlign: "left",
   padding: "8px 12px",
-  background: "#222222",
-  color: "#ffffff",
+  background: "var(--bg-elev)",
+  color: "var(--ink)",
   fontSize: 12,
   textTransform: "uppercase",
   letterSpacing: "0.08em",
   fontWeight: 500,
-  borderBottom: "1px solid #2a2a2a",
+  borderBottom: "1px solid var(--ink-3)",
 };
 
 const tdStyle: React.CSSProperties = {
   padding: "8px 12px",
-  borderBottom: "1px solid #1a1a1a",
-  color: "#e5e5e5",
+  borderBottom: "1px solid var(--ink-3)",
+  color: "var(--ink-2)",
   fontSize: 13,
   verticalAlign: "top",
 };
@@ -787,13 +787,13 @@ function CodeBlock({ children }: { children: React.ReactNode }) {
   return (
     <pre
       style={{
-        background: "#0d0d0d",
-        border: "1px solid #2a2a2a",
+        background: "var(--bg-code)",
+        border: "1px solid var(--ink-3)",
         borderRadius: 6,
         padding: "12px 16px",
         fontFamily: MONO,
         fontSize: 12,
-        color: "#c9c9c9",
+        color: "var(--ink-2)",
         overflowX: "auto",
         lineHeight: 1.6,
         margin: 0,

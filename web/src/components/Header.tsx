@@ -135,6 +135,7 @@ const FOOTER_GROUPS: { caption: string; links: { href: string; label: string }[]
     links: [
       { href: "/models", label: "Models" },
       { href: "/providers", label: "Providers" },
+      { href: "/compare/eu-sovereign-inference-providers", label: "EU Sovereign Providers" },
       { href: "/reports/zdr-audit-dec-2026", label: "ZDR Audit Report" },
       { href: "/methodology", label: "Methodology" },
     ],

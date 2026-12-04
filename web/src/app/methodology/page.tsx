@@ -105,7 +105,7 @@ const TOC_ITEMS: { n: string; title: string; href: string }[] = [
 
 export default function MethodologyPage() {
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
@@ -126,13 +126,13 @@ export default function MethodologyPage() {
         {/* Main content (single column, max-width 800px) */}
         <main style={{ flex: 1, maxWidth: 800, minWidth: 0 }}>
           {/* Page title */}
-          <h1 style={{ fontSize: 28, fontWeight: 700, color: "#ffffff", marginBottom: 8, letterSpacing: "-0.01em" }}>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", marginBottom: 8, letterSpacing: "-0.01em" }}>
             SIT Methodology
           </h1>
-          <p style={{ fontSize: 14, color: "#8a8a8a", marginBottom: 8, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: "var(--ink-3)", marginBottom: 8, lineHeight: 1.5 }}>
             How the recommendation engine ranks models, how the Standard Inference Token price is defined, calculated, and governed.
           </p>
-          <p style={{ fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace", fontSize: 12, color: "#8a8a8a", marginBottom: 40 }}>
+          <p style={{ fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace", fontSize: 12, color: "var(--ink-3)", marginBottom: 40 }}>
             Version 0.4, last updated August 6, 2026
           </p>
 
@@ -161,7 +161,7 @@ export default function MethodologyPage() {
           <Section n="2" title="Definition" id="definition">
             <SubSection n="2.1" title="Unit">
               <p style={p}>
-                <strong style={{ color: "#e5e5e5" }}>1 SIT = 1 million tokens of inference</strong> at a defined quality
+                <strong style={{ color: "var(--ink-2)" }}>1 SIT = 1 million tokens of inference</strong> at a defined quality
                 standard.
               </p>
               <p style={p}>
@@ -203,7 +203,7 @@ export default function MethodologyPage() {
                 available.
               </p>
               <div style={noteCallout}>
-                <em style={{ fontSize: 13, color: "#8a8a8a" }}>
+                <em style={{ fontSize: 13, color: "var(--ink-3)" }}>
                   Note: Artificial Analysis uses a different blend (70% cached input, 20% uncached input, 10% output)
                   which assumes heavy prompt caching. Our 40/60 blend assumes no caching, reflecting most production
                   workloads. We also publish a SIT-Cached variant using the 7:2:1 ratio for cached workloads.
@@ -215,7 +215,7 @@ export default function MethodologyPage() {
               <p style={p}>
                 Many open-source models (e.g. GLM-5.2, Llama 4, DeepSeek V4) are hosted by multiple inference
                 providers at different prices. For these models, InferenceIndexer computes the{" "}
-                <strong style={{ color: "#e5e5e5" }}>median</strong> blended price across all available providers,
+                <strong style={{ color: "var(--ink-2)" }}>median</strong> blended price across all available providers,
                 rather than using a single source.
               </p>
               <p style={{ ...p, marginBottom: 8 }}>Median price formula:</p>
@@ -225,15 +225,15 @@ export default function MethodologyPage() {
               </p>
               <ul style={bulletList}>
                 <li style={bulletItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Robust to outliers:</strong> A single provider charging 10x
+                  <strong style={{ color: "var(--ink-2)" }}>Robust to outliers:</strong> A single provider charging 10x
                   the market rate does not skew the index.
                 </li>
                 <li style={bulletItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Not gameable:</strong> A provider cannot manipulate the
+                  <strong style={{ color: "var(--ink-2)" }}>Not gameable:</strong> A provider cannot manipulate the
                   headline price by temporarily dropping to $0.01.
                 </li>
                 <li style={bulletItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Realistic:</strong> The median represents what a user would
+                  <strong style={{ color: "var(--ink-2)" }}>Realistic:</strong> The median represents what a user would
                   realistically pay, with half the providers charging more and half charging less.
                 </li>
               </ul>
@@ -244,7 +244,7 @@ export default function MethodologyPage() {
               </p>
               <p style={p}>
                 Provider endpoints are fetched daily from OpenRouter&apos;s{" "}
-                <code style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#c9c9c9" }}>
+                <code style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "var(--ink-2)" }}>
                   /api/v1/models/{"{id}"}/endpoints
                 </code>{" "}
                 endpoint, with direct provider APIs polled hourly. Hourly pipeline runs blend both sources and use the cached median from the most recent fetch.
@@ -272,22 +272,22 @@ export default function MethodologyPage() {
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Frontier</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Frontier</td>
                   <td style={tdStyle}>Top 10% of scored models</td>
                   <td style={tdStyle}>Top-tier models from frontier labs</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Standard</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Standard</td>
                   <td style={tdStyle}>P70-P90</td>
                   <td style={tdStyle}>Mid-tier production models</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Budget</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Budget</td>
                   <td style={tdStyle}>P40-P70</td>
                   <td style={tdStyle}>Low-cost models for high-volume tasks</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Micro</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace" }}>SIT-Micro</td>
                   <td style={tdStyle}>Below P40 / unscored</td>
                   <td style={tdStyle}>Ultra-cheap models for simple tasks</td>
                 </tr>
@@ -357,7 +357,7 @@ export default function MethodologyPage() {
                 Eligible models are ranked by <strong>Cost/IQ ascending</strong>. The formula (unchanged from v0.2,
                 August 2026):
               </p>
-              <p style={{ ...p, fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace", color: "#C4A038" }}>
+              <p style={{ ...p, fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace", color: "var(--accent)" }}>
                 Cost/IQ = blended price &times; (40 / AA Intelligence Index score)
               </p>
               <p style={p}>
@@ -440,23 +440,23 @@ export default function MethodologyPage() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Frontier</td>
+                    <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Frontier</td>
                     <td style={tdStyle}>Median blended price of all Frontier-tier models</td>
                   </tr>
                   <tr>
-                    <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Standard</td>
+                    <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Standard</td>
                     <td style={tdStyle}>Median blended price of all Standard-tier models</td>
                   </tr>
                   <tr>
-                    <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Budget</td>
+                    <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Budget</td>
                     <td style={tdStyle}>Median blended price of all Budget-tier models</td>
                   </tr>
                   <tr>
-                    <td style={{ ...tdStyle, color: "#C4A038" }}>SIT TPI (Token Price Index)</td>
+                    <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT TPI (Token Price Index)</td>
                     <td style={tdStyle}>Equal-weighted mean of cheapest SIT-qualified model per provider, 30% cap (headline price for 1 SIT)</td>
                   </tr>
                   <tr>
-                    <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Spread</td>
+                    <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Spread</td>
                     <td style={tdStyle}>Frontier price minus Budget price</td>
                   </tr>
                 </tbody>
@@ -465,7 +465,7 @@ export default function MethodologyPage() {
 
             <SubSection n="5.2" title="Quality-Adjusted Price (Cost / IQ)">
               <p style={p}>
-                <strong style={{ color: "#C4A038" }}>The Quality-Adjusted Price is not a transactional price.</strong> It is a
+                <strong style={{ color: "var(--accent)" }}>The Quality-Adjusted Price is not a transactional price.</strong> It is a
                 normalized index value for cross-model comparison. The actual price you pay a provider is the Blended
                 Price. The Quality-Adjusted Price normalizes that price for intelligence so models of different
                 capability levels can be compared on a like-for-like basis.
@@ -475,12 +475,12 @@ export default function MethodologyPage() {
               </p>
               <ul style={bulletList}>
                 <li style={bulletItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Quality gate.</strong> Only models scoring at or above the
+                  <strong style={{ color: "var(--ink-2)" }}>Quality gate.</strong> Only models scoring at or above the
                   GPT-4-Turbo baseline (AA Intelligence Index &gt;= 35) are included in the SIT TPI basket.
                   Models below this threshold are tracked but excluded from the headline number.
                 </li>
                 <li style={bulletItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Intelligence adjustment.</strong> Prices are adjusted by the
+                  <strong style={{ color: "var(--ink-2)" }}>Intelligence adjustment.</strong> Prices are adjusted by the
                   ratio of the GPT-4-Turbo reference score (40) to the model&apos;s own Artificial Analysis Intelligence
                   Index score. A model scoring higher than GPT-4-Turbo will have a lower adjusted price (cheaper per
                   unit of intelligence). Lower is better.
@@ -522,7 +522,7 @@ SIT Token Price Index (TPI) = Σ(w_p × min_adjusted_price_p)
 
             <SubSection n="5.3" title="Provider Equal Weighting (TPI)">
               <p style={p}>
-                The SIT TPI uses a <strong style={{ color: "#e5e5e5" }}>provider equal weighting</strong>:
+                The SIT TPI uses a <strong style={{ color: "var(--ink-2)" }}>provider equal weighting</strong>:
                 each provider contributes their cheapest SIT-qualified model to the basket, and every provider
                 carries equal weight (capped at 30% of total weight). This is the Token Price Index (TPI)
                 methodology from the SIT paper (arXiv:2603.21690).
@@ -608,39 +608,39 @@ TPI = Σ(w_p × min_adjusted_price_p)
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Composite</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Composite</td>
                   <td style={tdStyle}>All models (headline number)</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Frontier</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Frontier</td>
                   <td style={tdStyle}>AA Index &gt;= 50</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Standard</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Standard</td>
                   <td style={tdStyle}>AA Index 30–49</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Budget</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Budget</td>
                   <td style={tdStyle}>AA Index 15–29</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-EU-Sovereign</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-EU-Sovereign</td>
                   <td style={tdStyle}>EU-hosted only (jurisdiction)</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-ZDR</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-ZDR</td>
                   <td style={tdStyle}>Zero data retention guaranteed (provider does not store or train on inputs)</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Open</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Open</td>
                   <td style={tdStyle}>Open weights models only</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Proprietary</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Proprietary</td>
                   <td style={tdStyle}>Proprietary models only</td>
                 </tr>
                 <tr>
-                  <td style={{ ...tdStyle, color: "#C4A038" }}>SIT-Cached</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Cached</td>
                   <td style={tdStyle}>With prompt caching applied (7:2:1 blend)</td>
                 </tr>
               </tbody>
@@ -649,8 +649,8 @@ TPI = Σ(w_p × min_adjusted_price_p)
               The SIT TPI is always the headline number. Variant indices allow users to track specific segments of
               the inference market.
             </p>
-            <p style={{ ...p, marginTop: 16, fontSize: "12.5px", color: "#8a8a8a" }}>
-              <strong style={{ color: "#C4A038" }}>ZDR and EU Infra status:</strong> Provider classifications for
+            <p style={{ ...p, marginTop: 16, fontSize: "12.5px", color: "var(--ink-3)" }}>
+              <strong style={{ color: "var(--accent)" }}>ZDR and EU Infra status:</strong> Provider classifications for
               SIT-ZDR and SIT-EU-Sovereign are based on publicly available provider documentation as of August 2026.
               ZDR (Zero Data Retention) includes providers that do not store or train on user inputs by default on
               their standard API. EU-Sovereign includes providers domiciled in the EU/EEA that are not subject to the
@@ -668,8 +668,8 @@ TPI = Σ(w_p × min_adjusted_price_p)
                 added, so it always reflects the current index.
               </p>
               <DataSourcesTable />
-              <p style={{ fontSize: "12.5px", color: "#8a8a8a" }}>
-                <strong style={{ color: "#C4A038" }}>Type:</strong> Aggregator
+              <p style={{ fontSize: "12.5px", color: "var(--ink-3)" }}>
+                <strong style={{ color: "var(--accent)" }}>Type:</strong> Aggregator
                 sources aggregate and republish pricing from multiple upstream
                 providers. Direct sources are provider-owned feeds pulled from
                 their own endpoints or published pricing.
@@ -735,26 +735,26 @@ TPI = Σ(w_p × min_adjusted_price_p)
             <SubSection n="9.1" title="Known Limitations">
               <ol style={numberedList}>
                 <li style={numberedItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Tokenizer differences:</strong> Different models use different
+                  <strong style={{ color: "var(--ink-2)" }}>Tokenizer differences:</strong> Different models use different
                   tokenizers. A &quot;million tokens&quot; from GPT-5.6 processes more text than a million tokens from
                   Llama 3.2. This is analogous to different crude oil grades having different energy densities. The SIT
                   accepts this imprecision as the cost of standardization.
                 </li>
                 <li style={numberedItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Volume data:</strong> Usage weights are sourced from
+                  <strong style={{ color: "var(--ink-2)" }}>Volume data:</strong> Usage weights are sourced from
                   OpenRouter Rankings, which covers a subset of all inference traffic. Models not available on
                   OpenRouter are excluded from the composite basket.
                 </li>
                 <li style={numberedItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Aggregator dependency:</strong> Many prices are sourced via
+                  <strong style={{ color: "var(--ink-2)" }}>Aggregator dependency:</strong> Many prices are sourced via
                   OpenRouter. If OpenRouter changes its pricing model, coverage may temporarily decrease.
                 </li>
                 <li style={numberedItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Quality benchmark dependency:</strong> Tier assignments depend on
+                  <strong style={{ color: "var(--ink-2)" }}>Quality benchmark dependency:</strong> Tier assignments depend on
                   the Artificial Analysis Intelligence Index. Changes to their methodology affect our tiers.
                 </li>
                 <li style={numberedItem}>
-                  <strong style={{ color: "#e5e5e5" }}>Excluded models:</strong> Per-request pricing, enterprise-only
+                  <strong style={{ color: "var(--ink-2)" }}>Excluded models:</strong> Per-request pricing, enterprise-only
                   pricing, and deprecated models are not tracked.
                 </li>
               </ol>
@@ -776,20 +776,20 @@ TPI = Σ(w_p × min_adjusted_price_p)
             <p style={p}>When citing InferenceIndexer data in research, articles, or reports:</p>
 
             <p style={{ ...p, marginTop: 16, marginBottom: 4 }}>
-              <span style={{ color: "#C4A038", fontSize: 13 }}>Text format:</span>
+              <span style={{ color: "var(--accent)", fontSize: 13 }}>Text format:</span>
             </p>
             <pre style={codeStyle}>{`InferenceIndexer SIT-Composite, August 5, 2026.
 Available at: https://www.inferenceindexer.ai`}</pre>
 
             <p style={{ ...p, marginTop: 16, marginBottom: 4 }}>
-              <span style={{ color: "#C4A038", fontSize: 13 }}>Academic format:</span>
+              <span style={{ color: "var(--accent)", fontSize: 13 }}>Academic format:</span>
             </p>
             <pre style={codeStyle}>{`InferenceIndexer (2026). Standard Inference Token
 Methodology, v0.4.
 Retrieved from https://www.inferenceindexer.ai/methodology`}</pre>
 
             <p style={{ ...p, marginTop: 16, marginBottom: 4 }}>
-              <span style={{ color: "#C4A038", fontSize: 13 }}>BibTeX:</span>
+              <span style={{ color: "var(--accent)", fontSize: 13 }}>BibTeX:</span>
             </p>
             <pre style={codeStyle}>{`@misc{inferenceindexer2026,
   title  = {InferenceIndexer: Standard Inference Token Methodology},
@@ -803,7 +803,7 @@ Retrieved from https://www.inferenceindexer.ai/methodology`}</pre>
           <Section n="11" title="References" id="references">
             <ul style={bulletList}>
               <li style={bulletItem}>
-                <a href="https://www.emergentmind.com/topics/standard-inference-token-sit" style={{ color: "#C4A038", textDecoration: "none" }}>
+                <a href="https://www.emergentmind.com/topics/standard-inference-token-sit" style={{ color: "var(--accent)", textDecoration: "none" }}>
                   Standard Inference Token (SIT)
                 </a>
                 {" "}: Xing, Z. (23 Mar 2026) and Cunningham, M. (27 Feb 2026). EmergentMind topic summary.
@@ -812,14 +812,14 @@ Retrieved from https://www.inferenceindexer.ai/methodology`}</pre>
                 quality gate and adjusted price formula are adapted from this framework.
               </li>
               <li style={bulletItem}>
-                <a href="https://artificialanalysis.ai/" style={{ color: "#C4A038", textDecoration: "none" }}>
+                <a href="https://artificialanalysis.ai/" style={{ color: "var(--accent)", textDecoration: "none" }}>
                   Artificial Analysis Intelligence Index
                 </a>
                 {" "}: Independent third-party benchmark for LLM intelligence scoring. Intelligence Index v4.1
                 covers 257 models across 9 sub-evaluations. Used as the quality metric in our SIT formula.
               </li>
               <li style={bulletItem}>
-                <a href="https://openrouter.ai/" style={{ color: "#C4A038", textDecoration: "none" }}>
+                <a href="https://openrouter.ai/" style={{ color: "var(--accent)", textDecoration: "none" }}>
                   OpenRouter API
                 </a>
                 {" "}: Primary pricing data source. 400+ models from 70+ providers. Hourly price refresh.
@@ -830,7 +830,7 @@ Retrieved from https://www.inferenceindexer.ai/methodology`}</pre>
           {/* 12. Harness Tables */}
           <Section n="12" title="Harness Tables" id="harness-tables">
             <p style={p}>
-              The <a href="/harnesses" style={{ color: "#C4A038", textDecoration: "none" }}>harness page</a>{" "}
+              The <a href="/harnesses" style={{ color: "var(--accent)", textDecoration: "none" }}>harness page</a>{" "}
               ranks AI agent harnesses by category. It is a separate data surface from model pricing and uses a
               different honesty model, documented here.
             </p>
@@ -900,7 +900,7 @@ Retrieved from https://www.inferenceindexer.ai/methodology`}</pre>
           {/* Scoped hover/active styles for TOC links (server-rendered) */}
           <style>{`
             .toc-link {
-              color: #8a8a8a;
+              color: var(--ink-3);
               transition: color 0.12s ease;
               text-decoration: none;
               display: block;
@@ -909,19 +909,19 @@ Retrieved from https://www.inferenceindexer.ai/methodology`}</pre>
               font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
               line-height: 1.5;
             }
-            .toc-link:hover { color: #C4A038; }
-            .toc-num { color: #5f5f5f; margin-right: 8px; }
-            .toc-link:hover .toc-num { color: #C4A038; }
+            .toc-link:hover { color: var(--accent); }
+            .toc-num { color: var(--ink-3); margin-right: 8px; }
+            .toc-link:hover .toc-num { color: var(--accent); }
           `}</style>
           <div
             style={{
               fontSize: 11,
               textTransform: "uppercase",
               letterSpacing: "0.08em",
-              color: "#5f5f5f",
+              color: "var(--ink-3)",
               marginBottom: 14,
               paddingBottom: 10,
-              borderBottom: "1px solid #1a1a1a",
+              borderBottom: "1px solid var(--ink-3)",
             }}
           >
             Contents
@@ -945,19 +945,19 @@ Retrieved from https://www.inferenceindexer.ai/methodology`}</pre>
 
 const p: React.CSSProperties = {
   fontSize: 15,
-  color: "#e5e5e5",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 14,
 };
 
 const codeStyle: React.CSSProperties = {
-  background: "#0d0d0d",
-  border: "1px solid #2a2a2a",
+  background: "var(--bg-code)",
+  border: "1px solid var(--ink-3)",
   borderRadius: 6,
   padding: "14px 18px",
   fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
   fontSize: 12.5,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   overflowX: "auto",
   lineHeight: 1.5,
   marginBottom: 14,
@@ -965,13 +965,13 @@ const codeStyle: React.CSSProperties = {
 };
 
 const formulaStyle: React.CSSProperties = {
-  background: "#0d0d0d",
-  border: "1px solid #2a2a2a",
+  background: "var(--bg-code)",
+  border: "1px solid var(--ink-3)",
   borderRadius: 6,
   padding: "14px 18px",
   fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
   fontSize: 12.5,
-  color: "#C4A038",
+  color: "var(--accent)",
   overflowX: "auto",
   lineHeight: 1.6,
   marginBottom: 14,
@@ -988,8 +988,8 @@ const tableStyle: React.CSSProperties = {
 const thStyle: React.CSSProperties = {
   textAlign: "left",
   padding: "8px 12px",
-  borderBottom: "1px solid #2a2a2a",
-  color: "#8a8a8a",
+  borderBottom: "1px solid var(--ink-3)",
+  color: "var(--ink-3)",
   fontSize: 11,
   textTransform: "uppercase",
   letterSpacing: "0.08em",
@@ -998,8 +998,8 @@ const thStyle: React.CSSProperties = {
 
 const tdStyle: React.CSSProperties = {
   padding: "8px 12px",
-  borderBottom: "1px solid #1a1a1a",
-  color: "#e5e5e5",
+  borderBottom: "1px solid var(--ink-3)",
+  color: "var(--ink-2)",
   verticalAlign: "top",
 };
 
@@ -1011,7 +1011,7 @@ const bulletList: React.CSSProperties = {
 
 const bulletItem: React.CSSProperties = {
   fontSize: 15,
-  color: "#e5e5e5",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 8,
   paddingLeft: 18,
@@ -1027,7 +1027,7 @@ const numberedList: React.CSSProperties = {
 
 const numberedItem: React.CSSProperties = {
   fontSize: 15,
-  color: "#e5e5e5",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 10,
   paddingLeft: 32,
@@ -1035,7 +1035,7 @@ const numberedItem: React.CSSProperties = {
 };
 
 const noteCallout: React.CSSProperties = {
-  borderLeft: "2px solid #C4A038",
+  borderLeft: "2px solid var(--accent)",
   paddingLeft: 16,
   marginLeft: 16,
   marginTop: 16,
@@ -1044,7 +1044,7 @@ const noteCallout: React.CSSProperties = {
 
 const exampleLineStyle: React.CSSProperties = {
   fontSize: 14,
-  color: "#e5e5e5",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 12,
 };
@@ -1052,7 +1052,7 @@ const exampleLineStyle: React.CSSProperties = {
 const mutedMono: React.CSSProperties = {
   fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
   fontSize: 13,
-  color: "#8a8a8a",
+  color: "var(--ink-3)",
 };
 
 /* ---------- Sub-components ---------- */
@@ -1074,13 +1074,13 @@ function Section({
         style={{
           fontSize: 22,
           fontWeight: 700,
-          color: "#ffffff",
+          color: "var(--ink)",
           marginBottom: 16,
           lineHeight: 1.3,
           letterSpacing: "-0.01em",
         }}
       >
-        <span style={{ color: "#C4A038", marginRight: 10 }}>{n}.</span>
+        <span style={{ color: "var(--accent)", marginRight: 10 }}>{n}.</span>
         {title}
       </h2>
       {children}
@@ -1103,12 +1103,12 @@ function SubSection({
         style={{
           fontSize: 18,
           fontWeight: 700,
-          color: "#ffffff",
+          color: "var(--ink)",
           marginBottom: 10,
           lineHeight: 1.4,
         }}
       >
-        <span style={{ color: "#C4A038", marginRight: 8 }}>{n}</span>
+        <span style={{ color: "var(--accent)", marginRight: 8 }}>{n}</span>
         {title}
       </h3>
       {children}

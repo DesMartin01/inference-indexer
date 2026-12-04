@@ -18,7 +18,7 @@ export const metadata = {
 const h2: CSSProperties = {
   fontSize: 18,
   fontWeight: 600,
-  color: "#f2f2f2",
+  color: "var(--ink)",
   marginTop: 32,
   marginBottom: 10,
   letterSpacing: "-0.01em",
@@ -26,14 +26,14 @@ const h2: CSSProperties = {
 
 const p: CSSProperties = {
   fontSize: 14,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 14,
 };
 
 const li: CSSProperties = {
   fontSize: 14,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 6,
   marginLeft: 20,
@@ -42,15 +42,15 @@ const li: CSSProperties = {
 const mutedMono = {
   fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
   fontSize: 12,
-  color: "#8a8a8a",
+  color: "var(--ink-3)",
 } as CSSProperties;
 
 export default function TermsPage() {
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header activePage="" />
       <div style={{ maxWidth: 800, width: "100%", margin: "0 auto", padding: "44px 28px 60px", flex: 1 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, color: "#ffffff", marginBottom: 8, letterSpacing: "-0.01em" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", marginBottom: 8, letterSpacing: "-0.01em" }}>
           Terms of Service
         </h1>
         <p style={{ ...mutedMono, marginBottom: 32 }}>
@@ -74,7 +74,7 @@ export default function TermsPage() {
           <li style={li}>Price alert notifications via Telegram and Twitter (for subscribers)</li>
         </ul>
         <p style={p}>
-          We are a <strong style={{ color: "#e5e5e5" }}>price information layer</strong>. We do not provide inference
+          We are a <strong style={{ color: "var(--ink-2)" }}>price information layer</strong>. We do not provide inference
           services, route API calls, operate models, or act as a broker. We are not an exchange.
         </p>
 
@@ -92,9 +92,9 @@ export default function TermsPage() {
         <h2 style={h2}>3. API Access and Rate Limits</h2>
         <p style={p}>The API is available in the following tiers:</p>
         <ul style={{ listStyle: "disc", padding: 0, marginBottom: 16 }}>
-          <li style={li}><strong style={{ color: "#e5e5e5" }}>Public:</strong> 1,000 requests/day, no API key required</li>
-          <li style={li}><strong style={{ color: "#e5e5e5" }}>Free:</strong> 10,000 requests/day, free API key (instant, no email required)</li>
-          <li style={li}><strong style={{ color: "#e5e5e5" }}>Paid:</strong> 50,000 requests/day, for commercial use</li>
+          <li style={li}><strong style={{ color: "var(--ink-2)" }}>Public:</strong> 1,000 requests/day, no API key required</li>
+          <li style={li}><strong style={{ color: "var(--ink-2)" }}>Free:</strong> 10,000 requests/day, free API key (instant, no email required)</li>
+          <li style={li}><strong style={{ color: "var(--ink-2)" }}>Paid:</strong> 50,000 requests/day, for commercial use</li>
         </ul>
         <p style={p}>
           We reserve the right to modify rate limits, suspend access, or revoke API keys for violations of these Terms.
@@ -117,7 +117,7 @@ export default function TermsPage() {
           <li style={li}>Create a competing price index using our data without permission</li>
         </ul>
         <p style={p}>
-          See our <a href="/methodology" style={{ color: "#C4A038" }}>Methodology page</a> for citing the SIT in academic work.
+          See our <a href="/methodology" style={{ color: "var(--accent)" }}>Methodology page</a> for citing the SIT in academic work.
         </p>
 
         <h2 style={h2}>5. No Financial Advice</h2>
@@ -167,7 +167,7 @@ export default function TermsPage() {
         <p style={p}>
           We reserve the right to modify, suspend, or discontinue any part of the Service at any time. Material changes
           to the SIT methodology will follow the rebaselining process described in our{" "}
-          <a href="/methodology" style={{ color: "#C4A038" }}>Methodology page</a> (14-day public comment period).
+          <a href="/methodology" style={{ color: "var(--accent)" }}>Methodology page</a> (14-day public comment period).
         </p>
 
         <h2 style={h2}>10. Changes to These Terms</h2>
@@ -185,7 +185,7 @@ export default function TermsPage() {
         <h2 style={h2}>12. Contact</h2>
         <p style={p}>
           For questions about these Terms, please contact us via the methods listed on our{" "}
-          <a href="/about" style={{ color: "#C4A038" }}>About page</a>.
+          <a href="/about" style={{ color: "var(--accent)" }}>About page</a>.
         </p>
       </div>
       <Footer />

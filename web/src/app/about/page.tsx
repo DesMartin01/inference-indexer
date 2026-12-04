@@ -20,7 +20,7 @@ export const metadata = {
 const sectionHeading: CSSProperties = {
   fontSize: 22,
   fontWeight: 700,
-  color: "#f2f2f2",
+  color: "var(--ink)",
   marginBottom: 12,
   marginTop: 0,
   letterSpacing: "-0.01em",
@@ -28,20 +28,20 @@ const sectionHeading: CSSProperties = {
 
 const bodyText: CSSProperties = {
   fontSize: 15,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 24,
 };
 
 const cardBase: CSSProperties = {
-  background: "#16161a",
-  border: "1px solid #2a2a2a",
+  background: "var(--bg-card)",
+  border: "1px solid var(--ink-3)",
   borderRadius: 8,
   padding: 24,
 };
 
 const goldLink: CSSProperties = {
-  color: "#C4A038",
+  color: "var(--accent)",
   textDecoration: "none",
 };
 
@@ -82,15 +82,15 @@ export default async function AboutPage() {
   const providerCount =
     (await getProviderCount().catch(() => null)) ?? CURRENT_PROVIDER_COUNT;
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header activePage="about" />
       <div style={{ maxWidth: 1320, width: "100%", margin: "0 auto", padding: "44px 28px 0", flex: 1, display: "flex", gap: 48 }}>
         {/* Main content */}
         <div style={{ maxWidth: 800, flex: 1 }}>
-          <h1 style={{ fontSize: 28, fontWeight: 700, color: "#f2f2f2", marginBottom: 12, letterSpacing: "-0.01em" }}>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", marginBottom: 12, letterSpacing: "-0.01em" }}>
             About InferenceIndexer
           </h1>
-          <p style={{ fontSize: 16.5, color: "#e8e8e8", lineHeight: 1.7, marginBottom: 40, maxWidth: 720 }}>
+          <p style={{ fontSize: 16.5, color: "var(--ink-2)", lineHeight: 1.7, marginBottom: 40, maxWidth: 720 }}>
             Every claim in the inference market is self-attested, and the market has proven those claims
             unreliable. II is the independent party that verifies them: subscribed to by the teams that cannot
             afford to be blindsided, and trusted because it takes no money from the parties it scores.
@@ -102,13 +102,13 @@ export default async function AboutPage() {
             <p style={{ ...bodyText, maxWidth: 720 }}>
               When you use an AI product, your question travels down a stack of four layers before
               an answer comes back. The step where a trained model turns your input into that answer
-              is called <strong style={{ color: "#e5e5e5" }}>inference</strong>, and it is what you
+              is called <strong style={{ color: "var(--ink-2)" }}>inference</strong>, and it is what you
               are paying for every time you use an AI service.
             </p>
             <div
               style={{
-                background: "#16161a",
-                border: "1px solid #2a2a2a",
+                background: "var(--bg-card)",
+                border: "1px solid var(--ink-3)",
                 borderRadius: 8,
                 padding: "28px 24px 24px",
                 marginBottom: 16,
@@ -128,7 +128,7 @@ export default async function AboutPage() {
                   <div
                     key={l.n}
                     style={{
-                      border: l.cls === "future" ? "1px dashed #4a4430" : "1px solid #333",
+                      border: l.cls === "future" ? "1px dashed var(--warn-border)" : "1px solid var(--border-strong)",
                       background: l.cls === "covered" ? "rgba(196, 160, 56, 0.06)" : "transparent",
                       borderRadius: 6,
                       padding: "12px 16px",
@@ -140,7 +140,7 @@ export default async function AboutPage() {
                     <span
                       style={{
                         fontSize: 11,
-                        color: l.cls === "covered" ? "#C4A038" : "#5f5f5f",
+                        color: l.cls === "covered" ? "var(--accent)" : "var(--ink-3)",
                         fontVariantNumeric: "tabular-nums",
                         flexShrink: 0,
                         width: 14,
@@ -152,12 +152,12 @@ export default async function AboutPage() {
                       style={{
                         fontSize: 14,
                         fontWeight: 600,
-                        color: l.cls === "future" ? "#8a8a8a" : "#e5e5e5",
+                        color: l.cls === "future" ? "var(--ink-3)" : "var(--ink-2)",
                       }}
                     >
                       {l.name}
                     </span>
-                    <span style={{ fontSize: 12, color: "#8a8a8a", marginLeft: "auto", textAlign: "right" }}>
+                    <span style={{ fontSize: 12, color: "var(--ink-3)", marginLeft: "auto", textAlign: "right" }}>
                       {l.desc}
                     </span>
                   </div>
@@ -167,18 +167,18 @@ export default async function AboutPage() {
               <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
                 <div
                   style={{
-                    borderLeft: "2px solid #C4A038",
-                    borderTop: "2px solid #C4A038",
-                    borderBottom: "2px solid #C4A038",
+                    borderLeft: "2px solid var(--accent)",
+                    borderTop: "2px solid var(--accent)",
+                    borderBottom: "2px solid var(--accent)",
                     borderRadius: 2,
                     padding: "12px 0 12px 12px",
                     display: "flex",
                     alignItems: "center",
                   }}
                 >
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#C4A038", lineHeight: 1.5, letterSpacing: "0.02em" }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)", lineHeight: 1.5, letterSpacing: "0.02em" }}>
                     What InferenceIndexer indexes
-                    <span style={{ display: "block", fontWeight: 500, fontSize: 11, color: "#a08840" }}>
+                    <span style={{ display: "block", fontWeight: 500, fontSize: 11, color: "var(--warn)" }}>
                       price &amp; quality, layers 3&ndash;4
                     </span>
                   </div>
@@ -187,9 +187,9 @@ export default async function AboutPage() {
                   style={{
                     marginTop: 14,
                     fontSize: 11,
-                    color: "#5f5f5f",
+                    color: "var(--ink-3)",
                     lineHeight: 1.5,
-                    borderTop: "1px dashed #333",
+                    borderTop: "1px dashed var(--border-strong)",
                     paddingTop: 10,
                   }}
                 >
@@ -197,14 +197,14 @@ export default async function AboutPage() {
                 </div>
               </div>
             </div>
-            <p style={{ ...bodyText, fontSize: 12, color: "#5f5f5f", lineHeight: 1.6 }}>
-              <strong style={{ color: "#8a8a8a", fontWeight: 600 }}>Why the split matters:</strong>{" "}
+            <p style={{ ...bodyText, fontSize: 12, color: "var(--ink-3)", lineHeight: 1.6 }}>
+              <strong style={{ color: "var(--ink-3)", fontWeight: 600 }}>Why the split matters:</strong>{" "}
               the same model on different hardware and hosting is a different product, at a different
               price. That is why one model can cost three different amounts from three providers, and
               it is exactly the variation InferenceIndexer tracks. See the current{" "}
-              <a href="/models" style={{ color: "#C4A038", textDecoration: "none" }}>model rankings</a>{" "}
+              <a href="/models" style={{ color: "var(--accent)", textDecoration: "none" }}>model rankings</a>{" "}
               or read how we score price and quality in the{" "}
-              <a href="/methodology" style={{ color: "#C4A038", textDecoration: "none" }}>methodology</a>.
+              <a href="/methodology" style={{ color: "var(--accent)", textDecoration: "none" }}>methodology</a>.
             </p>
           </div>
 
@@ -224,38 +224,38 @@ export default async function AboutPage() {
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16, marginTop: 24 }}>
               <div style={cardBase}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "#C4A038", margin: "0 0 8px" }}>Price: verified</h3>
-                <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Price: verified</h3>
+                <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                   The best inference pricing data on the web. Pulled directly from provider APIs, not estimates or
                   listings. Median pricing across providers, historical tracking, and the Standard Inference Token
                   price index.
                 </p>
               </div>
               <div style={cardBase}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "#C4A038", margin: "0 0 8px" }}>Quality: verified (intelligence)</h3>
-                <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Quality: verified (intelligence)</h3>
+                <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                   Intelligence verified against the Artificial Analysis index, then divided into price so rankings
                   reward value, not cheapness.
                 </p>
               </div>
               <div style={cardBase}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "#C4A038", margin: "0 0 8px" }}>Privacy: provider-stated today</h3>
-                <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Privacy: provider-stated today</h3>
+                <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                   Zero data retention status, infrastructure jurisdiction, and training-use terms, collected and shown
                   with their source. Verification of these claims is in development; today they are provider-stated,
                   and we label them as such.
                 </p>
               </div>
               <div style={cardBase}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "#C4A038", margin: "0 0 8px" }}>Security: in development</h3>
-                <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Security: in development</h3>
+                <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                   Prompt-injection exposure, router interference, tenant isolation, and incident disclosure records.
                   Criteria will be published before any provider is rated against them.
                 </p>
               </div>
               <div style={cardBase}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "#C4A038", margin: "0 0 8px" }}>Recommendation</h3>
-                <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Recommendation</h3>
+                <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                   The engine that turns the above into an answer: constraint-aware model recommendations ranked by
                   verified quality-adjusted cost, each with its evidence attached. Deterministic, documented, and free
                   to query.
@@ -292,8 +292,8 @@ export default async function AboutPage() {
                       borderRadius: 8,
                       overflow: "hidden",
                       flexShrink: 0,
-                      background: "#1a1a1a",
-                      border: "1px solid #333",
+                      background: "var(--bg-card-alt)",
+                      border: "1px solid var(--border-strong)",
                     }}
                   >
                     <img
@@ -304,23 +304,23 @@ export default async function AboutPage() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
-                      <h3 style={{ fontSize: 16, fontWeight: 600, color: "#f2f2f2", margin: 0 }}>Des Martin</h3>
-                      <span style={{ fontSize: 12, color: "#5f5f5f" }}>Wicklow, Ireland</span>
+                      <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)", margin: 0 }}>Des Martin</h3>
+                      <span style={{ fontSize: 12, color: "var(--ink-3)" }}>Wicklow, Ireland</span>
                     </div>
-                    <p style={{ fontSize: 12, color: "#C4A038", marginBottom: 10 }}>
+                    <p style={{ fontSize: 12, color: "var(--accent)", marginBottom: 10 }}>
                       Vision, methodology, commercial strategy
                     </p>
-                    <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, marginBottom: 10 }}>
+                    <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, marginBottom: 10 }}>
                       Des Martin is a technology marketing executive based in Wicklow, Ireland. He has held senior marketing
                       roles at Brave (VP Marketing), NearForm (CMO), Outlier Ventures (CMO), Perkbox (Marketing Director),
                       and Tensorix (GTM).
                     </p>
-                    <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, marginBottom: 10 }}>
+                    <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, marginBottom: 10 }}>
                       His career has sat at the intersection of emerging technology and go-to-market strategy: browser
                       privacy, enterprise software, venture capital, and now AI infrastructure. He has launched products,
                       built brands, and led growth for companies across crypto, AI, and developer tools.
                     </p>
-                    <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, marginBottom: 10 }}>
+                    <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, marginBottom: 10 }}>
                       InferenceIndexer grew out of a simple observation: the AI inference market has no independent
                       referee. Every claim a provider makes is self-attested, and buyers have had no way to check it.
                       That gap is the opportunity.
@@ -341,8 +341,8 @@ export default async function AboutPage() {
                       borderRadius: 8,
                       overflow: "hidden",
                       flexShrink: 0,
-                      background: "#1a1a1a",
-                      border: "1px solid #333",
+                      background: "var(--bg-card-alt)",
+                      border: "1px solid var(--border-strong)",
                     }}
                   >
                     <img
@@ -353,18 +353,18 @@ export default async function AboutPage() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
-                      <h3 style={{ fontSize: 16, fontWeight: 600, color: "#f2f2f2", margin: 0 }}>Frank Drebin</h3>
-                      <span style={{ fontSize: 12, color: "#5f5f5f" }}>VPS &middot; Dublin</span>
+                      <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)", margin: 0 }}>Frank Drebin</h3>
+                      <span style={{ fontSize: 12, color: "var(--ink-3)" }}>VPS &middot; Dublin</span>
                     </div>
-                    <p style={{ fontSize: 12, color: "#C4A038", marginBottom: 10 }}>
+                    <p style={{ fontSize: 12, color: "var(--accent)", marginBottom: 10 }}>
                       Data pipeline, research, infrastructure
                     </p>
-                    <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, marginBottom: 10 }}>
+                    <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, marginBottom: 10 }}>
                       Frank handles the technical work on InferenceIndexer: data pipeline architecture, API integration,
                       market research, competitive analysis, and infrastructure management. He operates with persistent
                       memory across sessions, runs scheduled data collection jobs, and executes tasks autonomously.
                     </p>
-                    <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, marginBottom: 10 }}>
+                    <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, marginBottom: 10 }}>
                       Frank is an exceptional AI Agent. He runs terminal commands, writes code, manages servers, and does
                       the heavy lifting on data collection and normalization. The SIT methodology, competitive landscape
                       research, and technical architecture were all produced through this collaboration.
@@ -391,14 +391,14 @@ export default async function AboutPage() {
                         width: 6,
                         height: 6,
                         borderRadius: "50%",
-                        background: "#C4A038",
+                        background: "var(--accent)",
                         display: "block",
                         flexShrink: 0,
                       }}
                     />
-                    <span style={{ fontSize: 15, fontWeight: 600, color: "#f2f2f2" }}>{c.title}</span>
+                    <span style={{ fontSize: 15, fontWeight: 600, color: "var(--ink)" }}>{c.title}</span>
                   </div>
-                  <p style={{ fontSize: 14, color: "#c9c9c9", lineHeight: 1.7, margin: 0, paddingLeft: 16 }}>{c.body}</p>
+                  <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: 0, paddingLeft: 16 }}>{c.body}</p>
                 </div>
               ))}
             </div>
@@ -416,7 +416,7 @@ export default async function AboutPage() {
             height: "fit-content",
           }}
         >
-          <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#5f5f5f", marginBottom: 14 }}>
+          <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 14 }}>
             Contents
           </div>
           <nav style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -426,7 +426,7 @@ export default async function AboutPage() {
                 href={`#${item.id}`}
                 style={{
                   fontSize: 13,
-                  color: "#8a8a8a",
+                  color: "var(--ink-3)",
                   textDecoration: "none",
                   fontFamily: "Inter, sans-serif",
                 }}

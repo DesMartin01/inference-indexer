@@ -42,13 +42,13 @@ const data = harnessData as {
 const p: React.CSSProperties = {
   fontSize: 15,
   lineHeight: 1.65,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   textWrap: "pretty",
 };
 
 const muted: React.CSSProperties = {
   fontSize: 13,
-  color: "#8a8a8a",
+  color: "var(--ink-3)",
   lineHeight: 1.6,
 };
 
@@ -61,10 +61,10 @@ const rubricItem: React.CSSProperties = {
 const jumpBtn: React.CSSProperties = {
   display: "inline-block",
   padding: "8px 18px",
-  border: "1px solid #2a2a2a",
+  border: "1px solid var(--ink-3)",
   borderRadius: 6,
-  background: "#16161a",
-  color: "#c9c9c9",
+  background: "var(--bg-card)",
+  color: "var(--ink-2)",
   fontSize: 13.5,
   textDecoration: "none",
 };
@@ -74,17 +74,17 @@ export default function HarnessesPage() {
   const researchedNote = `${sm.deep_dive_researched} of ${sm.project_count} harnesses researched in depth`;
 
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header activePage="harnesses" />
       <main style={{ flex: 1, maxWidth: 1320, width: "100%", margin: "0 auto", padding: "40px 28px 60px" }}>
-        <h1 style={{ fontSize: 30, fontWeight: 700, color: "#f2f2f2", marginBottom: 10, letterSpacing: "-0.01em" }}>
+        <h1 style={{ fontSize: 30, fontWeight: 700, color: "var(--ink)", marginBottom: 10, letterSpacing: "-0.01em" }}>
           Agent harnesses, ranked by category
         </h1>
         <p style={{ ...p, maxWidth: 780, marginBottom: 14 }}>
           Ranked from the best-of-Agent-Harnesses list ({sm.project_count} harnesses, rescored weekly). Stars
           and licenses are facts; fit-by-category is our rubric, not a verified benchmark. Pick the harness and
           the model as a pair.{" "}
-          <Link href="/models" style={{ color: "#C4A038", textDecoration: "none" }}>
+          <Link href="/models" style={{ color: "var(--accent)", textDecoration: "none" }}>
             We price the model side.
           </Link>
         </p>
@@ -104,25 +104,25 @@ export default function HarnessesPage() {
 
         <details
           style={{
-            background: "#16161a",
-            border: "1px solid #2a2a2a",
+            background: "var(--bg-card)",
+            border: "1px solid var(--ink-3)",
             borderRadius: 8,
             padding: "16px 20px",
             marginBottom: 28,
           }}
         >
-          <summary style={{ fontSize: 14, fontWeight: 600, color: "#e5e5e5", cursor: "pointer" }}>
+          <summary style={{ fontSize: 14, fontWeight: 600, color: "var(--ink-2)", cursor: "pointer" }}>
             How the derived tables are filtered
           </summary>
           <div style={{ marginTop: 14 }}>
-            <p style={{ ...muted, fontWeight: 600, color: "#c9c9c9", marginBottom: 6 }}>
+            <p style={{ ...muted, fontWeight: 600, color: "var(--ink-2)", marginBottom: 6 }}>
               Enterprise harnesses
             </p>
             <p style={rubricItem}>
               Include if the license signal is open-source AND at least one of: strong sandboxing
               (container/VM/OS-level isolation) or durable recovery (execution state survives restarts).
             </p>
-            <p style={{ ...muted, fontWeight: 600, color: "#c9c9c9", marginBottom: 6 }}>
+            <p style={{ ...muted, fontWeight: 600, color: "var(--ink-2)", marginBottom: 6 }}>
               Small business harnesses
             </p>
             <p style={rubricItem}>
@@ -130,7 +130,7 @@ export default function HarnessesPage() {
               observability tool) AND either managed (buy, not build) or simple to adopt (installable without a
               platform team), AND at least 100 GitHub stars.
             </p>
-            <p style={{ ...muted, fontWeight: 600, color: "#c9c9c9", marginBottom: 6 }}>Personal agents</p>
+            <p style={{ ...muted, fontWeight: 600, color: "var(--ink-2)", marginBottom: 6 }}>Personal agents</p>
             <p style={rubricItem}>
               Direct category: always-on, self-hosted agents run as a daemon and talked to from chat apps. No
               filter.
@@ -140,23 +140,23 @@ export default function HarnessesPage() {
               the category grows.
             </p>
             <p style={rubricItem}>
-              Full rubric wording: <Link href="/methodology#harness-tables" style={{ color: "#C4A038", textDecoration: "none" }}>Methodology, Harness Tables</Link>.
+              Full rubric wording: <Link href="/methodology#harness-tables" style={{ color: "var(--accent)", textDecoration: "none" }}>Methodology, Harness Tables</Link>.
             </p>
           </div>
         </details>
 
-        <div style={{ borderTop: "1px solid #222", paddingTop: 18 }}>
+        <div style={{ borderTop: "1px solid var(--ink-3)", paddingTop: 18 }}>
           <p style={muted}>
             {data.attribution} · {data.license}. Fit-by-category is InferenceIndexer&apos;s rubric applied to that
             data; stars and licenses are the source&apos;s facts.
           </p>
           <p style={{ ...muted, marginTop: 10 }}>
             Continue:{" "}
-            <Link href="/for-agents" style={{ color: "#C4A038", textDecoration: "none" }}>For agents</Link>
+            <Link href="/for-agents" style={{ color: "var(--accent)", textDecoration: "none" }}>For agents</Link>
             {" · "}
-            <Link href="/models" style={{ color: "#C4A038", textDecoration: "none" }}>Model rankings</Link>
+            <Link href="/models" style={{ color: "var(--accent)", textDecoration: "none" }}>Model rankings</Link>
             {" · "}
-            <Link href="/api-docs" style={{ color: "#C4A038", textDecoration: "none" }}>API docs</Link>
+            <Link href="/api-docs" style={{ color: "var(--accent)", textDecoration: "none" }}>API docs</Link>
           </p>
         </div>
       </main>

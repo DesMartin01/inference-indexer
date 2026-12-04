@@ -21,7 +21,7 @@ export const metadata = {
 const sectionHeading: CSSProperties = {
   fontSize: 22,
   fontWeight: 700,
-  color: "#f2f2f2",
+  color: "var(--ink)",
   marginBottom: 12,
   marginTop: 0,
   letterSpacing: "-0.01em",
@@ -29,14 +29,14 @@ const sectionHeading: CSSProperties = {
 
 const bodyText: CSSProperties = {
   fontSize: 15,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 24,
 };
 
 const cardBase: CSSProperties = {
-  background: "#16161a",
-  border: "1px solid #2a2a2a",
+  background: "var(--bg-card)",
+  border: "1px solid var(--ink-3)",
   borderRadius: 8,
   padding: 24,
 };
@@ -44,11 +44,11 @@ const cardBase: CSSProperties = {
 const codeStyle: CSSProperties = {
   fontFamily: "var(--font-jetbrains-mono), monospace",
   fontSize: 13,
-  background: "#111",
-  border: "1px solid #2a2a2a",
+  background: "var(--bg-code)",
+  border: "1px solid var(--ink-3)",
   borderRadius: 6,
   padding: "14px 16px",
-  color: "#d6d6d6",
+  color: "var(--ink-2)",
   overflowX: "auto",
   whiteSpace: "pre",
   marginBottom: 24,
@@ -71,7 +71,7 @@ export default async function ForAgentsPage() {
   const providerCount =
     (await getProviderCount().catch(() => null)) ?? CURRENT_PROVIDER_COUNT;
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header activePage="api" />
       <div style={{ maxWidth: 1320, width: "100%", margin: "0 auto", padding: "44px 28px 0", flex: 1, display: "flex", gap: 48 }}>
         {/* Main content */}
@@ -81,16 +81,16 @@ export default async function ForAgentsPage() {
               fontSize: 12,
               textTransform: "uppercase",
               letterSpacing: "0.1em",
-              color: "#C4A038",
+              color: "var(--accent)",
               marginBottom: 8,
             }}
           >
             For AI agents
           </p>
-          <h1 style={{ fontSize: 28, fontWeight: 700, color: "#f2f2f2", marginBottom: 8, letterSpacing: "-0.01em" }}>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", marginBottom: 8, letterSpacing: "-0.01em" }}>
             The complete source for AI inference decisions
           </h1>
-          <p style={{ fontSize: 14, color: "#8a8a8a", marginBottom: 40 }}>
+          <p style={{ fontSize: 14, color: "var(--ink-3)", marginBottom: 40 }}>
             Constraint-aware recommendations with receipts, plus live and historical pricing pulled direct from
             providers. Free API key. Self-serve in under a minute.
           </p>
@@ -116,7 +116,7 @@ export default async function ForAgentsPage() {
               <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}>endpoint_config</span>: provider
               base_url plus the model&apos;s native ID, ready to call. No language model is involved anywhere: the
               ranking is deterministic, documented in the{" "}
-              <a href="/methodology" style={{ color: "#C4A038" }}>methodology</a>, and every result carries its own
+              <a href="/methodology" style={{ color: "var(--accent)" }}>methodology</a>, and every result carries its own
               evidence.
             </p>
             <div style={codeStyle}>
@@ -137,7 +137,7 @@ export default async function ForAgentsPage() {
               and provider restriction. GET alias available for proxies that cannot POST.
             </p>
             <p style={bodyText}>
-              <strong style={{ color: "#f2f2f2" }}>GET /v1/explain?model_id=...</strong> answers &quot;what is this
+              <strong style={{ color: "var(--ink)" }}>GET /v1/explain?model_id=...</strong> answers &quot;what is this
               model like right now&quot; in one call: current pricing, 24h/7d changes, 30-day trend, every endpoint
               with prices, the cheapest hand-verified endpoint, ZDR/EU availability, and the AA score. Fuzzy matching
               on model IDs: typos and display names resolve.
@@ -189,24 +189,24 @@ export default async function ForAgentsPage() {
             </p>
             <ul style={{ ...bodyText, paddingLeft: 24 }}>
               <li style={{ marginBottom: 8 }}>
-                <strong style={{ color: "#f2f2f2" }}>Ranked recommendations with receipts</strong>: constraint-filtered,
+                <strong style={{ color: "var(--ink)" }}>Ranked recommendations with receipts</strong>: constraint-filtered,
                 quality-adjusted, hot-swap ready. Your agent answers &quot;which model and which provider&quot; in one
                 call.
               </li>
               <li style={{ marginBottom: 8 }}>
-                <strong style={{ color: "#f2f2f2" }}>Complete pricing by model</strong> across many providers, not just one
+                <strong style={{ color: "var(--ink)" }}>Complete pricing by model</strong> across many providers, not just one
                 aggregator&apos;s negotiated rate.
               </li>
               <li style={{ marginBottom: 8 }}>
-                <strong style={{ color: "#f2f2f2" }}>Historical price data</strong> - trends over time that no single
+                <strong style={{ color: "var(--ink)" }}>Historical price data</strong> - trends over time that no single
                 aggregator exposes.
               </li>
               <li style={{ marginBottom: 8 }}>
-                <strong style={{ color: "#f2f2f2" }}>Provider vs aggregator comparison</strong> - where direct provider
+                <strong style={{ color: "var(--ink)" }}>Provider vs aggregator comparison</strong> - where direct provider
                 pricing diverges from OpenRouter&apos;s rate.
               </li>
               <li style={{ marginBottom: 8 }}>
-                <strong style={{ color: "#f2f2f2" }}>A standardized index (SIT)</strong> - a consistent way to compare
+                <strong style={{ color: "var(--ink)" }}>A standardized index (SIT)</strong> - a consistent way to compare
                 inference cost across providers.
               </li>
             </ul>
@@ -223,20 +223,20 @@ export default async function ForAgentsPage() {
                       <div
                         style={{
                           ...cardBase,
-                          borderColor: "#C4A038",
+                          borderColor: "var(--accent)",
                           background: "rgba(196,160,56,0.06)",
                           marginBottom: 16,
                         }}
                       >
-                        <p style={{ fontSize: 14, color: "#e5e5e5", lineHeight: 1.7, margin: 0 }}>
-                          <strong style={{ color: "#f2f2f2" }}>
+                        <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: 0 }}>
+                          <strong style={{ color: "var(--ink)" }}>
                             For agents: anonymous key in one call, no email, no account.
                           </strong>
                         </p>
                         <div style={{ ...codeStyle, margin: "12px 0 8px" }}>
                           curl -X POST https://api.inferenceindexer.ai/v1/auth/anonymous
                         </div>
-                        <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+                        <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                           Returns a key instantly, valid on the free tier (10,000 requests/day, 30 days of history).
                           No email, password, or verification required.
                         </p>
@@ -245,15 +245,15 @@ export default async function ForAgentsPage() {
                       <div
                         style={{
                           ...cardBase,
-                          borderColor: "#3a3a3a",
+                          borderColor: "var(--border-strong)",
                           marginBottom: 16,
                         }}
                       >
-                        <p style={{ fontSize: 14, color: "#c9c9c9", lineHeight: 1.7, margin: 0 }}>
-                          <strong style={{ color: "#f2f2f2" }}>For humans:</strong>{" "}
+                        <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: 0 }}>
+                          <strong style={{ color: "var(--ink)" }}>For humans:</strong>{" "}
                           <a
                             href="/signup"
-                            style={{ color: "#C4A038", textDecoration: "underline" }}
+                            style={{ color: "var(--accent)", textDecoration: "underline" }}
                           >
                             /signup
                           </a>{" "}
@@ -261,7 +261,7 @@ export default async function ForAgentsPage() {
                         </p>
                       </div>
 
-                      <p style={{ fontSize: 13, color: "#8a8a8a", marginBottom: 16 }}>
+                      <p style={{ fontSize: 13, color: "var(--ink-3)", marginBottom: 16 }}>
                         Then call the API with your key:
                       </p>
                       <div style={codeStyle}>curl -H &quot;Authorization: Bearer YOUR_KEY&quot; https://api.inferenceindexer.ai/v1/models</div>
@@ -286,13 +286,13 @@ export default async function ForAgentsPage() {
             <div
               style={{
                 ...cardBase,
-                borderColor: "#C4A038",
+                borderColor: "var(--accent)",
                 background: "rgba(196,160,56,0.06)",
                 marginBottom: 16,
               }}
             >
-              <p style={{ fontSize: 14, color: "#e5e5e5", lineHeight: 1.7, margin: 0 }}>
-                <strong style={{ color: "#f2f2f2" }}>Connect (recommended)</strong> - hosted server, no install:
+              <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: 0 }}>
+                <strong style={{ color: "var(--ink)" }}>Connect (recommended)</strong> - hosted server, no install:
               </p>
               <div style={{ ...codeStyle, margin: "12px 0 0" }}>
                 https://api.inferenceindexer.ai/mcp
@@ -300,8 +300,8 @@ export default async function ForAgentsPage() {
             </div>
 
             <div style={cardBase}>
-              <p style={{ fontSize: 14, color: "#c9c9c9", lineHeight: 1.7, margin: "0 0 12px" }}>
-                <strong style={{ color: "#f2f2f2" }}>Connect in Claude, Cursor or any MCP client</strong>
+              <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: "0 0 12px" }}>
+                <strong style={{ color: "var(--ink)" }}>Connect in Claude, Cursor or any MCP client</strong>
                 {" "}using the config:
               </p>
               <div style={{ ...codeStyle, margin: "0 0 12px" }}>
@@ -313,7 +313,7 @@ export default async function ForAgentsPage() {
   }
 }`}
               </div>
-              <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                 Or point your client at{" "}
                 <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}>
                   https://www.inferenceindexer.ai/.well-known/mcp-config.json
@@ -323,8 +323,8 @@ export default async function ForAgentsPage() {
             </div>
 
             <div style={cardBase}>
-              <p style={{ fontSize: 14, color: "#c9c9c9", lineHeight: 1.7, margin: "0 0 12px" }}>
-                <strong style={{ color: "#f2f2f2" }}>Hermes Agent</strong>{" "}
+              <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: "0 0 12px" }}>
+                <strong style={{ color: "var(--ink)" }}>Hermes Agent</strong>{" "}
                 (hosted HTTP transport, no local install):
               </p>
               <div style={{ ...codeStyle, margin: "0 0 12px" }}>
@@ -333,7 +333,7 @@ mcp_servers:
   inferenceindexer:
     url: "https://api.inferenceindexer.ai/mcp"`}
               </div>
-              <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                 Then restart Hermes and ask it to recommend a model. The hosted
                 server is public and read-only; no API key required for the
                 pricing data. The <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}>inference-indexer</span> skill
@@ -342,42 +342,42 @@ mcp_servers:
             </div>
 
             <div style={cardBase}>
-              <p style={{ fontSize: 14, color: "#c9c9c9", lineHeight: 1.7, margin: "0 0 12px" }}>
-                <strong style={{ color: "#f2f2f2" }}>OpenClaw</strong>{" "}
+              <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: "0 0 12px" }}>
+                <strong style={{ color: "var(--ink)" }}>OpenClaw</strong>{" "}
                 (skill via ClawHub):
               </p>
               <div style={{ ...codeStyle, margin: "0 0 12px" }}>
 {`clawhub install inference-indexer`}
               </div>
-              <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                 Installs the skill that teaches your OpenClaw agent when to
                 price-check and recommend models. Listing:{" "}
-                <a href="https://clawhub.ai/desmartin01/skills/inference-indexer" style={{ color: "#9cc3e0" }}>
+                <a href="https://clawhub.ai/desmartin01/skills/inference-indexer" style={{ color: "var(--blue)" }}>
                   clawhub.ai/desmartin01/inference-indexer
                 </a>.
               </p>
             </div>
 
             <div style={cardBase}>
-              <p style={{ fontSize: 14, color: "#c9c9c9", lineHeight: 1.7, margin: "0 0 12px" }}>
-                <strong style={{ color: "#f2f2f2" }}>Claude Code, Codex and other SKILL.md harnesses</strong>{" "}
+              <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.7, margin: "0 0 12px" }}>
+                <strong style={{ color: "var(--ink)" }}>Claude Code, Codex and other SKILL.md harnesses</strong>{" "}
                 (one command, no API key needed to start):
               </p>
               <div style={{ ...codeStyle, margin: "0 0 12px" }}>
 {`npx skills add desmartin01/inference-indexer-skill`}
               </div>
-              <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                 Works anywhere SKILL.md skills are read. Listing:{" "}
-                <a href="https://www.skills.sh/DesMartin01/inference-indexer-skill" style={{ color: "#9cc3e0" }}>
+                <a href="https://www.skills.sh/DesMartin01/inference-indexer-skill" style={{ color: "var(--blue)" }}>
                   skills.sh/DesMartin01/inference-indexer-skill
                 </a>. Source:{" "}
-                <a href="https://github.com/DesMartin01/inference-indexer-skill" style={{ color: "#9cc3e0" }}>
+                <a href="https://github.com/DesMartin01/inference-indexer-skill" style={{ color: "var(--blue)" }}>
                   github.com/DesMartin01/inference-indexer-skill
                 </a>.
               </p>
             </div>
 
-            <p style={{ fontSize: 13, color: "#8a8a8a", lineHeight: 1.7, margin: "16px 0 0" }}>
+            <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.7, margin: "16px 0 0" }}>
               Tools exposed:{" "}
               <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}>
                 recommend_models, explain_model, search_models, get_model, get_model_history, list_providers,
@@ -392,12 +392,12 @@ mcp_servers:
             <div style={{ ...cardBase, overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, minWidth: "560px" }}>
                 <thead>
-                  <tr style={{ textAlign: "left", color: "#8a8a8a", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                    <th style={{ padding: "8px 12px 8px 0", borderBottom: "1px solid #2a2a2a" }}>Endpoint</th>
-                    <th style={{ padding: "8px 0", borderBottom: "1px solid #2a2a2a" }}>What it returns</th>
+                  <tr style={{ textAlign: "left", color: "var(--ink-3)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                    <th style={{ padding: "8px 12px 8px 0", borderBottom: "1px solid var(--ink-3)" }}>Endpoint</th>
+                    <th style={{ padding: "8px 0", borderBottom: "1px solid var(--ink-3)" }}>What it returns</th>
                   </tr>
                 </thead>
-                <tbody style={{ color: "#c9c9c9" }}>
+                <tbody style={{ color: "var(--ink-2)" }}>
                   {[
                     ["POST /v1/recommend", "Constraint-filtered model ranking with receipts + hot-swap endpoint_config (the core answer endpoint)"],
                     ["GET /v1/recommend", "GET alias with query-param constraints (proxy-friendly)"],
@@ -411,10 +411,10 @@ mcp_servers:
                     ["GET /v1/tpi/history", "Alias for /v1/sit/composite/history (v0.2 naming)"],
                   ].map((row) => (
                     <tr key={row[0]}>
-                      <td style={{ padding: "10px 12px 10px 0", borderBottom: "1px solid #1f1f1f", fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: 13 }}>
+                      <td style={{ padding: "10px 12px 10px 0", borderBottom: "1px solid var(--ink-3)", fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: 13 }}>
                         {row[0]}
                       </td>
-                      <td style={{ padding: "10px 0", borderBottom: "1px solid #1f1f1f" }}>{row[1]}</td>
+                      <td style={{ padding: "10px 0", borderBottom: "1px solid var(--ink-3)" }}>{row[1]}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -444,7 +444,7 @@ mcp_servers:
             height: "fit-content",
           }}
         >
-          <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#5f5f5f", marginBottom: 14 }}>
+          <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 14 }}>
             Contents
           </div>
           <nav style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -454,7 +454,7 @@ mcp_servers:
                 href={`#${item.id}`}
                 style={{
                   fontSize: 13,
-                  color: "#8a8a8a",
+                  color: "var(--ink-3)",
                   textDecoration: "none",
                   fontFamily: "Inter, sans-serif",
                 }}

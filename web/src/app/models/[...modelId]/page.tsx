@@ -29,16 +29,16 @@ export async function generateStaticParams() {
   }
 }
 
-const GREEN = "#22c55e";
-const RED = "#ef4444";
-const FLAT = "#7a7a7a";
-const ACCENT = "#C4A038";
+const GREEN = "var(--green)";
+const RED = "var(--red)";
+const FLAT = "var(--ink-3)";
+const ACCENT = "var(--accent)";
 
 const TIER_COLOR: Record<string, string> = {
   frontier: ACCENT,
-  standard: "#5b8def",
+  standard: "var(--blue)",
   budget: GREEN,
-  micro: "#7a7a7a",
+  micro: "var(--ink-3)",
 };
 
 function pctColor(n: number) {
@@ -222,7 +222,7 @@ export default async function ModelDetailPage({
   const providerFav = providerFaviconUrl(model.provider);
 
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", paddingBottom: 40 }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", paddingBottom: 40 }}>
       {/* JSON-LD structured data for SEO */}
       <script
         type="application/ld+json"
@@ -234,38 +234,38 @@ export default async function ModelDetailPage({
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "28px 28px" }}>
         {/* Breadcrumb */}
         <div style={{ marginBottom: 24 }}>
-          <Link href="/" style={{ fontSize: 13, color: "#8a8a8a", textDecoration: "none" }}>{"\u2190 All Models"}</Link>
-          <span style={{ fontSize: 13, color: "#5f5f5f", margin: "0 8px" }}>/</span>
-          <span style={{ fontSize: 13, color: "#e5e5e5" }}>{model.name}</span>
+          <Link href="/" style={{ fontSize: 13, color: "var(--ink-3)", textDecoration: "none" }}>{"\u2190 All Models"}</Link>
+          <span style={{ fontSize: 13, color: "var(--ink-3)", margin: "0 8px" }}>/</span>
+          <span style={{ fontSize: 13, color: "var(--ink-2)" }}>{model.name}</span>
         </div>
 
         {/* Model Header */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 48, alignItems: "start", marginBottom: 36 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
-              <span style={{ width: 44, height: 44, borderRadius: "50%", background: "#16161a", border: "1px solid #333", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+              <span style={{ width: 44, height: 44, borderRadius: "50%", background: "var(--bg-card)", border: "1px solid var(--border-strong)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                 {providerFav ? (
                   <img src={providerFav} alt={model.provider} width={28} height={28} loading="lazy" style={{ width: "28px", height: "28px", objectFit: "contain" }} />
                 ) : (
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 16, fontWeight: 600, color: "#8f8f96" }}>
+                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 16, fontWeight: 600, color: "var(--ink-3)" }}>
                     {model.provider.charAt(0)}
                   </span>
                 )}
               </span>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <h1 style={{ fontSize: 28, fontWeight: 600, color: "#f2f2f2", margin: 0, letterSpacing: "-0.02em" }}>{model.name}</h1>
+                  <h1 style={{ fontSize: 28, fontWeight: 600, color: "var(--ink)", margin: 0, letterSpacing: "-0.02em" }}>{model.name}</h1>
                   <span style={{ fontSize: 11, letterSpacing: "0.04em", textTransform: "uppercase", padding: "3px 8px", borderRadius: 3, border: `1px solid ${tierColor}`, color: tierColor, background: "transparent" }}>
                     {model.tier}
                   </span>
                 </div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#6a6a6a", marginTop: 4 }}>
+                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "var(--ink-3)", marginTop: 4 }}>
                   {model.model_id}
                 </div>
               </div>
             </div>
             {model.description && (
-              <p style={{ fontSize: 14, lineHeight: 1.55, color: "#a8a8b0", margin: "0 0 8px", maxWidth: 640 }}>
+              <p style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-3)", margin: "0 0 8px", maxWidth: 640 }}>
                 {model.description}
               </p>
             )}
@@ -283,50 +283,50 @@ export default async function ModelDetailPage({
         </div>
 
         {/* Price Card */}
-        <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "24px 28px", marginBottom: 28 }}>
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "24px 28px", marginBottom: 28 }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 32, marginBottom: 24 }}>
             <div>
-              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6a6a", marginBottom: 8 }}>Input</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 22, fontWeight: 500, color: "#c9c9c9" }}>
-                {money(model.input_price_per_m)}<span style={{ fontSize: 13, color: "#6a6a6a" }}> /M</span>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 8 }}>Input</div>
+              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 22, fontWeight: 500, color: "var(--ink-2)" }}>
+                {money(model.input_price_per_m)}<span style={{ fontSize: 13, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6a6a", marginBottom: 8 }}>Output</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 22, fontWeight: 500, color: "#c9c9c9" }}>
-                {money(model.output_price_per_m)}<span style={{ fontSize: 13, color: "#6a6a6a" }}> /M</span>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 8 }}>Output</div>
+              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 22, fontWeight: 500, color: "var(--ink-2)" }}>
+                {money(model.output_price_per_m)}<span style={{ fontSize: 13, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6a6a", marginBottom: 8 }}>Blended (40/60)</div>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 8 }}>Blended (40/60)</div>
               <div style={{ fontFamily: "Inter, sans-serif", fontSize: 28, fontWeight: 500, color: ACCENT }}>
-                {money(model.blended_price_per_m)}<span style={{ fontSize: 14, color: "#8a8a8a" }}> /M</span>
+                {money(model.blended_price_per_m)}<span style={{ fontSize: 14, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#7ec47e", marginBottom: 8 }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--green)", marginBottom: 8 }}>
                 Cost / IQ
               </div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 28, fontWeight: 500, color: "#7ec47e" }}>
-                {model.sit_adjusted_price != null ? `$${model.sit_adjusted_price.toFixed(4)}` : "N/A"}<span style={{ fontSize: 14, color: "#8a8a8a" }}> /M</span>
+              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 28, fontWeight: 500, color: "var(--green)" }}>
+                {model.sit_adjusted_price != null ? `$${model.sit_adjusted_price.toFixed(4)}` : "N/A"}<span style={{ fontSize: 14, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
           </div>
-          <div style={{ fontSize: 11, color: "#5f5f5f", marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 4 }}>
             Cost / IQ = Blended Price ÷ (AA Intelligence Score ÷ 40). Normalises price by model intelligence so you can compare value across tiers. Lower = better value per unit of intelligence. Not a transactional price.
             {model.sit_adjusted_price == null && " No AA score available for this model."}
           </div>
-          <div style={{ display: "flex", gap: 26, flexWrap: "wrap", borderTop: "1px solid #232327", paddingTop: 16 }}>
+          <div style={{ display: "flex", gap: 26, flexWrap: "wrap", borderTop: "1px solid var(--ink-3)", paddingTop: 16 }}>
             <PeriodChange label="24h" value={model.change_24h} />
             <PeriodChange label="7d" value={model.change_7d} />
           </div>
         </div>
 
         {/* Price History Chart */}
-        <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "#e5e5e5" }}>Price History</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#5f5f5f" }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)" }}>Price History</div>
+            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "var(--ink-3)" }}>
               30-day view, daily close
             </div>
           </div>
@@ -345,7 +345,7 @@ export default async function ModelDetailPage({
               </div>
             </>
           ) : (
-            <div style={{ height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "#6a6a6a", fontSize: 13 }}>
+            <div style={{ height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ink-3)", fontSize: 13 }}>
               Price history available after 24h of data collection
             </div>
           )}
@@ -353,41 +353,41 @@ export default async function ModelDetailPage({
 
         {/* Cached & Batch Pricing */}
         {(model.cached_pricing || model.batch_pricing) && (
-          <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "#e5e5e5", marginBottom: 16 }}>
+          <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)", marginBottom: 16 }}>
               Pricing Variants
             </div>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               {model.cached_pricing && (
-                <div style={{ flex: "1 1 200px", border: "1px solid #2a2a2a", borderRadius: 6, padding: "14px 16px" }}>
-                  <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6a6a" }}>Cached Input</div>
-                  <div style={{ fontSize: 18, fontWeight: 600, color: "#4ade80", marginTop: 4 }}>
+                <div style={{ flex: "1 1 200px", border: "1px solid var(--ink-3)", borderRadius: 6, padding: "14px 16px" }}>
+                  <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)" }}>Cached Input</div>
+                  <div style={{ fontSize: 18, fontWeight: 600, color: "var(--green)", marginTop: 4 }}>
                     {money(model.cached_pricing.cache_read_per_m)}/M
                   </div>
                   {model.cached_pricing.cache_discount_pct !== null && (
-                    <div style={{ fontSize: 12, color: "#8a8a8a", marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 2 }}>
                       {model.cached_pricing.cache_discount_pct}% cheaper than standard
                     </div>
                   )}
                   {model.cached_pricing.cache_write_per_m !== null && (
-                    <div style={{ fontSize: 11, color: "#5f5f5f", marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 4 }}>
                       Cache write: {money(model.cached_pricing.cache_write_per_m)}/M
                     </div>
                   )}
                 </div>
               )}
               {model.batch_pricing && (
-                <div style={{ flex: "1 1 200px", border: "1px solid #2a2a2a", borderRadius: 6, padding: "14px 16px" }}>
-                  <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6a6a" }}>Batch (async)</div>
-                  <div style={{ fontSize: 18, fontWeight: 600, color: "#4ade80", marginTop: 4 }}>
+                <div style={{ flex: "1 1 200px", border: "1px solid var(--ink-3)", borderRadius: 6, padding: "14px 16px" }}>
+                  <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)" }}>Batch (async)</div>
+                  <div style={{ fontSize: 18, fontWeight: 600, color: "var(--green)", marginTop: 4 }}>
                     {money(model.batch_pricing.blended_price_per_m)}/M
                   </div>
                   {model.batch_pricing.discount_pct !== null && (
-                    <div style={{ fontSize: 12, color: "#8a8a8a", marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 2 }}>
                       {model.batch_pricing.discount_pct}% cheaper than standard
                     </div>
                   )}
-                  <div style={{ fontSize: 11, color: "#5f5f5f", marginTop: 4 }}>
+                  <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 4 }}>
                     In: {money(model.batch_pricing.input_price_per_m)}/M · Out: {money(model.batch_pricing.output_price_per_m)}/M
                   </div>
                 </div>
@@ -398,7 +398,7 @@ export default async function ModelDetailPage({
 
         {/* Provider Comparison Table */}
         {endpoints.count >= 1 ? (
-          <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
+          <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
             <ProviderComparisonTable
               endpoints={endpoints.endpoints}
               referenceBlended={model.blended_price_per_m}
@@ -406,11 +406,11 @@ export default async function ModelDetailPage({
             />
           </div>
         ) : (
-          <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "#e5e5e5", marginBottom: 12 }}>
+          <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)", marginBottom: 12 }}>
               Provider
             </div>
-            <p style={{ fontSize: 13, color: "#c9c9c9", margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 13, color: "var(--ink-2)", margin: 0, lineHeight: 1.5 }}>
               Model by <strong>{model.provider}</strong>. Priced at blended{" "}
               <strong>{model.blended_price_per_m != null && money(model.blended_price_per_m)}/M</strong>. Provider endpoint records are not available yet, so no serving providers are
               listed for this model.
@@ -419,18 +419,18 @@ export default async function ModelDetailPage({
         )}
 
         {/* SIT Comparison Panel */}
-        <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
-          <div style={{ fontSize: 14, fontWeight: 500, color: "#e5e5e5", marginBottom: 16 }}>Cost / IQ Comparison</div>
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)", marginBottom: 16 }}>Cost / IQ Comparison</div>
 
           {/* Cost / IQ value */}
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-              <span style={{ fontSize: 12, color: "#8a8a8a" }}>Cost / IQ (quality-adjusted $/M)</span>
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, fontWeight: 600, color: hasSitAdjusted ? GREEN : "#5f5f5f" }}>
+              <span style={{ fontSize: 12, color: "var(--ink-3)" }}>Cost / IQ (quality-adjusted $/M)</span>
+              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, fontWeight: 600, color: hasSitAdjusted ? GREEN : "var(--ink-3)" }}>
                 {hasSitAdjusted ? `$${sitAdjusted!.toFixed(4)}/M` : "N/A (no AA score)"}
               </span>
             </div>
-            <div style={{ fontSize: 12, color: "#5f5f5f", marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: "var(--ink-3)", marginTop: 4 }}>
               Cost per GPT-4-equivalent token. Lower = better value. Comparable across all models.
             </div>
           </div>
@@ -451,45 +451,45 @@ export default async function ModelDetailPage({
 
           {/* Value Ranking */}
           <div>
-            <div style={{ fontSize: 12, color: "#8a8a8a", marginBottom: 8 }}>Value Ranking (by Cost / IQ)</div>
-            <div style={{ fontSize: 13, color: "#e5e5e5" }}>
+            <div style={{ fontSize: 12, color: "var(--ink-3)", marginBottom: 8 }}>Value Ranking (by Cost / IQ)</div>
+            <div style={{ fontSize: 13, color: "var(--ink-2)" }}>
               Rank #{model.tier_rank} of {model.tier_total_models} {model.tier} models
             </div>
-            <div style={{ marginTop: 8, padding: "8px 12px", background: "#1a1a1a", borderRadius: 4, border: "1px solid #2a2a2a", fontSize: 12, color: ACCENT }}>
+            <div style={{ marginTop: 8, padding: "8px 12px", background: "var(--bg-card-alt)", borderRadius: 4, border: "1px solid var(--ink-3)", fontSize: 12, color: ACCENT }}>
               {"\u2190 YOU ARE HERE"} | {model.name}
             </div>
           </div>
         </div>
 
         {/* Data Sources */}
-        <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
-          <div style={{ fontSize: 14, fontWeight: 500, color: "#e5e5e5", marginBottom: 12 }}>Data Sources</div>
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)", marginBottom: 12 }}>Data Sources</div>
           <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
-            <div style={{ flex: 1, border: "1px solid #2a2a2a", borderRadius: 4, padding: "10px 14px" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6a6a" }}>Source</div>
-              <div style={{ fontSize: 13, color: "#e5e5e5", marginTop: 4 }}>
+            <div style={{ flex: 1, border: "1px solid var(--ink-3)", borderRadius: 4, padding: "10px 14px" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)" }}>Source</div>
+              <div style={{ fontSize: 13, color: "var(--ink-2)", marginTop: 4 }}>
                 {model.source === "direct" ? "Direct provider data" : model.source === "blended" ? "Aggregator & direct provider data" : model.source_count > 1 ? "Aggregator & direct provider data" : "Aggregator"}
               </div>
-              <div style={{ fontSize: 11, color: "#5f5f5f", marginTop: 2 }}>{model.source_count} source{model.source_count !== 1 ? "s" : ""} · updated {model.fetched_at ? "recently" : "N/A"}</div>
+              <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{model.source_count} source{model.source_count !== 1 ? "s" : ""} · updated {model.fetched_at ? "recently" : "N/A"}</div>
             </div>
           </div>
         </div>
 
         {/* API Access */}
-        <div style={{ background: "#16161a", border: "1px solid #2a2a2a", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
-          <div style={{ fontSize: 14, fontWeight: 500, color: "#e5e5e5", marginBottom: 12 }}>API Access</div>
-          <div style={{ background: "#0d0d0d", border: "1px solid #2a2a2a", borderRadius: 4, padding: "12px 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#c9c9c9", overflowX: "auto" }}>
-            <div style={{ color: "#6a6a6a" }}># Get this model&apos;s current price</div>
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)", marginBottom: 12 }}>API Access</div>
+          <div style={{ background: "var(--bg-code)", border: "1px solid var(--ink-3)", borderRadius: 4, padding: "12px 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "var(--ink-2)", overflowX: "auto" }}>
+            <div style={{ color: "var(--ink-3)" }}># Get this model&apos;s current price</div>
             <div style={{ marginTop: 4 }}>
               <span style={{ color: GREEN }}>curl</span> https://api.inferenceindexer.ai/v1/models/{model.model_id}
             </div>
-            <div style={{ color: "#6a6a6a", marginTop: 12 }}># Response (truncated)</div>
-            <div style={{ marginTop: 4, color: "#8a8a8a" }}>
+            <div style={{ color: "var(--ink-3)", marginTop: 12 }}># Response (truncated)</div>
+            <div style={{ marginTop: 4, color: "var(--ink-3)" }}>
               {`{ "model_id": "${model.model_id}", "name": "${model.name}", "blended_price_per_m": ${model.blended_price_per_m}, "sit_adjusted_price": ${model.sit_adjusted_price} }`}
             </div>
           </div>
           <div style={{ marginTop: 12 }}>
-            <Link href="/#signup" style={{ fontSize: 13, color: "#C4A038" }}>Sign up for a free API key {"\u2192"}</Link>
+            <Link href="/#signup" style={{ fontSize: 13, color: "var(--accent)" }}>Sign up for a free API key {"\u2192"}</Link>
           </div>
         </div>
       </div>
@@ -500,8 +500,8 @@ export default async function ModelDetailPage({
 function StatRow({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.1em", color: "#5f5f5f" }}>{label}</span>
-      <span style={{ fontSize: 13, color: "#e5e5e5" }}>{value}</span>
+      <span style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)" }}>{label}</span>
+      <span style={{ fontSize: 13, color: "var(--ink-2)" }}>{value}</span>
     </div>
   );
 }
@@ -510,7 +510,7 @@ function PeriodChange({ label, value }: { label: string; value: number }) {
   const color = pctColor(value);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6a6a" }}>{label}</span>
+      <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)" }}>{label}</span>
       <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color, fontWeight: 500 }}>{pct(value)}</span>
     </div>
   );
@@ -519,8 +519,8 @@ function PeriodChange({ label, value }: { label: string; value: number }) {
 function ChartStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <span style={{ color: "#5f5f5f" }}>{label}: </span>
-      <span style={{ color: "#c9c9c9" }}>{value}/M</span>
+      <span style={{ color: "var(--ink-3)" }}>{label}: </span>
+      <span style={{ color: "var(--ink-2)" }}>{value}/M</span>
     </div>
   );
 }

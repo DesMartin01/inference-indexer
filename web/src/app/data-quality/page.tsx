@@ -16,16 +16,16 @@ export default function DataQualityPage() {
       <main
         style={{
           minHeight: "100vh",
-          background: "#0a0a0a",
-          color: "#e5e5e5",
+          background: "var(--bg)",
+          color: "var(--ink-2)",
           fontFamily: "Inter, system-ui, sans-serif",
         }}
       >
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "48px 28px 64px" }}>
-          <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#ffffff", marginBottom: "8px" }}>
+          <h1 style={{ fontSize: "28px", fontWeight: 700, color: "var(--ink)", marginBottom: "8px" }}>
             Data Quality
           </h1>
-          <p style={{ fontSize: "15px", color: "#8a8a8a", marginBottom: "40px", lineHeight: 1.6 }}>
+          <p style={{ fontSize: "15px", color: "var(--ink-3)", marginBottom: "40px", lineHeight: 1.6 }}>
             Live status of every data source we pull from. Updated every minute.
             If a source goes stale or a price anomaly is detected, it shows here.
           </p>

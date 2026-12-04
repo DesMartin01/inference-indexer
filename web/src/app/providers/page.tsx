@@ -25,13 +25,13 @@ export default async function ProvidersPage() {
   if (providers.length === 0) throw new Error("API returned no providers");
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0a0a", color: "#e5e5e5" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--ink-2)" }}>
       <Header activePage="" />
       <main style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 20px 60px" }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, color: "#f2f2f2", marginBottom: 8 }}>
+        <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>
           Inference Providers
         </h1>
-        <p style={{ fontSize: 15, color: "#8a8a8a", marginBottom: 32 }}>
+        <p style={{ fontSize: 15, color: "var(--ink-3)", marginBottom: 32 }}>
           {providers.length} providers tracked across {providers.reduce((a, p) => a + p.model_count, 0)} models
         </p>
 
@@ -41,17 +41,17 @@ export default async function ProvidersPage() {
           style={{
             marginTop: 32,
             padding: "18px 24px",
-            border: "1px solid #262626",
+            border: "1px solid var(--border-subtle)",
             borderRadius: 8,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
             gap: 12,
-            background: "#111112",
+            background: "var(--bg-code)",
           }}
         >
-          <span style={{ fontSize: 14, color: "#c9c9c9" }}>
+          <span style={{ fontSize: 14, color: "var(--ink-2)" }}>
             Are you an inference provider?
           </span>
           <Link
@@ -59,9 +59,9 @@ export default async function ProvidersPage() {
             style={{
               fontSize: 13.5,
               fontWeight: 600,
-              color: "#C4A038",
+              color: "var(--accent)",
               padding: "9px 18px",
-              border: "1px solid #C4A038",
+              border: "1px solid var(--accent)",
               borderRadius: 6,
               textDecoration: "none",
             }}

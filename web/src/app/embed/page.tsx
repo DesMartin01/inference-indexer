@@ -30,7 +30,7 @@ export default async function EmbedPage({
       className={theme === "light" ? "ep-light" : ""}
       style={{
         minHeight: "100vh",
-        background: theme === "light" ? "#ffffff" : "#0a0a0a",
+        background: theme === "light" ? "var(--ink)" : "var(--bg)",
       }}
     >
       <EmbedFrame />
@@ -47,7 +47,7 @@ export default async function EmbedPage({
           href="https://www.inferenceindexer.ai/?utm_source=embed"
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: "#C4A038", textDecoration: "none", fontWeight: 500 }}
+          style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 500 }}
         >
           InferenceIndexer
         </a>{" "}

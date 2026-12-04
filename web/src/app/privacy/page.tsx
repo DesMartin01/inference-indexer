@@ -18,7 +18,7 @@ export const metadata = {
 const h2: CSSProperties = {
   fontSize: 18,
   fontWeight: 600,
-  color: "#f2f2f2",
+  color: "var(--ink)",
   marginTop: 32,
   marginBottom: 10,
   letterSpacing: "-0.01em",
@@ -26,14 +26,14 @@ const h2: CSSProperties = {
 
 const p: CSSProperties = {
   fontSize: 14,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 14,
 };
 
 const li: CSSProperties = {
   fontSize: 14,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   lineHeight: 1.7,
   marginBottom: 6,
   marginLeft: 20,
@@ -42,15 +42,15 @@ const li: CSSProperties = {
 const mutedMono = {
   fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace",
   fontSize: 12,
-  color: "#8a8a8a",
+  color: "var(--ink-3)",
 } as CSSProperties;
 
 export default function PrivacyPage() {
   return (
-    <div style={{ background: "#0a0a0a", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header activePage="" />
       <div style={{ maxWidth: 800, width: "100%", margin: "0 auto", padding: "44px 28px 60px", flex: 1 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, color: "#ffffff", marginBottom: 8, letterSpacing: "-0.01em" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", marginBottom: 8, letterSpacing: "-0.01em" }}>
           Privacy Policy
         </h1>
         <p style={{ ...mutedMono, marginBottom: 32 }}>
@@ -63,31 +63,31 @@ export default function PrivacyPage() {
         </p>
 
         <h2 style={h2}>1. Information We Collect</h2>
-        <h3 style={{ fontSize: 15, fontWeight: 600, color: "#e5e5e5", marginBottom: 8 }}>1.1 Information you provide</h3>
+        <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--ink-2)", marginBottom: 8 }}>1.1 Information you provide</h3>
         <ul style={{ listStyle: "disc", padding: 0, marginBottom: 16 }}>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>API signup:</strong> When you request an API key, we collect your email
+            <strong style={{ color: "var(--ink-2)" }}>API signup:</strong> When you request an API key, we collect your email
             address. This is used solely to issue and manage your API key.
           </li>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Alert subscriptions:</strong> If you subscribe to price alerts via
+            <strong style={{ color: "var(--ink-2)" }}>Alert subscriptions:</strong> If you subscribe to price alerts via
             Telegram or Twitter, we store your Telegram chat ID or Twitter handle.
           </li>
         </ul>
-        <h3 style={{ fontSize: 15, fontWeight: 600, color: "#e5e5e5", marginBottom: 8 }}>1.2 Information collected automatically</h3>
+        <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--ink-2)", marginBottom: 8 }}>1.2 Information collected automatically</h3>
         <ul style={{ listStyle: "disc", padding: 0, marginBottom: 16 }}>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Usage data:</strong> We use Google Analytics to collect anonymized
+            <strong style={{ color: "var(--ink-2)" }}>Usage data:</strong> We use Google Analytics to collect anonymized
             usage data including page views, session duration, referral source, and approximate geographic location
             (country-level). We do not collect IP addresses in a form that identifies individuals.
           </li>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>API request logs:</strong> We log API requests for rate limiting and
+            <strong style={{ color: "var(--ink-2)" }}>API request logs:</strong> We log API requests for rate limiting and
             abuse prevention. Logs include API key, timestamp, endpoint, and response status. Logs are retained for
             30 days and then automatically deleted.
           </li>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Cookies:</strong> See Section 3 below.
+            <strong style={{ color: "var(--ink-2)" }}>Cookies:</strong> See Section 3 below.
           </li>
         </ul>
 
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
           <li style={li}>To communicate with you about API changes or service updates</li>
         </ul>
         <p style={p}>
-          We do <strong style={{ color: "#e5e5e5" }}>not</strong> sell, rent, or trade your personal information to
+          We do <strong style={{ color: "var(--ink-2)" }}>not</strong> sell, rent, or trade your personal information to
           third parties. We do not use your data for targeted advertising.
         </p>
 
@@ -110,13 +110,13 @@ export default function PrivacyPage() {
         </p>
         <ul style={{ listStyle: "disc", padding: 0, marginBottom: 16 }}>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Analytics:</strong> Google Analytics sets cookies
-            (<code style={{ ...mutedMono, color: "#c9c9c9" }}>_ga</code>, <code style={{ ...mutedMono, color: "#c9c9c9" }}>_gid</code>)
+            <strong style={{ color: "var(--ink-2)" }}>Analytics:</strong> Google Analytics sets cookies
+            (<code style={{ ...mutedMono, color: "var(--ink-2)" }}>_ga</code>, <code style={{ ...mutedMono, color: "var(--ink-2)" }}>_gid</code>)
             to distinguish unique users and measure session duration. These cookies expire after 2 years and 24 hours
             respectively.
           </li>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Essential:</strong> Any future authentication features may use
+            <strong style={{ color: "var(--ink-2)" }}>Essential:</strong> Any future authentication features may use
             session cookies. These are strictly necessary for the service to function.
           </li>
         </ul>
@@ -129,21 +129,21 @@ export default function PrivacyPage() {
         <p style={p}>We use the following third-party services that may process limited personal data:</p>
         <ul style={{ listStyle: "disc", padding: 0, marginBottom: 16 }}>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Google Analytics:</strong> Anonymized usage analytics. See
-            Google&apos;s <a href="https://policies.google.com/privacy" style={{ color: "#C4A038" }}>Privacy Policy</a>.
+            <strong style={{ color: "var(--ink-2)" }}>Google Analytics:</strong> Anonymized usage analytics. See
+            Google&apos;s <a href="https://policies.google.com/privacy" style={{ color: "var(--accent)" }}>Privacy Policy</a>.
           </li>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Supabase:</strong> Database hosting for API user accounts. See
-            Supabase&apos;s <a href="https://supabase.com/privacy" style={{ color: "#C4A038" }}>Privacy Policy</a>.
+            <strong style={{ color: "var(--ink-2)" }}>Supabase:</strong> Database hosting for API user accounts. See
+            Supabase&apos;s <a href="https://supabase.com/privacy" style={{ color: "var(--accent)" }}>Privacy Policy</a>.
           </li>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Vercel:</strong> Website hosting. See Vercel&apos;s{" "}
-            <a href="https://vercel.com/legal/privacy-policy" style={{ color: "#C4A038" }}>Privacy Policy</a>.
+            <strong style={{ color: "var(--ink-2)" }}>Vercel:</strong> Website hosting. See Vercel&apos;s{" "}
+            <a href="https://vercel.com/legal/privacy-policy" style={{ color: "var(--accent)" }}>Privacy Policy</a>.
           </li>
           <li style={li}>
-            <strong style={{ color: "#e5e5e5" }}>Telegram:</strong> For delivering price alert notifications to
+            <strong style={{ color: "var(--ink-2)" }}>Telegram:</strong> For delivering price alert notifications to
             subscribers who opt in. See Telegram&apos;s{" "}
-            <a href="https://telegram.org/privacy" style={{ color: "#C4A038" }}>Privacy Policy</a>.
+            <a href="https://telegram.org/privacy" style={{ color: "var(--accent)" }}>Privacy Policy</a>.
           </li>
         </ul>
 
@@ -178,7 +178,7 @@ export default function PrivacyPage() {
         <h2 style={h2}>8. Contact</h2>
         <p style={p}>
           If you have questions about this Privacy Policy, please contact us via the methods listed on our{" "}
-          <a href="/about" style={{ color: "#C4A038" }}>About page</a>.
+          <a href="/about" style={{ color: "var(--accent)" }}>About page</a>.
         </p>
 
         <h2 style={h2}>9. Changes to This Policy</h2>

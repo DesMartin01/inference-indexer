@@ -34,16 +34,16 @@ export default async function EmbeddingsPage() {
   if (models.length === 0) throw new Error("API returned no embedding models");
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0a0a", color: "#e5e5e5", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--ink-2)", display: "flex", flexDirection: "column" }}>
       <Header activePage="" />
 
       <main style={{ flex: 1, width: "100%" }}>
         {/* Heading section */}
         <section style={{ maxWidth: "1320px", margin: "0 auto", padding: "40px 28px 24px" }}>
-          <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#f2f2f2", margin: "0 0 8px" }}>
+          <h1 style={{ fontSize: "28px", fontWeight: 700, color: "var(--ink)", margin: "0 0 8px" }}>
             Embedding Models
           </h1>
-          <p style={{ fontSize: "14px", color: "#8a8a8a", margin: 0, maxWidth: "560px", lineHeight: 1.6 }}>
+          <p style={{ fontSize: "14px", color: "var(--ink-3)", margin: 0, maxWidth: "560px", lineHeight: 1.6 }}>
             Live pricing for AI embedding models. Prices per million tokens.
           </p>
         </section>
@@ -55,7 +55,7 @@ export default async function EmbeddingsPage() {
           </Suspense>
         ) : (
           <section style={{ maxWidth: "1320px", margin: "0 auto", padding: "40px 28px" }}>
-            <p style={{ fontSize: "14px", color: "#6a6a6a" }}>
+            <p style={{ fontSize: "14px", color: "var(--ink-3)" }}>
               Unable to load embedding model data. Please try again later.
             </p>
           </section>

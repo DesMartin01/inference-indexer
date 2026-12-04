@@ -564,3 +564,85 @@ export async function submitProvider(
   }
   return res.json();
 }
+
+// ============================================
+// TRUST, COMPLIANCE & ALERTS (PRD-II-v2 Phase 1)
+// ============================================
+
+export interface TrustEvent {
+  id: number;
+  event_type: "dpa_diff" | "zdr_change" | "fidelity_drop" | "host_added" | "model_added";
+  provider_name: string;
+  model_id: string | null;
+  title: string;
+  summary: string;
+  severity: "info" | "ok" | "warn" | "critical";
+  source_url: string | null;
+  event_date: string | null;
+  published_at: string | null;
+}
+
+/** Published trust & fidelity changelog events (GET /v1/trust/events). */
+export async function getTrustEvents(limit: number = 10): Promise<TrustEvent[]> {
+  const data = await fetchWithCache<{ count: number; events: TrustEvent[] }>(
+    `/v1/trust/events?limit=${limit}`
+  );
+  return data?.events ?? [];
+}
+
+export interface ProviderCompliance {
+  provider_name: string;
+  tier: number;
+  entity_country: string;
+  eu_entity: boolean;
+  regions: string[];
+  zdr_mode: "default" | "self_serve" | "opt_in" | "approval_gated" | "none" | "unclear";
+  abuse_log_days: number | null;
+  caching_breaks_zdr: boolean;
+  forwarding_carveout: boolean;
+  training_default: string;
+  certifications: {
+    soc2_type2: boolean;
+    iso27001: boolean;
+    hipaa_baa: boolean;
+    hds: boolean;
+  };
+  intermediary_chain: string;
+  onboarding_friction: string;
+  console_keys_url: string | null;
+  openrouter_provider_slug: string | null;
+  receipt: {
+    exact_clause_quote: string;
+    zdr_exceptions: string | null;
+    source_urls: string[];
+    vercel_audited_zdr_url: string | null;
+    human_verified: boolean;
+    verified_by: string | null;
+    verified_at: string | null;
+    updated_at: string | null;
+  };
+  telemetry_7d: {
+    total_probes: number;
+    successful_probes: number;
+    avg_ttft_ms: number | null;
+    success_rate: number | null;
+    last_probe: string | null;
+  };
+  disclaimer: string;
+}
+
+/**
+ * Audited compliance dossier for one provider (GET /v1/providers/{name}/compliance).
+ * Card-level data: returns null instead of throwing so a single missing
+ * dossier never takes the page down (the ISR last-good rule is for page-load-
+ * bearing fetches; dossiers render an honest "no audited dossier" state).
+ */
+export async function getProviderCompliance(providerName: string): Promise<ProviderCompliance | null> {
+  try {
+    return await fetchWithCache<ProviderCompliance>(
+      `/v1/providers/${encodeURIComponent(providerName)}/compliance`
+    );
+  } catch {
+    return null;
+  }
+}
