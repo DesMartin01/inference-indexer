@@ -43,9 +43,9 @@ interface HostVsHostDef {
   verdict: string;
 }
 
-const EU_PROVIDERS = ["Scaleway", "OVHcloud", "Mistral", "Berget AI"];
+const EU_PROVIDERS = ["Scaleway", "OVHcloud", "Mistral", "Berget"];
 const ZDR_PROVIDERS = [
-  "Scaleway", "OVHcloud", "Fireworks", "DeepInfra", "Novita", "Venice",
+  "Scaleway", "OVHcloud", "Berget", "Fireworks", "DeepInfra", "Novita", "Venice",
   "Together", "OpenAI", "Anthropic", "Mistral", "Google AI Studio", "Azure",
 ];
 
@@ -87,6 +87,10 @@ const PAGES: Record<string, ComparePageDef> = {
     ],
   },
 };
+
+// Providers that are declared on a page but have no dossier yet get an
+// explicit exclusion note instead of guessed values.
+const KNOWN_MISSING: Record<string, string[]> = {};
 
 const HOST_PAGES: Record<string, HostVsHostDef> = {
   "deepseek-v4-hosted-vs-direct": {
