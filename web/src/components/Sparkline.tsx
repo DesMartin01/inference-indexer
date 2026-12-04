@@ -1,6 +1,6 @@
 // Sparkline React component (server-safe, no client interactivity)
 
-export function Sparkline({ data, width = 640, height = 148, color = "#C4A038" }: { data: number[]; width?: number; height?: number; color?: string }) {
+export function Sparkline({ data, width = 640, height = 148, color = "var(--accent)" }: { data: number[]; width?: number; height?: number; color?: string }) {
   if (data.length === 0) return null;
 
   const padded = data.length === 1 ? [data[0], data[0]] : data;

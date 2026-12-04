@@ -121,7 +121,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
             marginBottom: "16px",
           }}
         >
-          <span style={{ fontSize: "13px", color: "#9a9a9a", fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ fontSize: "13px", color: "var(--ink-3)", fontVariantNumeric: "tabular-nums" }}>
             Showing {filtered.length} of {totalCount} embedding models
           </span>
           <div
@@ -131,16 +131,16 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
               gap: "8px",
               height: "30px",
               padding: "0 10px",
-              border: "1px solid #262626",
+              border: "1px solid var(--border-subtle)",
               borderRadius: "4px",
-              background: "#111112",
+              background: "var(--bg-code)",
             }}
           >
             <span
               style={{
                 fontFamily: "var(--font-jetbrains-mono), monospace",
                 fontSize: "12px",
-                color: "#6a6a6a",
+                color: "var(--ink-3)",
               }}
             >
               /
@@ -152,7 +152,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
               placeholder="Search embeddings..."
               style={{
                 flex: 1,
-                color: "#c9c9c9",
+                color: "var(--ink-2)",
                 fontFamily: "Inter, sans-serif",
                 fontSize: "12.5px",
                 background: "transparent",
@@ -173,12 +173,12 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
             <div
               role="row"
               style={{
-                background: "#0a0a0a",
+                background: "var(--bg)",
                 display: "grid",
                 gridTemplateColumns: GRID,
                 alignItems: "center",
                 height: "34px",
-                borderBottom: "1px solid #2a2a2a",
+                borderBottom: "1px solid var(--ink-3)",
                 overflow: "visible",
                 position: "relative",
                 zIndex: 10,
@@ -198,7 +198,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       fontWeight: 500,
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
-                      color: active ? "#C4A038" : "#8a8a8a",
+                      color: active ? "var(--accent)" : "var(--ink-3)",
                       textAlign: c.align,
                       cursor: "pointer",
                       userSelect: "none",
@@ -206,7 +206,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       padding: "0 6px",
                       height: "34px",
                       lineHeight: "34px",
-                      boxShadow: active ? "inset 0 -1px 0 #C4A038" : "none",
+                      boxShadow: active ? "inset 0 -1px 0 var(--accent)" : "none",
                       overflow: "visible",
                       position: "relative",
                     }}
@@ -222,7 +222,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                   fontWeight: 500,
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
-                  color: "#8a8a8a",
+                  color: "var(--ink-3)",
                   textAlign: "center",
                   whiteSpace: "nowrap",
                   padding: "0 4px",
@@ -239,7 +239,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                   fontWeight: 500,
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
-                  color: "#8a8a8a",
+                  color: "var(--ink-3)",
                   textAlign: "center",
                   whiteSpace: "nowrap",
                   padding: "0 4px",
@@ -263,11 +263,11 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                     gridTemplateColumns: GRID,
                     alignItems: "center",
                     height: "56px",
-                    borderBottom: "1px solid #171717",
+                    borderBottom: "1px solid var(--border-row)",
                     transition: "background 90ms",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "#141414";
+                    e.currentTarget.style.background = "var(--bg-code)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "transparent";
@@ -280,8 +280,8 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                         width: "20px",
                         height: "20px",
                         borderRadius: "50%",
-                        background: "#16161a",
-                        border: "1px solid #33333a",
+                        background: "var(--bg-card)",
+                        border: "1px solid var(--ink-3)",
                         flex: "none",
                         display: "flex",
                         alignItems: "center",
@@ -302,7 +302,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                             style={{ width: "14px", height: "14px", objectFit: "contain" }}
                           />
                         ) : (
-                          <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: "9.5px", color: "#8f8f96" }}>
+                          <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: "9.5px", color: "var(--ink-3)" }}>
                             {providerInitials(m.provider)}
                           </span>
                         );
@@ -312,7 +312,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       <span
                         style={{
                           fontSize: "13.5px",
-                          color: "#f2f2f2",
+                          color: "var(--ink)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -324,7 +324,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                         style={{
                           fontFamily: "var(--font-jetbrains-mono), monospace",
                           fontSize: "10.5px",
-                          color: "#6a6a6a",
+                          color: "var(--ink-3)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -346,7 +346,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       style={{
                         fontFamily: "Inter, sans-serif",
                         fontSize: "12.5px",
-                        color: "#8a8a8a",
+                        color: "var(--ink-3)",
                         display: "inline-block",
                         maxWidth: "100%",
                         overflow: "hidden",
@@ -364,7 +364,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       padding: "0 6px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -380,7 +380,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       padding: "0 6px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -396,7 +396,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       padding: "0 6px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -428,7 +428,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: (m.source_count ?? 1) > 1 ? "#c9c9c9" : "#5f5f5f",
+                      color: (m.source_count ?? 1) > 1 ? "var(--ink-2)" : "var(--ink-3)",
                       padding: "0 6px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -444,7 +444,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       style={{
                         fontSize: "12px",
                         fontWeight: 600,
-                        color: m.is_zdr ? "#22c55e" : "#3a3a3a",
+                        color: m.is_zdr ? "var(--green)" : "var(--ink-3)",
                       }}
                     >
                       {m.is_zdr ? "✓" : "-"}
@@ -458,7 +458,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                       style={{
                         fontSize: "12px",
                         fontWeight: 600,
-                        color: m.is_eu_sovereign ? "#5b8def" : "#3a3a3a",
+                        color: m.is_eu_sovereign ? "var(--blue)" : "var(--ink-3)",
                       }}
                     >
                       {m.is_eu_sovereign ? "✓" : "-"}
@@ -481,7 +481,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
             padding: "14px 10px 0",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#6f6f6f" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--ink-3)" }}>
             <span>
               {filtered.length} of {totalCount} embedding models shown
             </span>
@@ -491,7 +491,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
             style={{
               fontFamily: "Inter, sans-serif",
               fontSize: "13px",
-              color: "#C4A038",
+              color: "var(--accent)",
               textDecoration: "none",
             }}
           >

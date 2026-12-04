@@ -25,26 +25,26 @@ export default function ModelDirectory({ models }: { models: ModelSummary[] }) {
         maxWidth: "1320px",
         margin: "0 auto",
         padding: "36px 28px 44px",
-        borderTop: "1px solid #1c1c1c",
+        borderTop: "1px solid var(--border)",
         marginTop: 24,
       }}
     >
-      <h2 style={{ fontSize: "18px", fontWeight: 600, color: "#f2f2f2", margin: 0 }}>
+      <h2 style={{ fontSize: "18px", fontWeight: 600, color: "var(--ink)", margin: 0 }}>
         All models by creator
       </h2>
-      <p style={{ margin: "6px 0 20px", fontSize: "13px", color: "#8a8a8a" }}>
+      <p style={{ margin: "6px 0 20px", fontSize: "13px", color: "var(--ink-3)" }}>
         {live.length} models across {creators.length} creators. Every model&apos;s
         pricing page, grouped alphabetically.
       </p>
       {creators.map((ns) => (
         <div key={ns} style={{ marginBottom: 22 }}>
-          <h3 style={{ fontSize: "14px", color: "#C4A038", margin: "0 0 8px" }}>{ns}</h3>
+          <h3 style={{ fontSize: "14px", color: "var(--accent)", margin: "0 0 8px" }}>{ns}</h3>
           <ul style={{ listStyle: "none", margin: 0, padding: 0, columns: "3 220px", columnGap: 28 }}>
             {(byCreator.get(ns) ?? []).map((m) => (
               <li key={m.model_id} style={{ breakInside: "avoid", padding: "2px 0" }}>
                 <Link
                   href={`/models/${m.model_id}`}
-                  style={{ fontSize: "13px", color: "#9a9a9a", textDecoration: "none" }}
+                  style={{ fontSize: "13px", color: "var(--ink-3)", textDecoration: "none" }}
                 >
                   {m.name}
                 </Link>

@@ -15,7 +15,7 @@ export default function EmbedSnippetBuilder() {
     const src = `https://www.inferenceindexer.ai/embed${qs ? `?${qs}` : ""}`;
     return `<!-- InferenceIndexer recommendation widget -->
 <iframe src="${src}" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="InferenceIndexer AI inference recommendations"></iframe>
-<p style="font-size:12px;color:#666">
+<p style="font-size:12px;color:var(--ink-3)">
   Powered by <a href="https://www.inferenceindexer.ai/?utm_source=embed" rel="noopener">InferenceIndexer</a>: AI inference recommendations on verified prices
 </p>`;
   }, [theme, preset]);
@@ -34,18 +34,18 @@ export default function EmbedSnippetBuilder() {
         {/* Controls */}
         <div
           style={{
-            border: "1px solid #222",
+            border: "1px solid var(--ink-3)",
             borderRadius: "8px",
             padding: "22px",
-            background: "#101013",
+            background: "var(--bg-code)",
           }}
         >
-          <h2 style={{ margin: "0 0 16px", fontSize: "14px", fontWeight: 600, color: "#f2f2f2" }}>
+          <h2 style={{ margin: "0 0 16px", fontSize: "14px", fontWeight: 600, color: "var(--ink)" }}>
             1. Choose options
           </h2>
 
           <div style={{ marginBottom: "18px" }}>
-            <div style={{ fontSize: "12px", color: "#8a8a8a", marginBottom: "8px" }}>Theme</div>
+            <div style={{ fontSize: "12px", color: "var(--ink-3)", marginBottom: "8px" }}>Theme</div>
             <div style={{ display: "flex", gap: "8px" }}>
               {(["dark", "light"] as const).map((t) => (
                 <button
@@ -58,9 +58,9 @@ export default function EmbedSnippetBuilder() {
                     fontWeight: 500,
                     borderRadius: "6px",
                     cursor: "pointer",
-                    border: theme === t ? "1px solid #C4A038" : "1px solid #2a2a2a",
+                    border: theme === t ? "1px solid var(--accent)" : "1px solid var(--ink-3)",
                     background: theme === t ? "rgba(196,160,56,0.08)" : "transparent",
-                    color: theme === t ? "#C4A038" : "#8a8a8a",
+                    color: theme === t ? "var(--accent)" : "var(--ink-3)",
                   }}
                 >
                   {t === "dark" ? "Dark" : "Light"}
@@ -70,7 +70,7 @@ export default function EmbedSnippetBuilder() {
           </div>
 
           <div style={{ marginBottom: "4px" }}>
-            <div style={{ fontSize: "12px", color: "#8a8a8a", marginBottom: "8px" }}>
+            <div style={{ fontSize: "12px", color: "var(--ink-3)", marginBottom: "8px" }}>
               Preloaded query (optional)
             </div>
             {[
@@ -87,9 +87,9 @@ export default function EmbedSnippetBuilder() {
                   name="preset"
                   checked={preset === val}
                   onChange={() => setPreset(val)}
-                  style={{ accentColor: "#C4A038" }}
+                  style={{ accentColor: "var(--accent)" }}
                 />
-                <span style={{ fontSize: "13px", color: "#c9c9c9" }}>{label}</span>
+                <span style={{ fontSize: "13px", color: "var(--ink-2)" }}>{label}</span>
               </label>
             ))}
           </div>
@@ -97,19 +97,19 @@ export default function EmbedSnippetBuilder() {
 
         {/* Snippet + preview */}
         <div>
-          <h2 style={{ margin: "0 0 12px", fontSize: "14px", fontWeight: 600, color: "#f2f2f2" }}>
+          <h2 style={{ margin: "0 0 12px", fontSize: "14px", fontWeight: 600, color: "var(--ink)" }}>
             2. Copy this into your page
           </h2>
           <pre
             style={{
               margin: "0 0 10px",
               padding: "16px",
-              background: "#0d0d10",
-              border: "1px solid #222",
+              background: "var(--bg-code)",
+              border: "1px solid var(--ink-3)",
               borderRadius: "8px",
               fontSize: "12.5px",
               lineHeight: 1.6,
-              color: "#c9c9c9",
+              color: "var(--ink-2)",
               overflowX: "auto",
               whiteSpace: "pre-wrap",
               wordBreak: "break-all",
@@ -120,15 +120,15 @@ export default function EmbedSnippetBuilder() {
           </pre>
           <CopyButton snippet={snippet} />
 
-          <h2 style={{ margin: "28px 0 12px", fontSize: "14px", fontWeight: 600, color: "#f2f2f2" }}>
+          <h2 style={{ margin: "28px 0 12px", fontSize: "14px", fontWeight: 600, color: "var(--ink)" }}>
             3. Live preview
           </h2>
-          <div style={{ border: "1px solid #222", borderRadius: "8px", overflow: "hidden" }}>
+          <div style={{ border: "1px solid var(--ink-3)", borderRadius: "8px", overflow: "hidden" }}>
             <iframe
               src={previewSrc}
               width="100%"
               height="560"
-              style={{ border: 0, background: theme === "light" ? "#fff" : "#0a0a0a" }}
+              style={{ border: 0, background: theme === "light" ? "var(--ink)" : "var(--bg)" }}
               title="Widget preview"
             />
           </div>
@@ -153,8 +153,8 @@ function CopyButton({ snippet }: { snippet: string }) {
       }}
       style={{
         padding: "9px 22px",
-        background: "#C4A038",
-        color: "#0a0a0a",
+        background: "var(--accent)",
+        color: "var(--bg)",
         fontSize: "13px",
         fontWeight: 600,
         border: "none",

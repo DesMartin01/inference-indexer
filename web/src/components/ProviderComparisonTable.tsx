@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
-const GREEN = "#22c55e";
-const RED = "#ef4444";
-const FLAT = "#7a7a7a";
+const GREEN = "var(--green)";
+const RED = "var(--red)";
+const FLAT = "var(--ink-3)";
 
 type SortKey = "provider" | "input" | "output" | "blended";
 
@@ -78,7 +78,7 @@ export function ProviderComparisonTable({
     fontSize: 11,
     textTransform: "uppercase",
     letterSpacing: "0.08em",
-    color: "#8a8a8a",
+    color: "var(--ink-3)",
     fontWeight: 500,
     cursor: "pointer",
     userSelect: "none",
@@ -95,17 +95,17 @@ export function ProviderComparisonTable({
           marginBottom: 16,
         }}
       >
-        <div style={{ fontSize: 14, fontWeight: 500, color: "#e5e5e5" }}>
+        <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)" }}>
           Provider Comparison
         </div>
-        <div style={{ fontSize: 12, color: "#6a6a6a" }}>
+        <div style={{ fontSize: 12, color: "var(--ink-3)" }}>
           {count} providers · click a column to sort
         </div>
       </div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
-            <tr style={{ borderBottom: "1px solid #2a2a2a" }}>
+            <tr style={{ borderBottom: "1px solid var(--ink-3)" }}>
               <th
                 onClick={() => toggle("provider")}
                 style={{ ...TH, textAlign: "left" }}
@@ -133,11 +133,11 @@ export function ProviderComparisonTable({
                   : 0;
               const isCheapest = i === 0 && sortKey === "blended" && asc;
               return (
-                <tr key={i} style={{ borderBottom: "1px solid #1c1c20" }}>
+                <tr key={i} style={{ borderBottom: "1px solid var(--border-row)" }}>
                   <td
                     style={{
                       padding: "9px 12px",
-                      color: isCheapest ? "#e5e5e5" : "#c9c9c9",
+                      color: isCheapest ? "var(--ink-2)" : "var(--ink-2)",
                       fontWeight: isCheapest ? 600 : 400,
                     }}
                   >
@@ -147,7 +147,7 @@ export function ProviderComparisonTable({
                     <Link
                       href={`/providers/${encodeURIComponent(ep.provider)}`}
                       style={{
-                        color: isCheapest ? "#e5e5e5" : "#c9c9c9",
+                        color: isCheapest ? "var(--ink-2)" : "var(--ink-2)",
                         textDecoration: "none",
                       }}
                     >
@@ -158,7 +158,7 @@ export function ProviderComparisonTable({
                     style={{
                       padding: "9px 12px",
                       textAlign: "right",
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       fontVariantNumeric: "tabular-nums",
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: 12,
@@ -170,7 +170,7 @@ export function ProviderComparisonTable({
                     style={{
                       padding: "9px 12px",
                       textAlign: "right",
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       fontVariantNumeric: "tabular-nums",
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: 12,
@@ -182,7 +182,7 @@ export function ProviderComparisonTable({
                     style={{
                       padding: "9px 12px",
                       textAlign: "right",
-                      color: isCheapest ? GREEN : "#c9c9c9",
+                      color: isCheapest ? GREEN : "var(--ink-2)",
                       fontWeight: isCheapest ? 600 : 400,
                       fontVariantNumeric: "tabular-nums",
                       fontFamily: "'JetBrains Mono', monospace",
@@ -210,7 +210,7 @@ export function ProviderComparisonTable({
           </tbody>
         </table>
       </div>
-      <div style={{ marginTop: 12, fontSize: 11, color: "#5f5f5f" }}>
+      <div style={{ marginTop: 12, fontSize: 11, color: "var(--ink-3)" }}>
         Blended price = 40% input + 60% output. Median price shown in header is
         the reference price for this model.
       </div>

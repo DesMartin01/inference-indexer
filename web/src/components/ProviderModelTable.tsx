@@ -3,14 +3,14 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 
-const ACCENT = "#C4A038";
-const GREEN = "#22c55e";
+const ACCENT = "var(--accent)";
+const GREEN = "var(--green)";
 
 const TIER_COLOR: Record<string, string> = {
   frontier: ACCENT,
-  standard: "#5b8def",
+  standard: "var(--blue)",
   budget: GREEN,
-  micro: "#7a7a7a",
+  micro: "var(--ink-3)",
 };
 
 type SortKey = "name" | "model_owner" | "tier" | "hosting_type" | "quantization" | "input_price_per_m" | "output_price_per_m" | "blended_price_per_m" | "sit_adjusted_price" | "sit_score";
@@ -108,8 +108,8 @@ export default function ProviderModelTable({ models, providerName }: { models: P
                 style={{
                   textAlign: col.align,
                   padding: "8px 12px",
-                  borderBottom: "1px solid #2a2a2a",
-                  color: sortKey === col.key ? ACCENT : "#8a8a8a",
+                  borderBottom: "1px solid var(--ink-3)",
+                  color: sortKey === col.key ? ACCENT : "var(--ink-3)",
                   fontSize: 11,
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
@@ -131,23 +131,23 @@ export default function ProviderModelTable({ models, providerName }: { models: P
         </thead>
         <tbody>
           {sorted.map((m) => {
-            const tColor = TIER_COLOR[m.tier] || "#7a7a7a";
+            const tColor = TIER_COLOR[m.tier] || "var(--ink-3)";
             const isOwn = m.model_owner === providerName;
             return (
-              <tr key={m.model_id} style={{ borderBottom: "1px solid #171717" }}>
+              <tr key={m.model_id} style={{ borderBottom: "1px solid var(--border-row)" }}>
                 <td style={{ padding: "10px 12px" }}>
-                  <Link href={`/models/${m.model_id}`} style={{ color: "#f2f2f2", textDecoration: "none", fontSize: 13.5 }}>
+                  <Link href={`/models/${m.model_id}`} style={{ color: "var(--ink)", textDecoration: "none", fontSize: 13.5 }}>
                     {m.name}
                   </Link>
                   {m.is_reasoning && (
-                    <span style={{ marginLeft: 8, fontSize: 10, color: "#5f5f5f", border: "1px solid #333", borderRadius: 3, padding: "1px 5px" }}>REASONING</span>
+                    <span style={{ marginLeft: 8, fontSize: 10, color: "var(--ink-3)", border: "1px solid var(--border-strong)", borderRadius: 3, padding: "1px 5px" }}>REASONING</span>
                   )}
                 </td>
                 <td style={{ padding: "10px 12px" }}>
                   {isOwn ? (
-                    <span style={{ fontSize: 12, color: "#5f5f5f" }}>{providerName}</span>
+                    <span style={{ fontSize: 12, color: "var(--ink-3)" }}>{providerName}</span>
                   ) : (
-                    <Link href={`/providers/${encodeURIComponent(m.model_owner)}`} style={{ fontSize: 12, color: "#8a8a8a", textDecoration: "none" }}>
+                    <Link href={`/providers/${encodeURIComponent(m.model_owner)}`} style={{ fontSize: 12, color: "var(--ink-3)", textDecoration: "none" }}>
                       {m.model_owner}
                     </Link>
                   )}
@@ -159,27 +159,27 @@ export default function ProviderModelTable({ models, providerName }: { models: P
                 </td>
                 <td style={{ padding: "10px 12px" }}>
                   {m.hosting_type === "self-hosted" ? (
-                    <span style={{ display: "inline-block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.04em", padding: "2px 6px", borderRadius: 3, border: "1px solid #5b8def55", color: "#5b8def", whiteSpace: "nowrap" }}>Self</span>
+                    <span style={{ display: "inline-block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.04em", padding: "2px 6px", borderRadius: 3, border: "1px solid #5b8def55", color: "var(--blue)", whiteSpace: "nowrap" }}>Self</span>
                   ) : m.hosting_type === "proxied" ? (
                     <span style={{ display: "inline-block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.04em", padding: "2px 6px", borderRadius: 3, border: "1px solid #C4A03855", color: ACCENT, whiteSpace: "nowrap" }}>Proxy</span>
                   ) : (
-                    <span style={{ color: "#3a3a3a" }}>-</span>
+                    <span style={{ color: "var(--ink-3)" }}>-</span>
                   )}
                 </td>
                 <td style={{ padding: "10px 12px" }}>
                   {m.quantization && m.quantization !== "not-available" ? (
-                    <span style={{ fontSize: 11, color: "#8a8a8a", fontFamily: "var(--font-jetbrains-mono), monospace" }}>{m.quantization}</span>
+                    <span style={{ fontSize: 11, color: "var(--ink-3)", fontFamily: "var(--font-jetbrains-mono), monospace" }}>{m.quantization}</span>
                   ) : (
-                    <span style={{ color: "#3a3a3a" }}>-</span>
+                    <span style={{ color: "var(--ink-3)" }}>-</span>
                   )}
                 </td>
-                <td style={{ padding: "10px 12px", textAlign: "right", color: "#c9c9c9", fontVariantNumeric: "tabular-nums" }}>{formatPrice(m.input_price_per_m)}</td>
-                <td style={{ padding: "10px 12px", textAlign: "right", color: "#c9c9c9", fontVariantNumeric: "tabular-nums" }}>{formatPrice(m.output_price_per_m)}</td>
-                <td style={{ padding: "10px 12px", textAlign: "right", color: "#c9c9c9", fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{formatPrice(m.blended_price_per_m)}</td>
-                <td style={{ padding: "10px 12px", textAlign: "right", color: m.sit_adjusted_price != null ? "#7ec47e" : "#5f5f5f", fontVariantNumeric: "tabular-nums" }}>
+                <td style={{ padding: "10px 12px", textAlign: "right", color: "var(--ink-2)", fontVariantNumeric: "tabular-nums" }}>{formatPrice(m.input_price_per_m)}</td>
+                <td style={{ padding: "10px 12px", textAlign: "right", color: "var(--ink-2)", fontVariantNumeric: "tabular-nums" }}>{formatPrice(m.output_price_per_m)}</td>
+                <td style={{ padding: "10px 12px", textAlign: "right", color: "var(--ink-2)", fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{formatPrice(m.blended_price_per_m)}</td>
+                <td style={{ padding: "10px 12px", textAlign: "right", color: m.sit_adjusted_price != null ? "var(--green)" : "var(--ink-3)", fontVariantNumeric: "tabular-nums" }}>
                   {m.sit_adjusted_price != null ? formatPrice(m.sit_adjusted_price) : "N/A"}
                 </td>
-                <td style={{ padding: "10px 12px", textAlign: "right", color: m.sit_score != null ? tColor : "#5f5f5f", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                <td style={{ padding: "10px 12px", textAlign: "right", color: m.sit_score != null ? tColor : "var(--ink-3)", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
                   {m.sit_score != null ? m.sit_score : "N/A"}
                 </td>
               </tr>

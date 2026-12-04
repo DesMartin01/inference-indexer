@@ -28,19 +28,19 @@ const th: React.CSSProperties = {
   textAlign: "left",
   fontSize: 11.5,
   fontWeight: 600,
-  color: "#8a8a8a",
+  color: "var(--ink-3)",
   textTransform: "uppercase",
   letterSpacing: "0.04em",
   padding: "10px 14px",
-  borderBottom: "1px solid #2a2a2a",
+  borderBottom: "1px solid var(--ink-3)",
   whiteSpace: "nowrap",
 };
 
 const td: React.CSSProperties = {
   fontSize: 13.5,
-  color: "#c9c9c9",
+  color: "var(--ink-2)",
   padding: "12px 14px",
-  borderBottom: "1px solid #1e1e1e",
+  borderBottom: "1px solid var(--border-row)",
   verticalAlign: "top",
 };
 
@@ -52,7 +52,7 @@ const tdNum: React.CSSProperties = {
 };
 
 const iiLink: React.CSSProperties = {
-  color: "#9cc3e0",
+  color: "var(--blue)",
   textDecoration: "none",
   whiteSpace: "nowrap",
   fontSize: 12.5,
@@ -61,7 +61,7 @@ const iiLink: React.CSSProperties = {
 const iiCmd: React.CSSProperties = {
   fontFamily: "var(--font-jetbrains-mono), monospace",
   fontSize: 11.5,
-  color: "#8a8a8a",
+  color: "var(--ink-3)",
   display: "block",
   marginTop: 2,
 };
@@ -69,7 +69,7 @@ const iiCmd: React.CSSProperties = {
 function IiCell({ name }: { name: string }) {
   const installs = iiInstallFor(name);
   if (installs.length === 0) {
-    return <span style={{ color: "#555" }}>-</span>;
+    return <span style={{ color: "var(--ink-3)" }}>-</span>;
   }
   return (
     <>
@@ -92,8 +92,8 @@ function licenseBadge(signal: string | null): string {
 }
 
 function licenseColor(signal: string | null): string {
-  if (signal === "open-source") return "#c9c9c9";
-  return "#8a8a8a";
+  if (signal === "open-source") return "var(--ink-2)";
+  return "var(--ink-3)";
 }
 
 export default function HarnessTable({
@@ -115,8 +115,8 @@ export default function HarnessTable({
     <div
       id={anchorId}
       style={{
-        background: "#16161a",
-        border: "1px solid #2a2a2a",
+        background: "var(--bg-card)",
+        border: "1px solid var(--ink-3)",
         borderRadius: 8,
         overflowX: "auto",
         marginBottom: 36,
@@ -126,7 +126,7 @@ export default function HarnessTable({
         style={{
           fontSize: 17,
           fontWeight: 600,
-          color: "#C4A038",
+          color: "var(--accent)",
           padding: "16px 16px 12px",
           margin: 0,
         }}
@@ -134,7 +134,7 @@ export default function HarnessTable({
         {data.title}{" "}
         <span
           style={{
-            color: "#8a8a8a",
+            color: "var(--ink-3)",
             fontWeight: 400,
             fontSize: 13,
             fontVariantNumeric: "tabular-nums",
@@ -156,14 +156,14 @@ export default function HarnessTable({
         <tbody>
           {data.rows.map((r) => (
             <tr key={r.name}>
-              <td style={{ ...td, color: "#e5e5e5", fontWeight: 500, whiteSpace: "nowrap" }}>
+              <td style={{ ...td, color: "var(--ink-2)", fontWeight: 500, whiteSpace: "nowrap" }}>
                 {r.url ? (
                   <a
                     href={r.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="harness-link"
-                    style={{ color: "#C4A038", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "5px" }}
+                    style={{ color: "var(--accent)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "5px" }}
                   >
                     {r.name}
                     <svg
@@ -187,7 +187,7 @@ export default function HarnessTable({
                   r.name
                 )}
               </td>
-              <td style={{ ...td, color: "#8a8a8a", fontSize: 13, maxWidth: 340 }}>
+              <td style={{ ...td, color: "var(--ink-3)", fontSize: 13, maxWidth: 340 }}>
                 {r.description}
               </td>
               <td style={tdNum}>{fmtStars.format(r.stars)}</td>

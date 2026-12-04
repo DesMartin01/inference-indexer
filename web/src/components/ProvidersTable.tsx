@@ -77,8 +77,8 @@ export default function ProvidersTable({ providers }: { providers: ProviderSumma
   const thStyle = (align: "left" | "right" | "center") => ({
     textAlign: align,
     padding: "10px 12px",
-    borderBottom: "1px solid #2a2a2a",
-    color: "#8a8a8a",
+    borderBottom: "1px solid var(--ink-3)",
+    color: "var(--ink-3)",
     fontSize: 11,
     textTransform: "uppercase" as const,
     letterSpacing: "0.08em",
@@ -105,7 +105,7 @@ export default function ProvidersTable({ providers }: { providers: ProviderSumma
                 style={thStyle(c.align)}
               >
                 {c.label}
-                <span style={{ color: sort === c.key ? "#C4A038" : "#4a4a4a" }}>
+                <span style={{ color: sort === c.key ? "var(--accent)" : "var(--ink-3)" }}>
                   {sortIndicator(c.key)}
                 </span>
               </th>
@@ -117,21 +117,21 @@ export default function ProvidersTable({ providers }: { providers: ProviderSumma
             <Link
               key={p.name}
               href={`/providers/${encodeURIComponent(p.name)}`}
-              style={{ display: "table-row", borderBottom: "1px solid #171717", transition: "background 90ms", textDecoration: "none", cursor: "pointer" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "#141414"; }}
+              style={{ display: "table-row", borderBottom: "1px solid var(--border-row)", transition: "background 90ms", textDecoration: "none", cursor: "pointer" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--bg-code)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             >
               <td style={{ padding: "12px" }}>
                 <span
-                  style={{ display: "flex", alignItems: "center", gap: 10, color: "#f2f2f2" }}
+                  style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ink)" }}
                 >
                   <span
                     style={{
                       width: 24,
                       height: 24,
                       borderRadius: "50%",
-                      background: "#16161a",
-                      border: "1px solid #33333a",
+                      background: "var(--bg-card)",
+                      border: "1px solid var(--ink-3)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -144,7 +144,7 @@ export default function ProvidersTable({ providers }: { providers: ProviderSumma
                       return fav ? (
                         <img src={fav} alt={p.name} width={14} height={14} loading="lazy" style={{ width: 14, height: 14, objectFit: "contain" }} />
                       ) : (
-                        <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: 9, color: "#8f8f96" }}>
+                        <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: 9, color: "var(--ink-3)" }}>
                           {providerInitials(p.name)}
                         </span>
                       );
@@ -160,23 +160,23 @@ export default function ProvidersTable({ providers }: { providers: ProviderSumma
                   letterSpacing: "0.04em",
                   padding: "2px 7px",
                   borderRadius: 3,
-                  border: `1px solid ${p.provider_type === "aggregator" ? "#C4A038" : p.provider_type === "hybrid" ? "#a855f7" : "#5b8def"}`,
-                  color: p.provider_type === "aggregator" ? "#C4A038" : p.provider_type === "hybrid" ? "#a855f7" : "#5b8def",
+                  border: `1px solid ${p.provider_type === "aggregator" ? "var(--accent)" : p.provider_type === "hybrid" ? "#a855f7" : "var(--blue)"}`,
+                  color: p.provider_type === "aggregator" ? "var(--accent)" : p.provider_type === "hybrid" ? "#a855f7" : "var(--blue)",
                 }}>
                   {p.provider_type === "self-host" ? "Self-Host" : p.provider_type === "hybrid" ? "Hybrid" : "Aggregator"}
                 </span>
               </td>
-              <td style={{ padding: "12px", textAlign: "right", color: "#c9c9c9", fontVariantNumeric: "tabular-nums" }}>
+              <td style={{ padding: "12px", textAlign: "right", color: "var(--ink-2)", fontVariantNumeric: "tabular-nums" }}>
                 {p.model_count > 0 ? p.model_count : `${p.endpoint_count} endpoints`}
               </td>
-              <td style={{ padding: "12px", textAlign: "right", color: "#c9c9c9", fontVariantNumeric: "tabular-nums" }}>{formatPrice(p.avg_price)}</td>
-              <td style={{ padding: "12px", textAlign: "right", color: "#6a6a6a", fontVariantNumeric: "tabular-nums" }}>{formatPrice(p.min_price)}</td>
-              <td style={{ padding: "12px", textAlign: "right", color: "#6a6a6a", fontVariantNumeric: "tabular-nums" }}>{formatPrice(p.max_price)}</td>
+              <td style={{ padding: "12px", textAlign: "right", color: "var(--ink-2)", fontVariantNumeric: "tabular-nums" }}>{formatPrice(p.avg_price)}</td>
+              <td style={{ padding: "12px", textAlign: "right", color: "var(--ink-3)", fontVariantNumeric: "tabular-nums" }}>{formatPrice(p.min_price)}</td>
+              <td style={{ padding: "12px", textAlign: "right", color: "var(--ink-3)", fontVariantNumeric: "tabular-nums" }}>{formatPrice(p.max_price)}</td>
               <td style={{ padding: "12px", textAlign: "center" }}>
-                {p.is_zdr ? <span style={{ color: "#22c55e", fontSize: 12 }}>Yes</span> : <span style={{ color: "#3a3a3a" }}>-</span>}
+                {p.is_zdr ? <span style={{ color: "var(--green)", fontSize: 12 }}>Yes</span> : <span style={{ color: "var(--ink-3)" }}>-</span>}
               </td>
               <td style={{ padding: "12px", textAlign: "center" }}>
-                {p.is_eu_sovereign ? <span style={{ color: "#5b8def", fontSize: 12 }}>Yes</span> : <span style={{ color: "#3a3a3a" }}>-</span>}
+                {p.is_eu_sovereign ? <span style={{ color: "var(--blue)", fontSize: 12 }}>Yes</span> : <span style={{ color: "var(--ink-3)" }}>-</span>}
               </td>
             </Link>
           ))}

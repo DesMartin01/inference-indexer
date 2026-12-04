@@ -511,7 +511,7 @@ export default function EnginePanel({
           style={{
             marginTop: "12px",
             background: "var(--ep-input)",
-            border: "1px solid #33333a",
+            border: "1px solid var(--ink-3)",
             padding: "14px 16px 12px",
             display: "flex",
             flexDirection: "column",
@@ -551,7 +551,7 @@ export default function EnginePanel({
                 fontSize: "13px",
                 fontWeight: 500,
                 color: gated ? "var(--ep-muted)" : "var(--ep-page)",
-                background: gated ? "var(--ep-border)" : "#C4A038",
+                background: gated ? "var(--ep-border)" : "var(--accent)",
                 border: 0,
                 padding: "9px 18px",
                 cursor: status === "loading" ? "wait" : "pointer",
@@ -580,7 +580,7 @@ export default function EnginePanel({
                 padding: "5px 11px",
                 background: "transparent",
                 color: "var(--ep-text-2)",
-                border: "1px solid #2f2f2f",
+                border: "1px solid var(--border-strong)",
                 cursor: "pointer",
                 fontFamily: "Inter, sans-serif",
               }}
@@ -616,7 +616,7 @@ export default function EnginePanel({
                     padding: "4px 10px",
                     background: chip.gold ? "rgba(196,160,56,0.08)" : "var(--ep-card)",
                     border: `1px solid ${chip.gold ? "rgba(196,160,56,0.35)" : "var(--ep-border)"}`,
-                    color: chip.gold ? "#C4A038" : "var(--ep-muted)",
+                    color: chip.gold ? "var(--accent)" : "var(--ep-muted)",
                   }}
                 >
                   {chip.label}
@@ -628,11 +628,11 @@ export default function EnginePanel({
 
         {/* Error / gate */}
         {status === "error" && errMsg && (
-          <p style={{ marginTop: "14px", fontSize: "13px", color: "#ef4444", maxWidth: "60em" }}>{errMsg}</p>
+          <p style={{ marginTop: "14px", fontSize: "13px", color: "var(--red)", maxWidth: "60em" }}>{errMsg}</p>
         )}
         {/* Provider list results */}
         {providerRows && (
-          <div ref={resultsRef} style={{ borderTop: "1px solid #1d1d21", marginTop: "26px", paddingTop: "18px", overflowX: "auto" }}>
+          <div ref={resultsRef} style={{ borderTop: "1px solid var(--border)", marginTop: "26px", paddingTop: "18px", overflowX: "auto" }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "14px", flexWrap: "wrap", marginBottom: "10px" }}>
               <span style={{ fontSize: "16px", fontWeight: 600, color: "var(--ep-text)" }}>
                 {providerFilter?.zdr && providerFilter?.eu
@@ -695,15 +695,15 @@ export default function EnginePanel({
                       gap: "8px",
                       minHeight: "42px",
                       padding: "6px 0",
-                      borderBottom: "1px solid #18181c",
+                      borderBottom: "1px solid var(--border-row)",
                       textDecoration: "none",
                     }}
                   >
                     <span style={{ fontSize: "13.5px", fontWeight: 500, color: "var(--ep-text)" }}>{pv.name}</span>
-                    <span style={{ fontSize: "11.5px", color: pv.is_zdr ? "#22c55e" : "var(--ep-muted)" }}>
+                    <span style={{ fontSize: "11.5px", color: pv.is_zdr ? "var(--green)" : "var(--ep-muted)" }}>
                       {pv.is_zdr ? "ZDR: stated" : "-"}
                     </span>
-                    <span style={{ fontSize: "11.5px", color: pv.is_eu_sovereign ? "#22c55e" : "var(--ep-muted)" }}>
+                    <span style={{ fontSize: "11.5px", color: pv.is_eu_sovereign ? "var(--green)" : "var(--ep-muted)" }}>
                       {pv.is_eu_sovereign ? "EU: stated" : "-"}
                     </span>
                     <span style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}>
@@ -724,7 +724,7 @@ export default function EnginePanel({
 
         {/* Per-provider price comparison for one model */}
         {compare && (
-          <div style={{ borderTop: "1px solid #1d1d21", marginTop: "26px", paddingTop: "18px", overflowX: "auto" }}>
+          <div style={{ borderTop: "1px solid var(--border)", marginTop: "26px", paddingTop: "18px", overflowX: "auto" }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "14px", flexWrap: "wrap", marginBottom: "10px" }}>
               <span style={{ fontSize: "16px", fontWeight: 600, color: "var(--ep-text)" }}>
                 {compare.name}: providers compared
@@ -783,14 +783,14 @@ export default function EnginePanel({
                         gap: "8px",
                         minHeight: "40px",
                         padding: "5px 0",
-                        borderBottom: "1px solid #18181c",
+                        borderBottom: "1px solid var(--border-row)",
                       }}
                     >
                       <span style={{ fontSize: "13.5px", fontWeight: 500, color: "var(--ep-text)", display: "flex", alignItems: "center", gap: "7px" }}>
-                        <span style={{ fontFamily: "Inter, sans-serif", fontSize: "11.5px", color: i === 0 ? "#C4A038" : "var(--ep-muted)" }}>{i + 1}</span>
+                        <span style={{ fontFamily: "Inter, sans-serif", fontSize: "11.5px", color: i === 0 ? "var(--accent)" : "var(--ep-muted)" }}>{i + 1}</span>
                         {ep.provider}
                         {i === 0 && (
-                          <span style={{ fontSize: "10.5px", padding: "2px 7px", background: "rgba(196,160,56,0.08)", border: "1px solid rgba(196,160,56,0.35)", color: "#C4A038" }}>
+                          <span style={{ fontSize: "10.5px", padding: "2px 7px", background: "rgba(196,160,56,0.08)", border: "1px solid rgba(196,160,56,0.35)", color: "var(--accent)" }}>
                             cheapest
                           </span>
                         )}
@@ -817,7 +817,7 @@ export default function EnginePanel({
         {/* Results */}
         <div ref={resultsRef}>
           {results && results.length > 0 && (
-            <div style={{ borderTop: "1px solid #1d1d21", marginTop: "26px", paddingTop: "18px", overflowX: "auto" }}>
+            <div style={{ borderTop: "1px solid var(--border)", marginTop: "26px", paddingTop: "18px", overflowX: "auto" }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "14px", flexWrap: "wrap", marginBottom: "10px" }}>
                 <span style={{ fontSize: "16px", fontWeight: 600, color: "var(--ep-text)" }}>Recommendations</span>
                 <span style={{ fontSize: "12px", color: "var(--ep-muted)", fontVariantNumeric: "tabular-nums" }}>
@@ -870,11 +870,11 @@ export default function EnginePanel({
                     gap: "8px",
                     minHeight: "44px",
                     padding: "6px 0",
-                    borderBottom: "1px solid #18181c",
+                    borderBottom: "1px solid var(--border-row)",
                     textDecoration: "none",
                   }}
                 >
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: r.rank <= 3 ? "#C4A038" : "var(--ep-muted)" }}>
+                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: r.rank <= 3 ? "var(--accent)" : "var(--ep-muted)" }}>
                     {r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}
                   </span>
                   <span style={{ fontSize: "13.5px", fontWeight: 500, color: "var(--ep-text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -887,7 +887,7 @@ export default function EnginePanel({
                   <span style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
                     <span
                       title="Price verified hourly from provider APIs"
-                      style={{ fontSize: "10.5px", padding: "2px 7px", background: "rgba(196,160,56,0.08)", border: "1px solid rgba(196,160,56,0.35)", color: "#C4A038" }}
+                      style={{ fontSize: "10.5px", padding: "2px 7px", background: "rgba(196,160,56,0.08)", border: "1px solid rgba(196,160,56,0.35)", color: "var(--accent)" }}
                     >
                       Price: verified
                     </span>
@@ -906,7 +906,7 @@ export default function EnginePanel({
                   </span>
                   <span
                     title="Cost/IQ: blended price × (40 / AA score). Lower is better."
-                    style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "#C4A038", fontVariantNumeric: "tabular-nums" }}
+                    style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--accent)", fontVariantNumeric: "tabular-nums" }}
                   >
                     {r.cost_per_iq != null ? r.cost_per_iq.toFixed(2) : "-"}
                   </span>
@@ -915,11 +915,11 @@ export default function EnginePanel({
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "14px", paddingTop: "10px", flexWrap: "wrap" }}>
                 <span style={{ fontSize: "12px", lineHeight: 1.55, color: "var(--ep-muted)" }}>
                   Privacy constraints are matched on provider statements today; II has not verified them. Prices are verified hourly.{" "}
-                  <Link href="/providers" style={{ color: "#C4A038", fontWeight: 500 }}>
+                  <Link href="/providers" style={{ color: "var(--accent)", fontWeight: 500 }}>
                     Provider detail →
                   </Link> Ranking is based on data from Artificial Analysis; not endorsed by them.
                 </span>
-                <Link href="/models" style={{ fontSize: "12.5px", fontWeight: 500, color: "#C4A038", whiteSpace: "nowrap" }}>
+                <Link href="/models" style={{ fontSize: "12.5px", fontWeight: 500, color: "var(--accent)", whiteSpace: "nowrap" }}>
                   Full rankings →
                 </Link>
               </div>
@@ -931,7 +931,7 @@ export default function EnginePanel({
       {showEmbedLink && (results !== null || providerRows !== null || compare !== null) && (
         <p style={{ margin: "14px 0 0", fontSize: "12.5px", color: "var(--ep-muted)" }}>
           Like this engine?{" "}
-          <Link href="/embed-docs" style={{ color: "#C4A038", fontWeight: 500 }}>
+          <Link href="/embed-docs" style={{ color: "var(--accent)", fontWeight: 500 }}>
             Embed it in your website
           </Link>
         </p>
@@ -945,7 +945,7 @@ export default function EnginePanel({
             </>
           ) : null}
           {gated ? (
-            <Link href="/signup" style={{ color: "#C4A038" }}>
+            <Link href="/signup" style={{ color: "var(--accent)" }}>
               Create a free account for unlimited recommendations.
             </Link>
           ) : (

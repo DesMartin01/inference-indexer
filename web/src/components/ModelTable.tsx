@@ -307,15 +307,15 @@ export default function ModelTable({ models, totalCount }: Props) {
                   padding: "5px 9px 5px 11px",
                   borderRadius: "4px",
                   cursor: "pointer",
-                  background: "#26262c",
-                  color: "#e5e5e5",
-                  border: "1px solid #3a3a3a",
+                  background: "var(--bg-hover)",
+                  color: "var(--ink-2)",
+                  border: "1px solid var(--ink-3)",
                   display: "flex",
                   alignItems: "center",
                   gap: "7px",
                 }}
               >
-                {provider} <span style={{ color: "#8a8a8a" }}>×</span>
+                {provider} <span style={{ color: "var(--ink-3)" }}>×</span>
               </button>
             )}
             {pills.map(([key, label]) => {
@@ -332,9 +332,9 @@ export default function ModelTable({ models, totalCount }: Props) {
                     padding: "5px 11px",
                     borderRadius: "4px",
                     cursor: "pointer",
-                    background: active ? "#C4A038" : "transparent",
-                    color: active ? "#0a0a0a" : "#9a9a9a",
-                    border: `1px solid ${active ? "#C4A038" : "#2f2f2f"}`,
+                    background: active ? "var(--accent)" : "transparent",
+                    color: active ? "var(--bg)" : "var(--ink-3)",
+                    border: `1px solid ${active ? "var(--accent)" : "var(--border-strong)"}`,
                     transition: "border-color 120ms, color 120ms",
                   }}
                 >
@@ -353,9 +353,9 @@ export default function ModelTable({ models, totalCount }: Props) {
                 padding: "5px 11px",
                 borderRadius: "4px",
                 cursor: "pointer",
-                background: zdrOnly ? "#C4A038" : "transparent",
-                color: zdrOnly ? "#0a0a0a" : "#9a9a9a",
-                border: `1px solid ${zdrOnly ? "#C4A038" : "#2f2f2f"}`,
+                background: zdrOnly ? "var(--accent)" : "transparent",
+                color: zdrOnly ? "var(--bg)" : "var(--ink-3)",
+                border: `1px solid ${zdrOnly ? "var(--accent)" : "var(--border-strong)"}`,
                 transition: "border-color 120ms, color 120ms",
                 marginLeft: "8px",
               }}
@@ -373,9 +373,9 @@ export default function ModelTable({ models, totalCount }: Props) {
                 padding: "5px 11px",
                 borderRadius: "4px",
                 cursor: "pointer",
-                background: euOnly ? "#C4A038" : "transparent",
-                color: euOnly ? "#0a0a0a" : "#9a9a9a",
-                border: `1px solid ${euOnly ? "#C4A038" : "#2f2f2f"}`,
+                background: euOnly ? "var(--accent)" : "transparent",
+                color: euOnly ? "var(--bg)" : "var(--ink-3)",
+                border: `1px solid ${euOnly ? "var(--accent)" : "var(--border-strong)"}`,
                 transition: "border-color 120ms, color 120ms",
                 marginLeft: "8px",
               }}
@@ -389,30 +389,30 @@ export default function ModelTable({ models, totalCount }: Props) {
               alignItems: "center",
               gap: "14px",
               fontSize: "11.5px",
-              color: "#6f6f6f",
+              color: "var(--ink-3)",
               flexWrap: "wrap",
             }}
           >
             <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "#22c55e" }}>↓</span>
+              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "var(--green)" }}>↓</span>
               cheaper
             </span>
             <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "#ef4444" }}>↑</span>
+              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "var(--red)" }}>↑</span>
               price up
             </span>
-            <span style={{ color: "#4a4a4a" }}>|</span>
+            <span style={{ color: "var(--ink-3)" }}>|</span>
             <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <span style={{ color: "#C4A038" }}>●</span> Frontier
+              <span style={{ color: "var(--accent)" }}>●</span> Frontier
             </span>
             <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <span style={{ color: "#5b8def" }}>●</span> Standard
+              <span style={{ color: "var(--blue)" }}>●</span> Standard
             </span>
             <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <span style={{ color: "#22c55e" }}>●</span> Budget
+              <span style={{ color: "var(--green)" }}>●</span> Budget
             </span>
             <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <span style={{ color: "#7a7a7a" }}>●</span> Micro
+              <span style={{ color: "var(--ink-3)" }}>●</span> Micro
             </span>
           </div>
         </div>
@@ -430,10 +430,10 @@ export default function ModelTable({ models, totalCount }: Props) {
             padding: "0 2px 10px",
           }}
         >
-          <span style={{ fontSize: "13px", color: "#9a9a9a", fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ fontSize: "13px", color: "var(--ink-3)", fontVariantNumeric: "tabular-nums" }}>
             Showing {visible.length} of {filtered.length} models{filtered.length !== totalCount ? ` (filtered from ${totalCount})` : ""}
           </span>
-          <span style={{ fontSize: "12px", color: "#5f5f5f" }}>
+          <span style={{ fontSize: "12px", color: "var(--ink-3)" }}>
             Sorted by {COLS.find((c) => c.key === sort)?.label} · click any column to re-sort
           </span>
         </div>
@@ -443,12 +443,12 @@ export default function ModelTable({ models, totalCount }: Props) {
             <div
               role="row"
               style={{
-                background: "#0a0a0a",
+                background: "var(--bg)",
                 display: "grid",
                 gridTemplateColumns: GRID,
                 alignItems: "center",
                 height: "34px",
-                borderBottom: "1px solid #2a2a2a",
+                borderBottom: "1px solid var(--ink-3)",
                 overflow: "visible",
                 position: "relative",
                 zIndex: 10,
@@ -468,7 +468,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                       fontWeight: 500,
                       textTransform: "uppercase",
                       letterSpacing: "0.08em",
-                      color: active ? "#C4A038" : "#8a8a8a",
+                      color: active ? "var(--accent)" : "var(--ink-3)",
                       textAlign: c.align,
                       cursor: c.key === "rank" || c.key === "medal" ? "default" : "pointer",
                       userSelect: "none",
@@ -476,18 +476,18 @@ export default function ModelTable({ models, totalCount }: Props) {
                       padding: "0 8px",
                       height: "34px",
                       lineHeight: "34px",
-                      boxShadow: active ? "inset 0 -1px 0 #C4A038" : "none",
+                      boxShadow: active ? "inset 0 -1px 0 var(--accent)" : "none",
                       overflow: "visible",
                       position: "relative",
                     }}
                   >
                     {c.key === "sitadj" && (
                       <span className="ii-tip-wrap" style={{ position: "relative", display: "inline-flex", cursor: "help", marginLeft: "3px" }}>
-                        <span style={{ width: "11px", height: "11px", borderRadius: "50%", border: "1px solid #5f5f5f", color: "#5f5f5f", fontSize: "8px", lineHeight: "10px", textAlign: "center", fontFamily: "Inter, sans-serif" }}>i</span>
+                        <span style={{ width: "11px", height: "11px", borderRadius: "50%", border: "1px solid var(--ink-3)", color: "var(--ink-3)", fontSize: "8px", lineHeight: "10px", textAlign: "center", fontFamily: "Inter, sans-serif" }}>i</span>
                         <span className="ii-tip" style={{
                           display: "none", position: "absolute", top: "140%", left: "50%",
-                          transform: "translateX(-50%)", background: "#1a1a1a", color: "#e0e0e0",
-                          border: "1px solid #C4A038", padding: "8px 12px", borderRadius: "6px",
+                          transform: "translateX(-50%)", background: "var(--bg-card-alt)", color: "var(--ink-2)",
+                          border: "1px solid var(--accent)", padding: "8px 12px", borderRadius: "6px",
                           fontSize: "12px", lineHeight: "1.5", whiteSpace: "normal", width: "260px",
                           zIndex: 9999, pointerEvents: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.5)", textAlign: "left",
                         }}>
@@ -497,14 +497,14 @@ export default function ModelTable({ models, totalCount }: Props) {
                     )}
                     {c.key === "aa" && (
                       <span className="ii-tip-wrap" style={{ position: "relative", display: "inline-flex", cursor: "help", marginLeft: "3px" }}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5f5f5f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style={{ flexShrink: 0 }}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style={{ flexShrink: 0 }}>
                           <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 0 0 12 18Z"/>
                           <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 0 1 12 18Z"/>
                         </svg>
                         <span className="ii-tip" style={{
                           display: "none", position: "absolute", top: "140%", left: "50%",
-                          transform: "translateX(-50%)", background: "#1a1a1a", color: "#e0e0e0",
-                          border: "1px solid #C4A038", padding: "8px 12px", borderRadius: "6px",
+                          transform: "translateX(-50%)", background: "var(--bg-card-alt)", color: "var(--ink-2)",
+                          border: "1px solid var(--accent)", padding: "8px 12px", borderRadius: "6px",
                           fontSize: "12px", lineHeight: "1.5", whiteSpace: "normal", width: "260px",
                           zIndex: 9999, pointerEvents: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.5)", textAlign: "left",
                         }}>
@@ -531,13 +531,13 @@ export default function ModelTable({ models, totalCount }: Props) {
                     gridTemplateColumns: GRID,
                     alignItems: "center",
                     height: "60px",
-                    borderBottom: "1px solid #171717",
+                    borderBottom: "1px solid var(--border-row)",
                     transition: "background 90ms",
                     textDecoration: "none",
                     cursor: "pointer",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "#141414";
+                    e.currentTarget.style.background = "var(--bg-code)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "transparent";
@@ -548,7 +548,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#6a6a6a",
+                      color: "var(--ink-3)",
                       padding: "0 10px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -562,8 +562,8 @@ export default function ModelTable({ models, totalCount }: Props) {
                           width: "20px",
                           height: "20px",
                           borderRadius: "50%",
-                          background: "#16161a",
-                          border: "1px solid #33333a",
+                          background: "var(--bg-card)",
+                          border: "1px solid var(--ink-3)",
                           flex: "none",
                           display: "flex",
                           alignItems: "center",
@@ -583,7 +583,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                               style={{ width: "14px", height: "14px", objectFit: "contain" }}
                             />
                           ) : (
-                            <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: "9.5px", color: "#8f8f96" }}>
+                            <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", fontSize: "9.5px", color: "var(--ink-3)" }}>
                               {providerInitials(m.provider)}
                             </span>
                           );
@@ -594,7 +594,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                         style={{
                           fontSize: "15px",
                           fontWeight: 550,
-                          color: "#f2f2f2",
+                          color: "var(--ink)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -606,7 +606,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                         style={{
                           fontFamily: "var(--font-jetbrains-mono), monospace",
                           fontSize: "10.5px",
-                          color: "#6a6a6a",
+                          color: "var(--ink-3)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -622,7 +622,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                       style={{
                         fontFamily: "Inter, sans-serif",
                         fontSize: "12.5px",
-                        color: "#8a8a8a",
+                        color: "var(--ink-3)",
                         display: "inline-block",
                         maxWidth: "100%",
                         overflow: "hidden",
@@ -655,7 +655,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       padding: "0 10px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -668,7 +668,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       padding: "0 10px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -681,7 +681,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#c9c9c9",
+                      color: "var(--ink-2)",
                       padding: "0 10px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -704,7 +704,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13.5px",
                       fontWeight: 600,
-                      color: m.sit_adjusted_price != null ? "#7ec47e" : "#5f5f5f",
+                      color: m.sit_adjusted_price != null ? "var(--green)" : "var(--ink-3)",
                       padding: "0 10px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -720,7 +720,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: m.aa_index_score != null ? (m.aa_index_score >= 50 ? "#c9c9c9" : "#8a8a8a") : "#3a3a3a",
+                      color: m.aa_index_score != null ? (m.aa_index_score >= 50 ? "var(--ink-2)" : "var(--ink-3)") : "var(--ink-3)",
                       padding: "0 10px",
                       textAlign: "right",
                       fontVariantNumeric: "tabular-nums",
@@ -731,7 +731,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                   <div
                     role="cell"
                     title={`${m.source_count ?? 1} provider${(m.source_count ?? 1) > 1 ? "s" : ""} offer this model`}
-                    style={{ fontSize: "13px", fontWeight: 500, color: (m.source_count ?? 1) > 1 ? "#c9c9c9" : "#5f5f5f", padding: "0 10px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}
+                    style={{ fontSize: "13px", fontWeight: 500, color: (m.source_count ?? 1) > 1 ? "var(--ink-2)" : "var(--ink-3)", padding: "0 10px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}
                   >
                     {m.source_count ?? 1}
                   </div>
@@ -769,7 +769,7 @@ export default function ModelTable({ models, totalCount }: Props) {
             padding: "14px 10px 0",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#6f6f6f" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--ink-3)" }}>
             <span>
               {visible.length} of {totalCount} models shown · updated recently
             </span>
@@ -781,7 +781,7 @@ export default function ModelTable({ models, totalCount }: Props) {
               style={{
                 fontFamily: "Inter, sans-serif",
                 fontSize: "13px",
-                color: "#C4A038",
+                color: "var(--accent)",
                 background: "transparent",
                 border: 0,
                 padding: 0,
@@ -807,8 +807,8 @@ export default function ModelTable({ models, totalCount }: Props) {
         >
           <div
             style={{
-              background: "#16161a",
-              border: "1px solid #2a2a2a",
+              background: "var(--bg-card)",
+              border: "1px solid var(--ink-3)",
               borderRadius: "8px",
               padding: "15px 18px 8px",
             }}
@@ -818,16 +818,16 @@ export default function ModelTable({ models, totalCount }: Props) {
                 fontSize: "12px",
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
-                color: "#8a8a8a",
+                color: "var(--ink-3)",
                 paddingBottom: "6px",
-                borderBottom: "1px solid #232327",
+                borderBottom: "1px solid var(--ink-3)",
               }}
             >
-              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "#22c55e" }}>↓</span> Biggest price drops (24h){" "}
-              <span style={{ textTransform: "none", letterSpacing: 0, color: "#5f5f5f" }}>· {moversScope}</span>
+              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "var(--green)" }}>↓</span> Biggest price drops (24h){" "}
+              <span style={{ textTransform: "none", letterSpacing: 0, color: "var(--ink-3)" }}>· {moversScope}</span>
             </div>
             {droppers.length === 0 ? (
-              <div style={{ height: "34px", display: "flex", alignItems: "center", fontSize: "12.5px", color: "#6a6a6a" }}>
+              <div style={{ height: "34px", display: "flex", alignItems: "center", fontSize: "12.5px", color: "var(--ink-3)" }}>
                 No price drops in the last 24h
               </div>
             ) : (
@@ -839,12 +839,12 @@ export default function ModelTable({ models, totalCount }: Props) {
                     alignItems: "center",
                     justifyContent: "space-between",
                     height: "34px",
-                    borderBottom: "1px solid #1c1c20",
+                    borderBottom: "1px solid var(--border-row)",
                   }}
                 >
                   <Link
                     href={`/models/${m.model_id}`}
-                    style={{ fontSize: "13px", color: "#e5e5e5", textDecoration: "none" }}
+                    style={{ fontSize: "13px", color: "var(--ink-2)", textDecoration: "none" }}
                   >
                     {m.name}
                   </Link>
@@ -852,7 +852,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#22c55e",
+                      color: "var(--green)",
                       fontVariantNumeric: "tabular-nums",
                     }}
                   >
@@ -864,8 +864,8 @@ export default function ModelTable({ models, totalCount }: Props) {
           </div>
           <div
             style={{
-              background: "#16161a",
-              border: "1px solid #2a2a2a",
+              background: "var(--bg-card)",
+              border: "1px solid var(--ink-3)",
               borderRadius: "8px",
               padding: "15px 18px 8px",
             }}
@@ -875,16 +875,16 @@ export default function ModelTable({ models, totalCount }: Props) {
                 fontSize: "12px",
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
-                color: "#8a8a8a",
+                color: "var(--ink-3)",
                 paddingBottom: "6px",
-                borderBottom: "1px solid #232327",
+                borderBottom: "1px solid var(--ink-3)",
               }}
             >
-              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "#ef4444" }}>↑</span> Biggest price increases (24h){" "}
-              <span style={{ textTransform: "none", letterSpacing: 0, color: "#5f5f5f" }}>· {moversScope}</span>
+              <span style={{ fontFamily: "var(--font-jetbrains-mono), monospace", color: "var(--red)" }}>↑</span> Biggest price increases (24h){" "}
+              <span style={{ textTransform: "none", letterSpacing: 0, color: "var(--ink-3)" }}>· {moversScope}</span>
             </div>
             {risers.length === 0 ? (
-              <div style={{ height: "34px", display: "flex", alignItems: "center", fontSize: "12.5px", color: "#6a6a6a" }}>
+              <div style={{ height: "34px", display: "flex", alignItems: "center", fontSize: "12.5px", color: "var(--ink-3)" }}>
                 No price increases in the last 24h
               </div>
             ) : (
@@ -896,12 +896,12 @@ export default function ModelTable({ models, totalCount }: Props) {
                     alignItems: "center",
                     justifyContent: "space-between",
                     height: "34px",
-                    borderBottom: "1px solid #1c1c20",
+                    borderBottom: "1px solid var(--border-row)",
                   }}
                 >
                   <Link
                     href={`/models/${m.model_id}`}
-                    style={{ fontSize: "13px", color: "#e5e5e5", textDecoration: "none" }}
+                    style={{ fontSize: "13px", color: "var(--ink-2)", textDecoration: "none" }}
                   >
                     {m.name}
                   </Link>
@@ -909,7 +909,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     style={{
                       fontSize: "13px",
                       fontWeight: 500,
-                      color: "#ef4444",
+                      color: "var(--red)",
                       fontVariantNumeric: "tabular-nums",
                     }}
                   >
