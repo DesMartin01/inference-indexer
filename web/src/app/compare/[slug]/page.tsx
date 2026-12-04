@@ -43,9 +43,9 @@ interface HostVsHostDef {
   verdict: string;
 }
 
-const EU_PROVIDERS = ["Scaleway", "OVHcloud", "Mistral", "Berget"];
+const EU_PROVIDERS = ["Scaleway", "OVHcloud", "Mistral", "Berget", "TensorX"];
 const ZDR_PROVIDERS = [
-  "Scaleway", "OVHcloud", "Berget", "Fireworks", "DeepInfra", "Novita", "Venice",
+  "Scaleway", "OVHcloud", "Berget", "TensorX", "Fireworks", "DeepInfra", "Novita", "Venice",
   "Together", "OpenAI", "Anthropic", "Mistral", "Google AI Studio", "Azure",
 ];
 
