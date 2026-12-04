@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const count = (await getModelCount().catch(() => 0)) || CURRENT_MODEL_COUNT;
   return {
     title: `Quality-Adjusted Model Rankings - ${count} Models | InferenceIndexer.ai`,
-    description: `Full rankings across ${count} AI inference models: blended prices, Cost/IQ quality-adjusted value, AA intelligence scores. Verified hourly from provider APIs.`,
+    description: `Full rankings across ${count} AI inference models: blended prices, Cost/IQ quality-adjusted value, AA intelligence scores. Task-adjusted cost (ECT) rolling out. Verified hourly from provider APIs.`,
     alternates: { canonical: "https://www.inferenceindexer.ai/models" },
   };
 }
@@ -49,7 +49,9 @@ export default async function ModelsPage() {
         </h1>
         <p style={{ margin: "8px 0 0", maxWidth: "56em", fontSize: "14px", lineHeight: 1.5, color: "var(--ink-3)" }}>
           Grouped by quality tier, ranked within tier by Cost/IQ: verified price per million tokens per unit of
-          AA Intelligence Index. Input, output, and blended prices shown per model.{" "}
+          AA Intelligence Index (a third-party quality score, labelled as such rather than our own). Input, output,
+          and blended prices shown per model. Our own task-adjusted cost ranking (price per solved task from live
+          eval runs) rolls out across hosts as eval coverage grows.{" "}
           <a href="/api-docs" style={{ color: "var(--accent)" }}>
             Full data via the API
           </a>

@@ -59,7 +59,7 @@ const PAGES: Record<string, ComparePageDef> = {
     honesty: [
       { label: "Entity country & EU status", status: "verified" },
       { label: "ZDR posture & clause quotes", status: "verified" },
-      { label: "Latency & uptime (7d probes)", status: "dev" },
+      { label: "Latency & uptime (7d probes, measured from EU)", status: "dev" },
     ],
   },
   "verified-zdr-inference-providers": {
@@ -71,7 +71,7 @@ const PAGES: Record<string, ComparePageDef> = {
     honesty: [
       { label: "ZDR posture & exact clause quotes", status: "verified" },
       { label: "Abuse-log retention windows", status: "verified" },
-      { label: "Latency & uptime (7d probes)", status: "dev" },
+      { label: "Latency & uptime (7d probes, measured from EU)", status: "dev" },
     ],
   },
   "scaleway-vs-ovhcloud-vs-mistral": {
@@ -119,7 +119,7 @@ const HOST_PAGES: Record<string, HostVsHostDef> = {
     honesty: [
       { label: "Endpoint prices (hourly verified)", status: "verified" },
       { label: "ZDR posture & clause quotes", status: "verified" },
-      { label: "Latency & uptime (7d probes)", status: "dev" },
+      { label: "Latency & uptime (7d probes, measured from EU)", status: "dev" },
       { label: "Effective cost per solved task", status: "dev" },
     ],
     verdict:
@@ -135,7 +135,7 @@ const HOST_PAGES: Record<string, HostVsHostDef> = {
     honesty: [
       { label: "ZDR posture & exact clause quotes", status: "verified" },
       { label: "Endpoint prices (hourly verified)", status: "verified" },
-      { label: "Latency & uptime (7d probes)", status: "dev" },
+      { label: "Latency & uptime (7d probes, measured from EU)", status: "dev" },
     ],
     verdict:
       "[COPY: Verdict line: which hyperscaler gate is least painful, and for whom. Des drafts this.]",
@@ -223,7 +223,7 @@ async function FilterCompare({
             <th style={th}>ZDR posture</th>
             <th style={th}>Abuse-log retention</th>
             <th style={th}>Certs</th>
-            <th style={th}>7d probes</th>
+            <th style={th}>7d probes (EU-measured)</th>
             <th style={th}>Dossier</th>
           </tr>
         </thead>

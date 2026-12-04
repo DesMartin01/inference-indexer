@@ -334,7 +334,7 @@ export default function WorkbenchPanel({
         <div className="preset-group">
           <span className="preset-caption">Presets</span>
           <button className={`preset-btn${presetKey === "eu-zdr" ? " active" : ""}`} onClick={() => applyPreset("eu-zdr")}>
-            EU Sovereign + ZDR
+            Best value coding · EU · ZDR
           </button>
           <button className={`preset-btn${presetKey === "coding" ? " active" : ""}`} onClick={() => applyPreset("coding")}>
             Best Coding Value
@@ -455,6 +455,8 @@ export default function WorkbenchPanel({
         </span>
         <span>Select any row for the audited DPA receipt and switch snippets</span>
       </div>
+      {/* Probe provenance: honest about where measurements originate. */}
+      <div className="wb-probe-note">Latency measured by hourly probes from our Dublin (EU) probe host. Your latency varies by region.</div>
 
       {/* Results table */}
       <div className="table-wrap">
@@ -465,7 +467,7 @@ export default function WorkbenchPanel({
               <th>Model &amp; Host</th>
               <th>Privacy, Region &amp; Setup Friction</th>
               <th className="right">Task Pass</th>
-              <th className="right">TTFT p50</th>
+              <th className="right" title="Time to first token, measured from our probe host in Dublin (EU). Your latency will differ by region.">TTFT p50<span className="th-note"> (EU)</span></th>
               <th className="right">Effective Cost / 1k Tasks</th>
             </tr>
           </thead>
