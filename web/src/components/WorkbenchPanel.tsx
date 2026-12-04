@@ -88,10 +88,15 @@ const WORKLOAD_USE_CASE: Record<Workload, string> = {
 
 const GEO_LABEL: Record<Geo, string> = {
   any: "All regions",
-  eu: "EU",
-  us: "US",
-  apac: "APAC",
+  eu: "EU processing",
+  us: "US processing",
+  apac: "APAC processing",
 };
+
+// Corporate entity (who operates the host) is a separate, verified dimension
+// (dossier eu_entity / entity_country). EU processing does not imply EU entity:
+// a US company can serve from an EU region (CLOUD Act exposure differs).
+type Entity = "any" | "eu";
 
 const ZDR_MODE_LABEL: Record<string, string> = {
   default: "Default ZDR",
@@ -130,6 +135,7 @@ export default function WorkbenchPanel({
 }) {
   const [presetKey, setPresetKey] = useState<string>("eu-zdr");
   const [geo, setGeo] = useState<Geo>("eu");
+  const [entity, setEntity] = useState<Entity>("any");
   const [privacy, setPrivacy] = useState<Privacy>("zdr");
   const [workload, setWorkload] = useState<Workload>("coding");
   const [sec, setSec] = useState<Sec>("any");
@@ -196,6 +202,12 @@ export default function WorkbenchPanel({
   // being judged on unverified data.
   const filtered = useMemo(() => {
     let list = rows ?? [];
+    if (entity === "eu") {
+      list = list.filter((r) => {
+        const d = r.endpoint_config?.provider ? dossiers[r.endpoint_config.provider] : undefined;
+        return !!d && d.eu_entity;
+      });
+    }
     if (geo === "us" || geo === "apac") {
       list = list.filter((r) => {
         const d = r.endpoint_config?.provider ? dossiers[r.endpoint_config.provider] : undefined;
@@ -211,7 +223,7 @@ export default function WorkbenchPanel({
       });
     }
     return list.slice(0, 5);
-  }, [rows, geo, sec, dossiers]);
+  }, [rows, geo, entity, sec, dossiers]);
 
   // Keep a valid selection as the filtered set changes
   useEffect(() => {
@@ -232,7 +244,7 @@ export default function WorkbenchPanel({
   const applyPreset = (key: string) => {
     setPresetKey(key);
     if (key === "eu-zdr") {
-      setGeo("eu"); setPrivacy("zdr"); setWorkload("coding"); setSec("any");
+      setGeo("eu"); setEntity("any"); setPrivacy("zdr"); setWorkload("coding"); setSec("any");
     } else if (key === "coding") {
       setGeo("any"); setPrivacy("zdr"); setWorkload("coding"); setSec("any");
     } else if (key === "tool-cert") {
@@ -253,8 +265,12 @@ export default function WorkbenchPanel({
     setTimeout(() => setCopied(false), 1400);
   };
 
-  const geoSummary =
-    GEO_LABEL[geo] + (privacy === "zdr" ? ", Verified ZDR" : "") + (sec !== "any" ? ", certified hosts" : "");
+  const parts: string[] = [];
+  if (geo !== "any") parts.push(GEO_LABEL[geo]);
+  if (privacy === "zdr") parts.push("Verified ZDR");
+  if (entity === "eu") parts.push("EU operator entity");
+  if (sec !== "any") parts.push("certified hosts");
+  const geoSummary = parts.join(", ");
 
   // ---------- switch recipe snippets (all values from API / dossier data) ----------
 
@@ -393,6 +409,23 @@ export default function WorkbenchPanel({
           </select>
         </div>
         <div className="ctrl-block">
+          <span className="ctrl-label">Operator entity</span>
+          <div className="seg" role="group" aria-label="Operator entity">
+            <button
+              className={`seg-btn${entity === "any" ? " active" : ""}`}
+              onClick={() => manualFilter(() => setEntity("any"))}
+            >
+              Any
+            </button>
+            <button
+              className={`seg-btn${entity === "eu" ? " active" : ""}`}
+              onClick={() => manualFilter(() => setEntity("eu"))}
+            >
+              EU entity
+            </button>
+          </div>
+        </div>
+        <div className="ctrl-block">
           <label className="ctrl-label" htmlFor="wb-sec">Security requirement</label>
           <select
             id="wb-sec"
@@ -416,7 +449,9 @@ export default function WorkbenchPanel({
               ? "Recommendation service unavailable"
               : filtered.length
                 ? `Showing ${filtered.length} verified endpoints (${geoSummary}) ranked by task-adjusted cost`
-                : "No verified endpoints match that constraint mix"}
+                : entity === "eu"
+                  ? "No audited host with an EU operator entity matches. Widen the entity or region filter."
+                  : "No verified endpoints match that constraint mix"}
         </span>
         <span>Select any row for the audited DPA receipt and switch snippets</span>
       </div>
@@ -467,7 +502,13 @@ export default function WorkbenchPanel({
                     ? "ZDR (provider-stated)"
                     : "No ZDR";
                 const regionLabel = dossier
-                  ? `${dossier.eu_entity ? "EU Entity" : "Entity"} (${dossier.entity_country})`
+                  ? dossier.regions.includes("eu")
+                    ? dossier.eu_entity
+                      ? "EU processing · EU entity"
+                      : `EU processing · ${dossier.entity_country} entity`
+                    : dossier.eu_entity
+                      ? `EU entity · ${dossier.regions[0]?.toUpperCase() ?? "?"} processing`
+                      : `${dossier.regions[0]?.toUpperCase() ?? "?"} processing · ${dossier.entity_country} entity`
                   : "Region unverified";
                 const friction = dossier?.onboarding_friction || null;
                 const cert = certLabel(dossier);
