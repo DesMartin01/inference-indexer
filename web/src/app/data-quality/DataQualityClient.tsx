@@ -116,8 +116,8 @@ export default function DataQualityClient() {
       }
     }
     fetchHealth();
-    const interval = setvar(--font-plex-sans)val(fetchHealth, 120000);
-    return () => { alive = false; clearvar(--font-plex-sans)val(interval); };
+    const interval = setInterval(fetchHealth, 120000);
+    return () => { alive = false; clearInterval(interval); };
   }, []);
 
   if (loading) {
