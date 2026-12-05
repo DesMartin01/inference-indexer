@@ -81,11 +81,11 @@ function sourceDisplayName(source: string): string {
 
 function statusColor(status: string): string {
   switch (status) {
-    case "ok": return "#4ade80";
-    case "stale": return "#fbbf24";
-    case "no_prices": return "#f87171";
-    case "never_fetched": return "#6b7280";
-    default: return "#6b7280";
+    case "ok": return "var(--green)";
+    case "stale": return "var(--warn)";
+    case "no_prices": return "var(--red)";
+    case "never_fetched": return "var(--ink-3)";
+    default: return "var(--ink-3)";
   }
 }
 
@@ -116,15 +116,15 @@ export default function DataQualityClient() {
       }
     }
     fetchHealth();
-    const interval = setInterval(fetchHealth, 120000);
-    return () => { alive = false; clearInterval(interval); };
+    const interval = setvar(--font-plex-sans)val(fetchHealth, 120000);
+    return () => { alive = false; clearvar(--font-plex-sans)val(interval); };
   }, []);
 
   if (loading) {
-    return <p style={{ fontSize: 14, color: "#8a8a8a" }}>Loading data sources...</p>;
+    return <p style={{ fontSize: 14, color: "var(--ink-3)" }}>Loading data sources...</p>;
   }
   if (err) {
-    return <p style={{ fontSize: 14, color: "#f87171" }}>Failed to load data quality: {err}</p>;
+    return <p style={{ fontSize: 14, color: "var(--red)" }}>Failed to load data quality: {err}</p>;
   }
   if (!data) return null;
 
@@ -138,17 +138,17 @@ export default function DataQualityClient() {
     <>
       {/* Summary cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "16px", marginBottom: "40px" }}>
-        <StatCard label="Overall Health" value={data.health.toUpperCase()} color={data.health === "healthy" ? "#4ade80" : data.health === "degraded" ? "#fbbf24" : "#f87171"} />
+        <StatCard label="Overall Health" value={data.health.toUpperCase()} color={data.health === "healthy" ? "var(--green)" : data.health === "degraded" ? "var(--warn)" : "var(--red)"} />
         <StatCard label="Models Tracked" value={String(summary.total_models_tracked)} />
         <StatCard label="Data Sources" value={String(summary.total_sources)} />
         <StatCard label="Direct Providers" value={String(directSources)} />
         <StatCard label="Direct Snapshots (7d)" value={String(snaps.direct)} />
         <StatCard label="Aggregator Snapshots (7d)" value={String(snaps.aggregator)} />
-        <StatCard label="Anomalies (24h)" value={String(data.anomaly_count_24h)} color={data.anomaly_count_24h > 0 ? "#fbbf24" : "#4ade80"} />
+        <StatCard label="Anomalies (24h)" value={String(data.anomaly_count_24h)} color={data.anomaly_count_24h > 0 ? "var(--warn)" : "var(--green)"} />
       </div>
 
       {/* Source table */}
-      <h2 style={{ fontSize: "18px", fontWeight: 600, color: "#e5e5e5", marginBottom: "16px" }}>
+      <h2 style={{ fontSize: "18px", fontWeight: 600, color: "var(--ink-2)", marginBottom: "16px" }}>
         Per-Source Status
       </h2>
       <div style={{ overflowX: "auto" }}>
@@ -170,14 +170,14 @@ export default function DataQualityClient() {
             {sources.sort((a, b) => a.source.localeCompare(b.source)).map((s) => (
               <tr key={s.source}>
                 <td style={td}>{sourceDisplayName(s.source)}</td>
-                <td style={{ ...td, color: s.type === "Direct" ? "#e5e5e5" : "#C4A038" }}>
+                <td style={{ ...td, color: s.type === "Direct" ? "var(--ink-2)" : "var(--accent)" }}>
                   {s.type || "Direct"}
                 </td>
                 <td style={td}>{s.cadence}</td>
                 <td style={td}>{s.model_count}</td>
                 <td style={td}>{s.priced_count}</td>
                 <td style={td}>{s.endpoint_count}</td>
-                <td style={{ ...td, fontFamily: "Inter, sans-serif", fontSize: 11, color: "#8a8a8a" }}>
+                <td style={{ ...td, fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 11, color: "var(--ink-3)" }}>
                   {s.last_fetch ? new Date(s.last_fetch).toISOString().slice(0, 19).replace("T", " ") + " UTC" : "never"}
                 </td>
                 <td style={td}>{formatAge(s.age_minutes)}</td>
@@ -193,7 +193,7 @@ export default function DataQualityClient() {
       {/* Anomaly details */}
       {anomalies.length > 0 && (
         <>
-          <h2 style={{ fontSize: "18px", fontWeight: 600, color: "#e5e5e5", marginTop: "40px", marginBottom: "16px" }}>
+          <h2 style={{ fontSize: "18px", fontWeight: 600, color: "var(--ink-2)", marginTop: "40px", marginBottom: "16px" }}>
             Price Anomalies (Last 24h)
           </h2>
           <div style={{ overflowX: "auto" }}>
@@ -212,7 +212,7 @@ export default function DataQualityClient() {
                     <td style={td}>{a.model_name || a.model_id}</td>
                     <td style={td}>${a.previous_price?.toFixed(4) || "?"}/M</td>
                     <td style={td}>${a.new_price?.toFixed(4) || "?"}/M</td>
-                    <td style={{ ...td, color: (a.change_pct || 0) > 0 ? "#f87171" : "#4ade80" }}>
+                    <td style={{ ...td, color: (a.change_pct || 0) > 0 ? "var(--red)" : "var(--green)" }}>
                       {(a.change_pct || 0) > 0 ? "+" : ""}{a.change_pct?.toFixed(1) || "?"}%
                     </td>
                   </tr>
@@ -223,13 +223,13 @@ export default function DataQualityClient() {
         </>
       )}
 
-      <p style={{ fontSize: 12, color: "#5f5f5f", marginTop: "24px", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: "var(--ink-3)", marginTop: "24px", lineHeight: 1.5 }}>
         Data is fetched from {sources.length} sources: {directSources} direct provider API{directSources !== 1 ? "s" : ""} and {aggregatorSources} aggregator. {snaps.direct} snapshots include direct provider data and {snaps.aggregator} are aggregator-only in the last 7 days.
         {data.anomaly_count_24h > 0
           ? ` ${data.anomaly_count_24h} price anomal${data.anomaly_count_24h !== 1 ? "ies were" : "y was"} detected in the last 24 hours.`
           : " No anomalies detected in the last 24 hours."}
         {" "}Raw data is available via the{" "}
-        <a href="/api-docs#export" style={{ color: "#C4A038", textDecoration: "none" }}>export endpoint</a>.
+        <a href="/api-docs#export" style={{ color: "var(--accent)", textDecoration: "none" }}>export endpoint</a>.
       </p>
     </>
   );
@@ -238,8 +238,8 @@ export default function DataQualityClient() {
 const th: React.CSSProperties = {
   textAlign: "left",
   padding: "8px 12px",
-  borderBottom: "1px solid #2a2a2a",
-  color: "#8a8a8a",
+  borderBottom: "1px solid var(--ink-3)",
+  color: "var(--ink-3)",
   fontSize: 11,
   textTransform: "uppercase",
   letterSpacing: "0.08em",
@@ -248,23 +248,23 @@ const th: React.CSSProperties = {
 
 const td: React.CSSProperties = {
   padding: "8px 12px",
-  borderBottom: "1px solid #1a1a1a",
-  color: "#e5e5e5",
+  borderBottom: "1px solid var(--ink-3)",
+  color: "var(--ink-2)",
   verticalAlign: "top",
 };
 
 function StatCard({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div style={{
-      background: "#141414",
+      background: "var(--bg-code)",
       border: "1px solid #1e1e1e",
       borderRadius: 8,
       padding: "16px 20px",
     }}>
-      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.08em", color: "#6a6a6a", marginBottom: "6px" }}>
+      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink-3)", marginBottom: "6px" }}>
         {label}
       </div>
-      <div style={{ fontSize: "24px", fontWeight: 700, fontFamily: "Inter, sans-serif", color: color || "#e5e5e5" }}>
+      <div style={{ fontSize: "24px", fontWeight: 700, fontFamily: "var(--font-plex-sans), sans-serif", color: color || "var(--ink-2)" }}>
         {value}
       </div>
     </div>

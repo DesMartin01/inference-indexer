@@ -302,7 +302,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                 onClick={() => setProvider(null)}
                 title="Clear provider filter"
                 style={{
-                  fontFamily: "Inter, sans-serif",
+                  fontFamily: "var(--font-plex-sans), sans-serif",
                   fontSize: "12px",
                   padding: "5px 9px 5px 11px",
                   borderRadius: "4px",
@@ -327,7 +327,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                   onClick={() => setVariant(key)}
                   aria-pressed={active}
                   style={{
-                    fontFamily: "Inter, sans-serif",
+                    fontFamily: "var(--font-plex-sans), sans-serif",
                     fontSize: "12px",
                     padding: "5px 11px",
                     borderRadius: "4px",
@@ -348,7 +348,7 @@ export default function ModelTable({ models, totalCount }: Props) {
               aria-pressed={zdrOnly}
               title="Filter to providers that guarantee zero data retention (no training on inputs, no logging)"
               style={{
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "var(--font-plex-sans), sans-serif",
                 fontSize: "12px",
                 padding: "5px 11px",
                 borderRadius: "4px",
@@ -368,7 +368,7 @@ export default function ModelTable({ models, totalCount }: Props) {
               aria-pressed={euOnly}
               title="Filter to EU-domiciled providers not subject to US CLOUD Act"
               style={{
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "var(--font-plex-sans), sans-serif",
                 fontSize: "12px",
                 padding: "5px 11px",
                 borderRadius: "4px",
@@ -483,7 +483,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                   >
                     {c.key === "sitadj" && (
                       <span className="ii-tip-wrap" style={{ position: "relative", display: "inline-flex", cursor: "help", marginLeft: "3px" }}>
-                        <span style={{ width: "11px", height: "11px", borderRadius: "50%", border: "1px solid var(--ink-3)", color: "var(--ink-3)", fontSize: "8px", lineHeight: "10px", textAlign: "center", fontFamily: "Inter, sans-serif" }}>i</span>
+                        <span style={{ width: "11px", height: "11px", borderRadius: "50%", border: "1px solid var(--ink-3)", color: "var(--ink-3)", fontSize: "8px", lineHeight: "10px", textAlign: "center", fontFamily: "var(--font-plex-sans), sans-serif" }}>i</span>
                         <span className="ii-tip" style={{
                           display: "none", position: "absolute", top: "140%", left: "50%",
                           transform: "translateX(-50%)", background: "var(--bg-card-alt)", color: "var(--ink-2)",
@@ -620,7 +620,7 @@ export default function ModelTable({ models, totalCount }: Props) {
                     {m.creator_country && <span style={{ fontSize: "12px", lineHeight: 1, flexShrink: 0 }} title={COUNTRY_NAMES[m.creator_country] || m.creator_country}>{COUNTRY_FLAG_EMOJI[m.creator_country] || ""}</span>}
                     <span
                       style={{
-                        fontFamily: "Inter, sans-serif",
+                        fontFamily: "var(--font-plex-sans), sans-serif",
                         fontSize: "12.5px",
                         color: "var(--ink-3)",
                         display: "inline-block",
@@ -779,7 +779,7 @@ export default function ModelTable({ models, totalCount }: Props) {
               type="button"
               onClick={() => setExpanded((e) => !e)}
               style={{
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "var(--font-plex-sans), sans-serif",
                 fontSize: "13px",
                 color: "var(--accent)",
                 background: "transparent",

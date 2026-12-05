@@ -58,8 +58,8 @@ export default async function ModelsPage() {
           .
         </p>
         <p style={{ margin: "6px 0 0", fontSize: "12.5px", lineHeight: 1.6, color: "var(--ink-3)" }}>
-          Quality here means intelligence only. Latency and uptime verification is in development; neither is scored on
-          this page. Green means price down (cheaper), red means price up.
+          Quality here means intelligence only. Latency and uptime are scored on audited host pages; this page ranks
+          intelligence and price only. Green means price down (cheaper), red means price up.
         </p>
       </section>
       {models.length > 0 && (

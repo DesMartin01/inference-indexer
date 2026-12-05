@@ -37,7 +37,7 @@ export default function AlertForm() {
 
   if (state === "ok") {
     return (
-      <div style={{ fontSize: "14px", color: "#5cd69b", fontWeight: 600, maxWidth: "360px" }}>
+      <div style={{ fontSize: "14px", color: "var(--ok)", fontWeight: 600, maxWidth: "360px" }}>
         {message}
       </div>
     );
@@ -52,12 +52,12 @@ export default function AlertForm() {
         placeholder="you@company.com"
         required
         style={{
-          background: "#0a0a0a",
-          border: "1px solid #2a2a2a",
+          background: "var(--bg)",
+          border: "1px solid var(--ink-3)",
           borderRadius: "8px",
           padding: "10px 14px",
           fontSize: "14px",
-          color: "#ffffff",
+          color: "var(--ink)",
           width: "240px",
           fontFamily: "inherit",
         }}
@@ -66,8 +66,8 @@ export default function AlertForm() {
         type="submit"
         disabled={state === "loading"}
         style={{
-          background: "#f3f5f8",
-          color: "#0c0e12",
+          background: "var(--ink)",
+          color: "var(--bg)",
           border: "none",
           borderRadius: "8px",
           padding: "10px 18px",
@@ -80,7 +80,7 @@ export default function AlertForm() {
         {state === "loading" ? "Signing up..." : "Get alerts"}
       </button>
       {state === "error" && (
-        <div style={{ width: "100%", fontSize: "13px", color: "#f0b85c" }}>{message}</div>
+        <div style={{ width: "100%", fontSize: "13px", color: "var(--warn)" }}>{message}</div>
       )}
     </form>
   );

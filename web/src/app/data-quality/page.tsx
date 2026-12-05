@@ -18,7 +18,7 @@ export default function DataQualityPage() {
           minHeight: "100vh",
           background: "var(--bg)",
           color: "var(--ink-2)",
-          fontFamily: "Inter, system-ui, sans-serif",
+          fontFamily: "var(--font-plex-sans), system-ui, sans-serif",
         }}
       >
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "48px 28px 64px" }}>

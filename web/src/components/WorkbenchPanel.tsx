@@ -620,7 +620,7 @@ export default function WorkbenchPanel({
                   )}
                 </div>
                 <div className="kv-item">
-                  <span className="kv-k">Intermediary Chain</span>
+                  <span className="kv-k">var(--font-plex-sans)mediary Chain</span>
                   <span className="kv-v">{selectedDossier.intermediary_chain}</span>
                 </div>
                 <div className="kv-item">

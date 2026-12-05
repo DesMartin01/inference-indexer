@@ -247,7 +247,7 @@ export default async function ModelDetailPage({
                 {providerFav ? (
                   <img src={providerFav} alt={model.provider} width={28} height={28} loading="lazy" style={{ width: "28px", height: "28px", objectFit: "contain" }} />
                 ) : (
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: 16, fontWeight: 600, color: "var(--ink-3)" }}>
+                  <span style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 16, fontWeight: 600, color: "var(--ink-3)" }}>
                     {model.provider.charAt(0)}
                   </span>
                 )}
@@ -259,7 +259,7 @@ export default async function ModelDetailPage({
                     {model.tier}
                   </span>
                 </div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "var(--ink-3)", marginTop: 4 }}>
+                <div style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 12, color: "var(--ink-3)", marginTop: 4 }}>
                   {model.model_id}
                 </div>
               </div>
@@ -287,19 +287,19 @@ export default async function ModelDetailPage({
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 32, marginBottom: 24 }}>
             <div>
               <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 8 }}>Input</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 22, fontWeight: 500, color: "var(--ink-2)" }}>
+              <div style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 22, fontWeight: 500, color: "var(--ink-2)" }}>
                 {money(model.input_price_per_m)}<span style={{ fontSize: 13, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
             <div>
               <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 8 }}>Output</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 22, fontWeight: 500, color: "var(--ink-2)" }}>
+              <div style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 22, fontWeight: 500, color: "var(--ink-2)" }}>
                 {money(model.output_price_per_m)}<span style={{ fontSize: 13, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
             <div>
               <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", marginBottom: 8 }}>Blended (40/60)</div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 28, fontWeight: 500, color: ACCENT }}>
+              <div style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 28, fontWeight: 500, color: ACCENT }}>
                 {money(model.blended_price_per_m)}<span style={{ fontSize: 14, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
@@ -307,7 +307,7 @@ export default async function ModelDetailPage({
               <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--green)", marginBottom: 8 }}>
                 Cost / IQ
               </div>
-              <div style={{ fontFamily: "Inter, sans-serif", fontSize: 28, fontWeight: 500, color: "var(--green)" }}>
+              <div style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 28, fontWeight: 500, color: "var(--green)" }}>
                 {model.sit_adjusted_price != null ? `$${model.sit_adjusted_price.toFixed(4)}` : "N/A"}<span style={{ fontSize: 14, color: "var(--ink-3)" }}> /M</span>
               </div>
             </div>
@@ -326,7 +326,7 @@ export default async function ModelDetailPage({
         <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)" }}>Price History</div>
-            <div style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "var(--ink-3)" }}>
+            <div style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 11, color: "var(--ink-3)" }}>
               30-day view, daily close
             </div>
           </div>
@@ -338,7 +338,7 @@ export default async function ModelDetailPage({
                 height={180}
                 color={ACCENT}
               />
-              <div style={{ display: "flex", gap: 32, marginTop: 12, fontFamily: "Inter, sans-serif", fontSize: 12 }}>
+              <div style={{ display: "flex", gap: 32, marginTop: 12, fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 12 }}>
                 <ChartStat label="Low" value={money(Math.min(...history.history.map((h) => h.blended_price_per_m)))} />
                 <ChartStat label="High" value={money(Math.max(...history.history.map((h) => h.blended_price_per_m)))} />
                 <ChartStat label="Average" value={money(history.history.reduce((s, h) => s + h.blended_price_per_m, 0) / history.history.length)} />
@@ -426,7 +426,7 @@ export default async function ModelDetailPage({
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
               <span style={{ fontSize: 12, color: "var(--ink-3)" }}>Cost / IQ (quality-adjusted $/M)</span>
-              <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, fontWeight: 600, color: hasSitAdjusted ? GREEN : "var(--ink-3)" }}>
+              <span style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 14, fontWeight: 600, color: hasSitAdjusted ? GREEN : "var(--ink-3)" }}>
                 {hasSitAdjusted ? `$${sitAdjusted!.toFixed(4)}/M` : "N/A (no AA score)"}
               </span>
             </div>
@@ -511,7 +511,7 @@ function PeriodChange({ label, value }: { label: string; value: number }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)" }}>{label}</span>
-      <span style={{ fontFamily: "Inter, sans-serif", fontSize: 14, color, fontWeight: 500 }}>{pct(value)}</span>
+      <span style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: 14, color, fontWeight: 500 }}>{pct(value)}</span>
     </div>
   );
 }

@@ -19,7 +19,7 @@
   --blue: #5b8def;
 }
 
-/* Legacy font aliases: pages written against Inter / JetBrains Mono keep
+/* Legacy font aliases: pages written against var(--font-plex-sans) / JetBrains Mono keep
    working, now rendered in IBM Plex Sans / IBM Plex Mono (PRD-II-v2 section 9). */
 :root {
   --font-inter: var(--font-plex-sans);

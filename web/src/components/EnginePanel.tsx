@@ -534,7 +534,7 @@ export default function EnginePanel({
               outline: 0,
               resize: "vertical",
               color: "var(--ep-text)",
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "var(--font-plex-sans), sans-serif",
               fontSize: "15px",
               lineHeight: 1.5,
             }}
@@ -556,7 +556,7 @@ export default function EnginePanel({
                 padding: "9px 18px",
                 cursor: status === "loading" ? "wait" : "pointer",
                 whiteSpace: "nowrap",
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "var(--font-plex-sans), sans-serif",
               }}
             >
               {status === "loading" ? "Ranking…" : gated ? "Daily limit reached" : "Recommend"}
@@ -582,7 +582,7 @@ export default function EnginePanel({
                 color: "var(--ep-text-2)",
                 border: "1px solid var(--border-strong)",
                 cursor: "pointer",
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "var(--font-plex-sans), sans-serif",
               }}
             >
               {s.text}
@@ -671,7 +671,7 @@ export default function EnginePanel({
                     <span
                       key={label}
                       style={{
-                        fontFamily: "Inter, sans-serif",
+                        fontFamily: "var(--font-plex-sans), sans-serif",
                         fontSize: "10px",
                         fontWeight: 500,
                         letterSpacing: "0.11em",
@@ -706,10 +706,10 @@ export default function EnginePanel({
                     <span style={{ fontSize: "11.5px", color: pv.is_eu_sovereign ? "var(--green)" : "var(--ep-muted)" }}>
                       {pv.is_eu_sovereign ? "EU: stated" : "-"}
                     </span>
-                    <span style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}>
+                    <span style={{ textAlign: "right", fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}>
                       {pv.model_count}
                     </span>
-                    <span style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--ep-text)", fontVariantNumeric: "tabular-nums" }}>
+                    <span style={{ textAlign: "right", fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: "var(--ep-text)", fontVariantNumeric: "tabular-nums" }}>
                       {pv.min_price != null ? `$${pv.min_price.toFixed(2)}` : "-"}
                     </span>
                   </Link>
@@ -756,7 +756,7 @@ export default function EnginePanel({
                     <span
                       key={label}
                       style={{
-                        fontFamily: "Inter, sans-serif",
+                        fontFamily: "var(--font-plex-sans), sans-serif",
                         fontSize: "10px",
                         fontWeight: 500,
                         letterSpacing: "0.11em",
@@ -787,7 +787,7 @@ export default function EnginePanel({
                       }}
                     >
                       <span style={{ fontSize: "13.5px", fontWeight: 500, color: "var(--ep-text)", display: "flex", alignItems: "center", gap: "7px" }}>
-                        <span style={{ fontFamily: "Inter, sans-serif", fontSize: "11.5px", color: i === 0 ? "var(--accent)" : "var(--ep-muted)" }}>{i + 1}</span>
+                        <span style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "11.5px", color: i === 0 ? "var(--accent)" : "var(--ep-muted)" }}>{i + 1}</span>
                         {ep.provider}
                         {i === 0 && (
                           <span style={{ fontSize: "10.5px", padding: "2px 7px", background: "rgba(196,160,56,0.08)", border: "1px solid rgba(196,160,56,0.35)", color: "var(--accent)" }}>
@@ -795,13 +795,13 @@ export default function EnginePanel({
                           </span>
                         )}
                       </span>
-                      <span style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}>
+                      <span style={{ textAlign: "right", fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}>
                         ${ep.input_price_per_m.toFixed(2)}
                       </span>
-                      <span style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}>
+                      <span style={{ textAlign: "right", fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}>
                         ${ep.output_price_per_m.toFixed(2)}
                       </span>
-                      <span style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--ep-text)", fontVariantNumeric: "tabular-nums" }}>
+                      <span style={{ textAlign: "right", fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: "var(--ep-text)", fontVariantNumeric: "tabular-nums" }}>
                         ${ep.blended_price_per_m.toFixed(2)}
                       </span>
                     </div>
@@ -846,7 +846,7 @@ export default function EnginePanel({
                   <span
                     key={label}
                     style={{
-                      fontFamily: "Inter, sans-serif",
+                      fontFamily: "var(--font-plex-sans), sans-serif",
                       fontSize: "10px",
                       fontWeight: 500,
                       letterSpacing: "0.11em",
@@ -874,7 +874,7 @@ export default function EnginePanel({
                     textDecoration: "none",
                   }}
                 >
-                  <span style={{ fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: r.rank <= 3 ? "var(--accent)" : "var(--ep-muted)" }}>
+                  <span style={{ fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: r.rank <= 3 ? "var(--accent)" : "var(--ep-muted)" }}>
                     {r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}
                   </span>
                   <span style={{ fontSize: "13.5px", fontWeight: 500, color: "var(--ep-text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -900,13 +900,13 @@ export default function EnginePanel({
                   </span>
                   <span
                     title="Artificial Analysis Intelligence Index"
-                    style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}
+                    style={{ textAlign: "right", fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: "var(--ep-text-2)", fontVariantNumeric: "tabular-nums" }}
                   >
                     {r.aa_index_score != null ? r.aa_index_score.toFixed(0) : "-"}
                   </span>
                   <span
                     title="Cost/IQ: blended price × (40 / AA score). Lower is better."
-                    style={{ textAlign: "right", fontFamily: "Inter, sans-serif", fontSize: "12.5px", color: "var(--accent)", fontVariantNumeric: "tabular-nums" }}
+                    style={{ textAlign: "right", fontFamily: "var(--font-plex-sans), sans-serif", fontSize: "12.5px", color: "var(--accent)", fontVariantNumeric: "tabular-nums" }}
                   >
                     {r.cost_per_iq != null ? r.cost_per_iq.toFixed(2) : "-"}
                   </span>

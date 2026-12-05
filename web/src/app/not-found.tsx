@@ -6,8 +6,8 @@ export default function NotFound() {
     <main
       style={{
         minHeight: "100vh",
-        background: "#0a0a0a",
-        color: "#e5e5e5",
+        background: "var(--bg)",
+        color: "var(--ink-2)",
         display: "flex",
         flexDirection: "column",
       }}
@@ -22,13 +22,13 @@ export default function NotFound() {
           textAlign: "center",
         }}
       >
-        <p style={{ fontSize: 13, color: "#C4A038", letterSpacing: "0.12em", textTransform: "uppercase", margin: "0 0 12px" }}>
+        <p style={{ fontSize: 13, color: "var(--accent)", letterSpacing: "0.12em", textTransform: "uppercase", margin: "0 0 12px" }}>
           404
         </p>
-        <h1 style={{ fontSize: 30, fontWeight: 700, color: "#f2f2f2", margin: "0 0 16px" }}>
+        <h1 style={{ fontSize: 30, fontWeight: 700, color: "var(--ink)", margin: "0 0 16px" }}>
           Page not found
         </h1>
-        <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "#8a8a8a", maxWidth: 460, margin: "0 auto 28px" }}>
+        <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "var(--ink-3)", maxWidth: 460, margin: "0 auto 28px" }}>
           This model or provider may have been renamed or removed. Try searching,
           or browse the latest pricing index.
         </p>
@@ -37,9 +37,9 @@ export default function NotFound() {
           style={{
             display: "inline-block",
             fontSize: 13.5,
-            color: "#C4A038",
+            color: "var(--accent)",
             textDecoration: "none",
-            border: "1px solid #3a3a3a",
+            border: "1px solid var(--ink-3)",
             padding: "10px 22px",
             borderRadius: 4,
           }}

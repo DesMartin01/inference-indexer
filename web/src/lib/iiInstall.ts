@@ -40,7 +40,7 @@ const byExactName: Record<string, IiInstall[]> = {
       href: "https://www.inferenceindexer.ai/for-agents?src=harnesses-codex",
     },
   ],
-  "Open Interpreter": [
+  "Open var(--font-plex-sans)preter": [
     {
       label: "II skill",
       command: "npx skills add desmartin01/inference-indexer-skill",

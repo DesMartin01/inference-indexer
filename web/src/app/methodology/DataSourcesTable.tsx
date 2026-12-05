@@ -34,8 +34,8 @@ const tableStyle: React.CSSProperties = {
 const thStyle: React.CSSProperties = {
   textAlign: "left",
   padding: "8px 12px",
-  borderBottom: "1px solid #2a2a2a",
-  color: "#8a8a8a",
+  borderBottom: "1px solid var(--ink-3)",
+  color: "var(--ink-3)",
   fontSize: 11,
   textTransform: "uppercase",
   letterSpacing: "0.08em",
@@ -43,11 +43,11 @@ const thStyle: React.CSSProperties = {
 };
 const tdStyle: React.CSSProperties = {
   padding: "8px 12px",
-  borderBottom: "1px solid #1a1a1a",
-  color: "#e5e5e5",
+  borderBottom: "1px solid var(--ink-3)",
+  color: "var(--ink-2)",
   verticalAlign: "top",
 };
-const gold = "#C4A038";
+const gold = "var(--accent)";
 
 export default function DataSourcesTable() {
   const [providers, setProviders] = useState<ProviderSummary[] | null>(null);
@@ -69,14 +69,14 @@ export default function DataSourcesTable() {
 
   if (err) {
     return (
-      <p style={{ fontSize: 13, color: "#ef4444", marginBottom: 16 }}>
+      <p style={{ fontSize: 13, color: "var(--red)", marginBottom: 16 }}>
         Could not load provider list. {err}
       </p>
     );
   }
   if (!providers) {
     return (
-      <p style={{ fontSize: 13, color: "#8a8a8a", marginBottom: 16 }}>
+      <p style={{ fontSize: 13, color: "var(--ink-3)", marginBottom: 16 }}>
         Loading data sources…
       </p>
     );
@@ -104,7 +104,7 @@ export default function DataSourcesTable() {
         {sorted.map((p) => (
           <tr key={p.name}>
             <td style={tdStyle}>{p.name}</td>
-            <td style={{ ...tdStyle, color: typeFor(p.name) === "Aggregator" ? gold : "#e5e5e5" }}>
+            <td style={{ ...tdStyle, color: typeFor(p.name) === "Aggregator" ? gold : "var(--ink-2)" }}>
               {typeFor(p.name)}
             </td>
             <td style={tdStyle}>{p.model_count}</td>

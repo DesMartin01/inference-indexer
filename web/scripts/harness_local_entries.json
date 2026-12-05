@@ -1,0 +1,30 @@
+{
+  "attribution_note": "II editorial additions to the best-of-Agent-Harnesses list: open-source repos the source has not added yet. Each entry carries verified_facts with source URLs; refresh_harnesses.py re-fetches stars weekly via the GitHub API. Scope rule: open-source only. Managed vendor harnesses (Grok Bot, Muse Code, Meta Muse, Claude Managed Agents) are deliberately excluded: they have no public repo, and the source list ranks open repositories. Tracked separately if a managed-harness table is ever approved.",
+  "entries": [
+    {
+      "name": "Grok Build",
+      "url": "https://github.com/xai-org/grok-build",
+      "page_url": null,
+      "description": "xAI's terminal coding agent (the `grok` CLI): full-screen Rust TUI, edits files, runs shell commands, searches the web, manages long-running tasks. Headless for CI; embeds in editors via ACP.",
+      "category": "coding-agent-products",
+      "license_signal": "open-source",
+      "license_note": "Apache-2.0",
+      "verified_facts": {
+        "stars_source": "github.com/xai-org/grok-build via GitHub API, fetched at refresh time",
+        "sandbox_evidence": "crates/codegen/xai-grok-sandbox: SBPL policy backend, deny policies, violation handling, OS-level isolation (macOS/Seatbelt + Linux backends)",
+        "headless_evidence": "README: 'interactively, headlessly for scripting/CI, or embedded in editors via the Agent Client Protocol (ACP)'; crates/codegen/xai-grok-shell 'Agent runtime + leader/stdio/headless entry points'",
+        "recovery_evidence": "session persistence crates (xai-grok-active-sessions, xai-grok-session-events) support resumable sessions; no durable-state claim",
+        "checked": "2026-10-13"
+      },
+      "fields": {
+        "stars": 27345,
+        "tier": "slightly complex",
+        "tier_rank": 3,
+        "autonomy": "bounded",
+        "recovery": "resumable",
+        "sandbox": "strong",
+        "buy": "blueprint"
+      }
+    }
+  ]
+}

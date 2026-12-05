@@ -242,12 +242,13 @@ export default async function AboutPage() {
                 <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Privacy: provider-stated today</h3>
                 <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                   Zero data retention status, infrastructure jurisdiction, and training-use terms, collected and shown
-                  with their source. Verification of these claims is in development; today they are provider-stated,
-                  and we label them as such.
+                  with their source. Independent verification of these claims is rolling out per provider: audited
+                  providers carry exact clause quotes, the rest are provider-stated and
+                  labelled as such.
                 </p>
               </div>
               <div style={cardBase}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Security: in development</h3>
+                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--accent)", margin: "0 0 8px" }}>Security: criteria publishing</h3>
                 <p style={{ fontSize: 13, color: "var(--ink-3)", lineHeight: 1.6, margin: 0 }}>
                   Prompt-injection exposure, router interference, tenant isolation, and incident disclosure records.
                   Criteria will be published before any provider is rated against them.
@@ -428,7 +429,7 @@ export default async function AboutPage() {
                   fontSize: 13,
                   color: "var(--ink-3)",
                   textDecoration: "none",
-                  fontFamily: "Inter, sans-serif",
+                  fontFamily: "var(--font-plex-sans), sans-serif",
                 }}
               >
                 {item.label}

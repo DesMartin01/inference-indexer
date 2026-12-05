@@ -456,7 +456,7 @@ mcp_servers:
                   fontSize: 13,
                   color: "var(--ink-3)",
                   textDecoration: "none",
-                  fontFamily: "Inter, sans-serif",
+                  fontFamily: "var(--font-plex-sans), sans-serif",
                 }}
               >
                 {item.label}

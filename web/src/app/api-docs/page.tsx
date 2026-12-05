@@ -29,7 +29,7 @@ export async function generateMetadata() {
 }
 
 const MONO = "'JetBrains Mono', ui-monospace, monospace";
-const SANS = "Inter, -apple-system, BlinkMacSystemFont, sans-serif";
+const SANS = "var(--font-plex-sans), -apple-system, BlinkMacSystemFont, sans-serif";
 
 export default function ApiDocsPage() {
   const apiSchema = {
@@ -121,8 +121,8 @@ function Sidebar() {
       <SidebarSection title="Endpoints">
         <SidebarLink href="#ep-recommend">/recommend</SidebarLink>
         <SidebarLink href="#ep-explain">/explain</SidebarLink>
-        <SidebarLink href="#ep-sit-composite-latest">/sit/composite/latest</SidebarLink>
-        <SidebarLink href="#ep-sit-composite-history">/sit/composite/history</SidebarLink>
+        <SidebarLink href="#ep-sit-tpi-latest">/sit/composite/latest</SidebarLink>
+        <SidebarLink href="#ep-sit-tpi-history">/sit/composite/history</SidebarLink>
         <SidebarLink href="#ep-models">/models</SidebarLink>
         <SidebarLink href="#ep-models-id">/models/{`{id}`}</SidebarLink>
         <SidebarLink href="#ep-models-id-history">/models/{`{id}`}/history</SidebarLink>
@@ -277,7 +277,7 @@ function EndpointsSection() {
       <p style={pStyle}>Each endpoint is a card. All paths are prefixed with the API base URL.</p>
 
       <EndpointCard
-        anchor="ep-sit-composite-latest"
+        anchor="ep-sit-tpi-latest"
         method="GET"
         path="/v1/sit/composite/latest"
         desc="Returns the current SIT Token Price Index (TPI), including tier breakdowns. This is the market price for GPT-4-equivalent inference (1 SIT)."
@@ -398,7 +398,7 @@ function EndpointsSection() {
       />
 
       <EndpointCard
-        anchor="ep-sit-composite-history"
+        anchor="ep-sit-tpi-history"
         method="GET"
         path="/v1/sit/composite/history?days=30"
         desc="Returns historical SIT TPI values. Alias endpoint: GET /v1/tpi/history."

@@ -153,7 +153,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
               style={{
                 flex: 1,
                 color: "var(--ink-2)",
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "var(--font-plex-sans), sans-serif",
                 fontSize: "12.5px",
                 background: "transparent",
                 border: "none",
@@ -344,7 +344,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
                     )}
                     <span
                       style={{
-                        fontFamily: "Inter, sans-serif",
+                        fontFamily: "var(--font-plex-sans), sans-serif",
                         fontSize: "12.5px",
                         color: "var(--ink-3)",
                         display: "inline-block",
@@ -489,7 +489,7 @@ export default function EmbeddingTable({ models, totalCount }: Props) {
           <Link
             href="/model-type"
             style={{
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "var(--font-plex-sans), sans-serif",
               fontSize: "13px",
               color: "var(--accent)",
               textDecoration: "none",

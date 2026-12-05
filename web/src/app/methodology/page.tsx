@@ -608,7 +608,7 @@ TPI = Σ(w_p × min_adjusted_price_p)
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT-Composite</td>
+                  <td style={{ ...tdStyle, color: "var(--accent)" }}>SIT Token Price Index</td>
                   <td style={tdStyle}>All models (headline number)</td>
                 </tr>
                 <tr>
@@ -719,7 +719,7 @@ TPI = Σ(w_p × min_adjusted_price_p)
               </ol>
             </SubSection>
 
-            <SubSection n="8.2" title="Conflict of Interest">
+            <SubSection n="8.2" title="Conflict of var(--font-plex-sans)est">
               <ul style={bulletList}>
                 <li style={bulletItem}>InferenceIndexer is an independent verification and recommendation service</li>
                 <li style={bulletItem}>InferenceIndexer does not provide inference services</li>
@@ -778,7 +778,7 @@ TPI = Σ(w_p × min_adjusted_price_p)
             <p style={{ ...p, marginTop: 16, marginBottom: 4 }}>
               <span style={{ color: "var(--accent)", fontSize: 13 }}>Text format:</span>
             </p>
-            <pre style={codeStyle}>{`InferenceIndexer SIT-Composite, August 5, 2026.
+            <pre style={codeStyle}>{`InferenceIndexer SIT Token Price Index, August 5, 2026.
 Available at: https://www.inferenceindexer.ai`}</pre>
 
             <p style={{ ...p, marginTop: 16, marginBottom: 4 }}>

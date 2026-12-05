@@ -33,7 +33,7 @@ export function PageShell({
           minHeight: "100vh",
           background: "var(--bg)",
           color: "var(--ink)",
-          fontFamily: "var(--font-inter, Inter, system-ui, sans-serif)",
+          fontFamily: "var(--font-plex-sans), system-ui, sans-serif",
         }}
       >
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "48px 28px 64px" }}>
