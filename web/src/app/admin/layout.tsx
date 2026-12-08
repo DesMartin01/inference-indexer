@@ -54,9 +54,26 @@ export default async function AdminLayout({
             <Link href="/admin/api-usage" style={{ fontSize: 13 }}>
               API Usage
             </Link>
-            <Link href="/admin/logout" style={{ fontSize: 13, color: "var(--text-muted)" }}>
-              Logout
-            </Link>
+            {/* Logout must NOT be a <Link>: Next.js prefetches <Link> targets in
+                the viewport, and the logout route handler deletes the session
+                cookie. Prefetching it silently logged the owner out seconds
+                after login (8 Dec 2026). A form POST is never prefetched. */}
+            <form method="POST" action="/admin/logout">
+              <button
+                type="submit"
+                style={{
+                  fontSize: 13,
+                  color: "var(--text-muted)",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  padding: 0,
+                  fontFamily: "inherit",
+                }}
+              >
+                Logout
+              </button>
+            </form>
           </nav>
         )}
       </div>
