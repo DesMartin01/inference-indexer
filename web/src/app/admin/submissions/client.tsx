@@ -13,9 +13,15 @@ const STATUS_COLOR: Record<string, string> = {
   rejected: "var(--red)",
 };
 
-export function SubmissionsClient() {
-  const [subs, setSubs] = useState<PendingSubmission[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+export function SubmissionsClient({
+  initial,
+  initialError,
+}: {
+  initial: PendingSubmission[];
+  initialError: string | null;
+}) {
+  const [subs, setSubs] = useState<PendingSubmission[] | null>(initial);
+  const [err, setErr] = useState<string | null>(initialError);
 
   const load = useCallback(async () => {
     try {
@@ -36,24 +42,28 @@ export function SubmissionsClient() {
     await load();
   };
 
-  if (err) {
-    return (
-      <div
-        style={{
-          padding: 16,
-          background: "rgba(239,68,68,0.1)",
-          border: "1px solid var(--red)",
-          borderRadius: 8,
-          color: "var(--red)",
-          fontSize: 13,
-        }}
-      >
-        {err}
-      </div>
-    );
-  }
 
-  if (subs === null) return <p style={{ color: "var(--text-muted)" }}>Loading…</p>;
+  if (subs === null)
+    return (
+      <>
+        {err && (
+          <div
+            style={{
+              padding: 16,
+              marginBottom: 16,
+              background: "rgba(239,68,68,0.1)",
+              border: "1px solid var(--red)",
+              borderRadius: 8,
+              color: "var(--red)",
+              fontSize: 13,
+            }}
+          >
+            {err}
+          </div>
+        )}
+        <p style={{ color: "var(--text-muted)" }}>Loading…</p>
+      </>
+    );
 
   if (subs.length === 0) {
     return (
@@ -75,6 +85,20 @@ export function SubmissionsClient() {
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      {err && (
+        <div
+          style={{
+            padding: 12,
+            background: "rgba(239,68,68,0.1)",
+            border: "1px solid var(--red)",
+            borderRadius: 8,
+            color: "var(--red)",
+            fontSize: 13,
+          }}
+        >
+          {err}
+        </div>
+      )}
       {subs.map((s) => (
         <div
           key={s.id}

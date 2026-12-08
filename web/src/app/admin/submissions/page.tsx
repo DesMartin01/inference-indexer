@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
-import { isAdminCookie } from "@/lib/admin-auth";
 import { redirect } from "next/navigation";
+import { isAdminCookie, adminCookieStatus } from "@/lib/admin-auth";
+import { getSubmissions, PendingSubmission } from "@/lib/admin-api";
 import { SubmissionsClient } from "./client";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +12,19 @@ export default async function SubmissionsPage() {
     .getAll()
     .map((c) => `${c.name}=${c.value}`)
     .join("; ");
-  const authed = isAdminCookie(cookieHeader);
+  const sessionStatus = adminCookieStatus(cookieHeader);
 
-  if (!authed) {
+  if (!sessionStatus.valid) {
     redirect("/admin/login");
+  }
+
+  let initial: PendingSubmission[] = [];
+  let initialError: string | null = null;
+  try {
+    const d = await getSubmissions();
+    initial = d.submissions || [];
+  } catch (e) {
+    initialError = (e as Error).message;
   }
 
   return (
@@ -26,7 +36,7 @@ export default async function SubmissionsPage() {
         Review providers that submitted their pricing endpoint. Approved
         providers go live as tracked providers.
       </p>
-      <SubmissionsClient />
+      <SubmissionsClient initial={initial} initialError={initialError} />
     </div>
   );
 }

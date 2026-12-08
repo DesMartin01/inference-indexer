@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isAdminCookie } from "@/lib/admin-auth";
+import { isAdminCookie, adminCookieStatus } from "@/lib/admin-auth";
 import { getPriceCompare } from "@/lib/admin-api";
 import { PriceCompareClient } from "./client";
 
@@ -12,7 +12,8 @@ export default async function PricingPage() {
     .getAll()
     .map((c) => `${c.name}=${c.value}`)
     .join("; ");
-  if (!isAdminCookie(cookieHeader)) {
+  const sessionStatus = adminCookieStatus(cookieHeader);
+  if (!sessionStatus.valid) {
     redirect("/admin/login");
   }
 
