@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,10 +20,10 @@ export default function AdminLoginPage() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        // Refresh first so the server components re-read the new cookie, then navigate.
-        router.refresh();
-        await new Promise((r) => setTimeout(r, 50));
-        router.push("/admin");
+        // Full navigation (not router.push): guarantees the new session cookie is
+        // sent with the /admin request. The old refresh+50ms+push dance raced the
+        // server auth check against Set-Cookie and forced a second login.
+        window.location.href = "/admin";
         return;
       }
       setError(data.error || "Login failed.");
