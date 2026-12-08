@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { isAdminCookie } from "@/lib/admin-auth";
+import { isAdminCookie, adminCookieStatus } from "@/lib/admin-auth";
 
 // Server-side proxy for admin API calls made from the browser.
 // II_ADMIN_TOKEN is server-only: a "use client" component cannot hold it
@@ -11,6 +11,24 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const ADMIN_TOKEN = process.env.II_ADMIN_TOKEN || "";
 
 const ALLOWED_PREFIXES = ["/v1/admin/", "/v1/providers/submissions"];
+
+
+// Diagnostics: tells the dashboard why auth failed, without exposing cookie values.
+// Path: /admin/api/whoami (intercepted before the proxy allowlist check).
+export async function whoamiHandler(request: NextRequest) {
+  const cookieStore = await cookies();
+  const cookieHeader = cookieStore
+    .getAll()
+    .map((c) => `${c.name}=${c.value}`)
+    .join("; ");
+  const status = adminCookieStatus(cookieHeader);
+  return NextResponse.json({
+    now: new Date().toISOString(),
+    cookie_names: cookieStore.getAll().map((c) => c.name),
+    admin_cookie: status,
+    admin_secret_configured: !!process.env.ADMIN_SECRET,
+  });
+}
 
 async function proxy(request: NextRequest, method: "GET" | "POST") {
   const cookieStore = await cookies();
@@ -49,6 +67,9 @@ async function proxy(request: NextRequest, method: "GET" | "POST") {
 }
 
 export async function GET(request: NextRequest) {
+  if (request.nextUrl.pathname === "/admin/api/whoami") {
+    return whoamiHandler(request);
+  }
   return proxy(request, "GET");
 }
 
