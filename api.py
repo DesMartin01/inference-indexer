@@ -1509,7 +1509,12 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                         "abuse_log_days": row[4],
                         "exact_clause_quote": row[5],
                         "zdr_exceptions": row[6],
-                        "source_urls": row[7] if isinstance(row[7], list) else [],
+                        # source_urls may be stored as [{url: ...}] dicts; normalize to strings
+                        "source_urls": [
+                            (u.get("url") if isinstance(u, dict) else u)
+                            for u in (row[7] or [])
+                            if (isinstance(u, dict) and u.get("url")) or isinstance(u, str)
+                        ] if isinstance(row[7], list) else [],
                         "onboarding_friction": row[8],
                         "console_keys_url": row[9],
                         "openrouter_provider_slug": row[10],
@@ -1625,9 +1630,11 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
         constraint_txt = " and ".join(bits) if bits else "matching the given constraints"
         if i < body.limit:
             if body.use_case:
-                why = f"Rank {i+1} of models {constraint_txt}: task-adjusted Cost/IQ ${float(cpiq) * _use_case_score(aa, is_reasoning, profile)}/GPT-4-equiv M tokens (raw ${float(cpiq)})"
+                adjusted = float(cpiq) * _use_case_score(aa, is_reasoning, profile)
+                why = (f"Rank {i+1} of models {constraint_txt}: task-adjusted Cost/IQ "
+                       f"${adjusted:.2f}/GPT-4-equivalent M tokens (raw ${float(cpiq):.2f})")
             else:
-                why = f"Rank {i+1} by Cost/IQ (${float(cpiq)}/GPT-4-equiv M tokens) of models {constraint_txt}"
+                why = f"Rank {i+1} by Cost/IQ (${float(cpiq):.2f}/GPT-4-equivalent M tokens) of models {constraint_txt}"
             if endpoint_config:
                 why += f"; cheapest verified endpoint at {endpoint_config['provider']} (${float(ep[1])}/M blended)"
         else:
@@ -3709,7 +3716,12 @@ async def provider_compliance_endpoint(
         "receipt": {
             "exact_clause_quote": row[18],
             "zdr_exceptions": row[19],
-            "source_urls": row[20] if row[20] else [],
+            # source_urls may be stored as [{url: ...}] dicts; normalize to strings
+            "source_urls": [
+                (u.get("url") if isinstance(u, dict) else u)
+                for u in (row[20] or [])
+                if (isinstance(u, dict) and u.get("url")) or isinstance(u, str)
+            ] if isinstance(row[20], list) else [],
             "vercel_audited_zdr_url": row[21],
             "human_verified": row[22],
             "verified_by": row[23],

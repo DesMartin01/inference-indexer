@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 const COVERAGE_ROSTER = [
   "OpenAI", "Anthropic", "Google AI Studio", "Mistral", "Scaleway", "OVHcloud",
   "Fireworks", "DeepInfra", "Baseten", "Novita", "Venice",
-  "Together", "Amazon Bedrock", "Azure", "Z.AI",
+  "Together", "Amazon Bedrock", "Azure", "Z.AI", "TensorX",
 ];
 
 const SPEC_LEDGER = [

@@ -54,8 +54,14 @@ interface Rec {
   est_monthly_savings_usd?: number | null;
   receipt?: {
     zdr_mode?: string;
+    eu_entity?: boolean;
+    entity_country?: string;
     exact_clause_quote?: string;
+    zdr_exceptions?: string | null;
     source_urls?: string[];
+    intermediary_chain?: string;
+    human_verified?: boolean;
+    verified_by?: string | null;
     verified_at?: string | null;
   } | null;
   switch_recipe?: {
@@ -251,6 +257,9 @@ export default function WorkbenchPanel({
   const selectedDossier = selected?.endpoint_config?.provider
     ? dossiers[selected.endpoint_config.provider] ?? null
     : null;
+  // Receipt fallback: if the SSR dossier map lacks this host, fall back to the
+  // receipt the recommend endpoint attached (human-verified dossiers only).
+  const selectedReceipt = selectedDossier?.receipt ?? selected?.receipt ?? null;
 
   const applyPreset = (key: string) => {
     setPresetKey(key);
@@ -600,8 +609,8 @@ export default function WorkbenchPanel({
               {selected ? `${selected.name} on ${selected.endpoint_config?.provider ?? "verified host"}` : "Audited DPA Receipt"}
             </span>
             <span className="drawer-meta num">
-              {selectedDossier?.receipt?.verified_at
-                ? `DPA audited ${new Date(selectedDossier.receipt.verified_at).toISOString().slice(0, 10)}`
+              {selectedReceipt?.verified_at
+                ? `DPA audited ${new Date(selectedReceipt.verified_at).toISOString().slice(0, 10)}`
                 : "Audit date pending"}
             </span>
           </div>
@@ -631,7 +640,7 @@ export default function WorkbenchPanel({
                   )}
                 </div>
                 <div className="kv-item">
-                  <span className="kv-k">var(--font-plex-sans)mediary Chain</span>
+                  <span className="kv-k">Intermediary Chain</span>
                   <span className="kv-v">{selectedDossier.intermediary_chain}</span>
                 </div>
                 <div className="kv-item">
@@ -645,6 +654,41 @@ export default function WorkbenchPanel({
                 <div className="kv-item">
                   <span className="kv-k">Onboarding Friction</span>
                   <span className="kv-v">{selectedDossier.onboarding_friction}</span>
+                </div>
+              </div>
+            </>
+          ) : selected && selectedReceipt ? (
+            <>
+              <p className="clause-text">&ldquo;{selectedReceipt.exact_clause_quote}&rdquo;</p>
+              {selectedReceipt.zdr_exceptions && (
+                <p className="clause-text" style={{ fontSize: "12.5px" }}>
+                  Exceptions: {selectedReceipt.zdr_exceptions}
+                </p>
+              )}
+              <div className="receipt-kv">
+                <div className="kv-item">
+                  <span className="kv-k">Primary Source</span>
+                  {selectedReceipt.source_urls?.[0] ? (
+                    <a
+                      className="kv-v mono"
+                      style={{ fontSize: "12px", color: "var(--accent)", overflowWrap: "anywhere" }}
+                      href={selectedReceipt.source_urls[0]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {selectedReceipt.source_urls[0].replace(/^https?:\/\//, "")}
+                    </a>
+                  ) : (
+                    <span className="kv-v">Source pending</span>
+                  )}
+                </div>
+                <div className="kv-item">
+                  <span className="kv-k">Intermediary Chain</span>
+                  <span className="kv-v">{selected.receipt?.intermediary_chain ?? "direct"}</span>
+                </div>
+                <div className="kv-item">
+                  <span className="kv-k">Onboarding Friction</span>
+                  <span className="kv-v">{selected.switch_recipe?.onboarding_friction || "See provider page"}</span>
                 </div>
               </div>
             </>
