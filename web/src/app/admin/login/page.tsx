@@ -3,36 +3,17 @@
 import { useState } from "react";
 
 export default function AdminLoginPage() {
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      const res = await fetch("/admin/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        // Full navigation (not router.push): guarantees the new session cookie is
-        // sent with the /admin request. The old refresh+50ms+push dance raced the
-        // server auth check against Set-Cookie and forced a second login.
-        window.location.href = "/admin";
-        return;
-      }
-      setError(data.error || "Login failed.");
-      setLoading(false);
-    } catch (err) {
-      setError("Network error. Try again.");
-      setLoading(false);
-    }
-  };
+  // Native form POST to /admin/api/login. The route detects form content-type,
+  // sets the session cookie, and 303-redirects to /admin. The browser handles
+  // Set-Cookie on a navigation response unconditionally (fetch()-based logins
+  // have been unreliable in some Brave configurations: the cookie was dropped).
+  const err = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("e")
+    : null;
+  const errMsg =
+    err === "wrong" ? "Incorrect password." : err === "rate" ? "Too many attempts. Try again in a moment." : null;
 
   return (
     <div style={{ maxWidth: 400, margin: "60px auto" }}>
@@ -42,7 +23,7 @@ export default function AdminLoginPage() {
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
         This area is private. Enter the admin password to continue.
       </p>
-      <form onSubmit={handleSubmit}>
+      <form method="POST" action="/admin/api/login" onSubmit={() => setLoading(true)}>
         <label
           style={{
             display: "block",
@@ -55,8 +36,7 @@ export default function AdminLoginPage() {
         </label>
         <input
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          name="password"
           required
           autoFocus
           style={{
@@ -70,10 +50,8 @@ export default function AdminLoginPage() {
             marginBottom: 16,
           }}
         />
-        {error && (
-          <p style={{ color: "var(--red)", fontSize: 13, marginBottom: 16 }}>
-            {error}
-          </p>
+        {errMsg && (
+          <p style={{ color: "var(--red)", fontSize: 13, marginBottom: 16 }}>{errMsg}</p>
         )}
         <button
           type="submit"

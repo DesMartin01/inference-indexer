@@ -16,62 +16,76 @@ function sign(value: string): string {
 }
 
 export async function GET() {
-  // Return the message for the login page (or a health check).
   return NextResponse.json({ ok: true });
 }
 
 let lastAttempt: number | null = null;
 
+function issueCookie(): string {
+  const issued = Date.now().toString();
+  const payload = `v1.${issued}`;
+  const signature = sign(payload);
+  return `${payload}.${signature}`;
+}
+
+function setSessionCookie(res: NextResponse) {
+  res.cookies.set({
+    name: COOKIE_NAME,
+    value: issueCookie(),
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: COOKIE_MAX_AGE,
+  });
+}
+
 export async function POST(request: NextRequest) {
+  const contentType = request.headers.get("content-type") || "";
+  let password = "";
+  let isForm = false;
+
   try {
-    const body = await request.json();
-    const password = (body?.password || "") as string;
-
-    // Simple brute-force throttle: 1 attempt per 2 seconds.
-    const now = Date.now();
-    if (lastAttempt && now - lastAttempt < 2000 && password !== ADMIN_SECRET) {
-      return NextResponse.json(
-        { success: false, error: "Too many attempts. Try again in a moment." },
-        { status: 429 }
-      );
+    if (contentType.includes("application/json")) {
+      const body = await request.json();
+      password = (body?.password || "") as string;
+    } else {
+      // Native browser form POST (most robust cookie path - no fetch involved)
+      isForm = true;
+      const form = await request.formData();
+      password = (form.get("password") || "") as string;
     }
-    lastAttempt = now;
+  } catch {
+    return NextResponse.json({ success: false, error: "Invalid request." }, { status: 400 });
+  }
 
-    if (!ADMIN_SECRET) {
-      return NextResponse.json(
-        { success: false, error: "Admin auth not configured." },
-        { status: 500 }
-      );
-    }
-
-    if (password !== ADMIN_SECRET) {
-      return NextResponse.json(
-        { success: false, error: "Incorrect password." },
-        { status: 401 }
-      );
-    }
-
-    // Valid: set a signed session cookie.
-    const issued = Date.now().toString();
-    const payload = `v1.${issued}`;
-    const signature = sign(payload);
-    const cookieValue = `${payload}.${signature}`;
-
-    const res = NextResponse.json({ success: true });
-    res.cookies.set({
-      name: COOKIE_NAME,
-      value: cookieValue,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: COOKIE_MAX_AGE,
-    });
-    return res;
-  } catch (err) {
+  const now = Date.now();
+  if (lastAttempt && now - lastAttempt < 2000 && password !== ADMIN_SECRET) {
+    if (isForm) return NextResponse.redirect(new URL("/admin/login?e=rate", request.url), 303);
     return NextResponse.json(
-      { success: false, error: "Invalid request." },
-      { status: 400 }
+      { success: false, error: "Too many attempts. Try again in a moment." },
+      { status: 429 }
     );
   }
+  lastAttempt = now;
+
+  if (!ADMIN_SECRET) {
+    return NextResponse.json({ success: false, error: "Admin auth not configured." }, { status: 500 });
+  }
+
+  if (password !== ADMIN_SECRET) {
+    if (isForm) return NextResponse.redirect(new URL("/admin/login?e=wrong", request.url), 303);
+    return NextResponse.json({ success: false, error: "Incorrect password." }, { status: 401 });
+  }
+
+  if (isForm) {
+    // 303: browser navigates to /admin WITH the fresh cookie attached.
+    const res = NextResponse.redirect(new URL("/admin", request.url), 303);
+    setSessionCookie(res);
+    return res;
+  }
+
+  const res = NextResponse.json({ success: true });
+  setSessionCookie(res);
+  return res;
 }
