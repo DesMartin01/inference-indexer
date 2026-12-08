@@ -141,8 +141,8 @@ export default function WorkbenchPanel({
   frontierPricePerM: number | null;
   initialRows?: RecBatchItem[] | null;
 }) {
-  const [presetKey, setPresetKey] = useState<string>("eu-zdr");
-  const [geo, setGeo] = useState<Geo>("eu");
+  const [presetKey, setPresetKey] = useState<string>("coding");
+  const [geo, setGeo] = useState<Geo>("any");
   const [entity, setEntity] = useState<Entity>("any");
   const [privacy, setPrivacy] = useState<Privacy>("zdr");
   const [workload, setWorkload] = useState<Workload>("coding");
@@ -168,7 +168,7 @@ export default function WorkbenchPanel({
     setErrMsg("");
     // Live contract (api.py RecommendRequest): eu_sovereign + zdr + use_case
     // (+ budget). region/cert constraints arrive with Phase 2.
-    const body: Record<string, unknown> = { limit: 8, use_case: WORKLOAD_USE_CASE[workload] };
+    const body: Record<string, unknown> = { limit: 10, use_case: WORKLOAD_USE_CASE[workload] };
     if (privacy === "zdr") body.zdr = true;
     if (geo === "eu") body.eu_sovereign = true;
     if (presetKey === "budget") body.budget_max_usd_per_m = 1;
@@ -239,7 +239,7 @@ export default function WorkbenchPanel({
         return sec === "soc2" ? c.soc2_type2 || c.iso27001 : c.hipaa_baa || c.hds;
       });
     }
-    return list.slice(0, 5);
+    return list.slice(0, 10);
   }, [rows, geo, entity, sec, dossiers]);
 
   // Keep a valid selection as the filtered set changes

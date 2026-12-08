@@ -686,7 +686,7 @@ export async function getRecommendBatch(): Promise<RecBatchItem[] | null> {
       next: { revalidate: ISR_REVALIDATE },
       method: "POST",
       headers: { ...SSR_HEADERS, "Content-Type": "application/json" },
-      body: JSON.stringify({ limit: 8, use_case: "coding", zdr: true, eu_sovereign: true }),
+      body: JSON.stringify({ limit: 10, use_case: "coding", zdr: true }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) return null;
