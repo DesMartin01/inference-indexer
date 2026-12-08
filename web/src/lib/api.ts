@@ -646,3 +646,53 @@ export async function getProviderCompliance(providerName: string): Promise<Provi
     return null;
   }
 }
+
+/**
+ * Server-prefetch of the Workbench's default recommendation batch (POST /v1/recommend).
+ * Called during homepage SSR so the first table renders with real rows on first paint;
+ * the client WorkbenchPanel only re-queries on filter changes. ISR-cached like the
+ * other page-bearing fetches (5-min revalidate) so repeated loads hit the cache.
+ * Returns null on failure — the Workbench falls back to its normal client fetch.
+ */
+export interface RecBatchItem {
+  rank: number;
+  model_id: string;
+  name: string;
+  creator?: string;
+  tier?: string;
+  aa_index_score?: number | null;
+  blended_price_per_m: number;
+  cost_per_iq?: number | null;
+  context_length?: number;
+  is_reasoning?: boolean;
+  why?: string;
+  caveats?: string[];
+  pass_rate?: number | null;
+  ttft_p50_ms?: number | null;
+  effective_cost_per_1k_tasks_usd?: number | null;
+  endpoint_config?: {
+    provider?: string;
+    base_url?: string;
+    model_id_on_provider?: string;
+    zdr_at_this_host?: boolean;
+    eu_sovereign_at_this_host?: boolean;
+  } | null;
+  [key: string]: unknown;
+}
+
+export async function getRecommendBatch(): Promise<RecBatchItem[] | null> {
+  try {
+    const res = await fetch(`${API_URL}/v1/recommend`, {
+      next: { revalidate: ISR_REVALIDATE },
+      method: "POST",
+      headers: { ...SSR_HEADERS, "Content-Type": "application/json" },
+      body: JSON.stringify({ limit: 8, use_case: "coding", zdr: true, eu_sovereign: true }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data?.recommendations ?? null) as RecBatchItem[] | null;
+  } catch {
+    return null;
+  }
+}

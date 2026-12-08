@@ -1403,6 +1403,7 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
     verified: dict = {}
     ep_map: dict = {}
     ep_privacy: dict = {}  # (model_id, provider) -> {zdr, eu} at the SPECIFIC host
+    ttft_map: dict = {}  # provider -> TTFT p50 (7d, display-only)
     if rows:
         model_ids = [r[0] for r in rows]
         cur.execute("""
@@ -1464,6 +1465,18 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                 if best is None or bp < best[1]:
                     ep_map[mid] = (prov, bp, ip, op, prate, a_in, a_out, a_r)
             # privacy flags at the SPECIFIC host (not model-level aggregation)
+            # TTFT p50 per provider from latency probes (FR-15: display-only, not ranking)
+            ttft_map: dict = {}
+            cur.execute("""
+                SELECT provider, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ttft_ms)
+                FROM provider_latency_snapshots
+                WHERE success = TRUE AND ttft_ms IS NOT NULL
+                      AND probed_at > NOW() - INTERVAL '7 days'
+                GROUP BY provider
+            """)
+            for prov_name, p50 in cur.fetchall():
+                if p50 is not None:
+                    ttft_map[prov_name] = float(p50)
             cur.execute("""
                 SELECT me.model_id, me.endpoint_provider, p.is_zdr, p.is_eu_sovereign
                 FROM model_endpoints me
@@ -1645,6 +1658,10 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                 if endpoint_config is not None else None
             ),
             "eval_pass_rate": (round(float(prate), 4) if prate is not None else None) if endpoint_config is not None else None,
+            # pass_rate: WorkbenchPanel reads this field name for the Task Pass column
+            "pass_rate": (round(float(prate) * 100, 1) if prate is not None else None) if endpoint_config is not None else None,
+            # ttft_p50_ms: WorkbenchPanel reads this for the TTFT p50 (EU) column
+            "ttft_p50_ms": (ttft_map.get(prov) if endpoint_config is not None and prov in ttft_map else None) if endpoint_config is not None else None,
             "ect_workload": getattr(body, "workload", "tooluse"),
             "as_of": {
                 "price": fetched_at.isoformat() if fetched_at else None,

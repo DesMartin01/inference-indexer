@@ -10,6 +10,7 @@ import {
   getProviderCompliance,
   getCompositeLatest,
   getModelEndpoints,
+  getRecommendBatch,
 } from "@/lib/api";
 import { CURRENT_MODEL_COUNT, CURRENT_PROVIDER_COUNT } from "@/lib/counts";
 
@@ -104,10 +105,11 @@ export default async function HomePage() {
   }
   const frontierPricePerM: number | null = null;
 
-  const [trustEvents, sit, matrixModels] = await Promise.all([
+  const [trustEvents, sit, matrixModels, prefetchRows] = await Promise.all([
     getTrustEvents(8),
     getCompositeLatest().catch(() => null),
     buildMatrixModels(),
+    getRecommendBatch().catch(() => null),
   ]);
 
   const sitComposite = sit?.composite;
@@ -129,11 +131,13 @@ export default async function HomePage() {
         <section className="hero">
           <div className="ii-container">
             <div className="hero-head">
-              <h1 className="hero-title">Verify AI inference before you ship it.</h1>
+              <h1 className="hero-title">
+                Compare &amp; verify <span style={{ color: "var(--accent)" }}>AI inference</span>
+              </h1>
               <p className="hero-sub">
                 Compare effective cost per solved task, audited ZDR policies, EU/US/APAC
-                residency, live latency, and host fidelity across audited providers, with
-                primary-source receipts for every claim.
+                residency, live latency, and host fidelity across audited providers.
+                Inspect live recommendations. Connect via API or MCP.
               </p>
               <div className="hero-actions">
                 <Link href="/models" className="btn btn-primary btn-lg">
@@ -158,10 +162,11 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Recommender Workbench: pre-loaded on first paint */}
+        {/* Recommender Workbench: pre-loaded on first paint (server-prefetched
+            default batch; client re-queries only on filter change) */}
         <section className="section">
           <div className="ii-container">
-            <WorkbenchPanel dossiers={dossierRecord} frontierPricePerM={frontierPricePerM} />
+            <WorkbenchPanel dossiers={dossierRecord} frontierPricePerM={frontierPricePerM} initialRows={prefetchRows} />
           </div>
         </section>
 
@@ -274,7 +279,7 @@ export default async function HomePage() {
                 {sitComposite ? (
                   <>
                     <div className="sit-headline">
-                      <span className="num">${fmtMoney(sitComposite.price_per_m)}</span>
+                      <span className="num">{fmtMoney(sitComposite.price_per_m)}</span>
                       <span className="sit-unit">/ 1M blended</span>
                     </div>
                     <p className="sit-explain">
@@ -313,7 +318,7 @@ export default async function HomePage() {
                     <div key={t} className="sit-tier-row">
                       <span className="sit-label">{t}</span>
                       <span className="sit-headline" style={{ fontSize: "18px" }}>
-                        <span className="num">${fmtMoney(sitTiers[t].price_per_m)}</span>
+                        <span className="num">{fmtMoney(sitTiers[t].price_per_m)}</span>
                         <span className="sit-unit">/M</span>
                       </span>
                     </div>

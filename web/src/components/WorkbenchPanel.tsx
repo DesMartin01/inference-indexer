@@ -17,7 +17,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { ProviderCompliance } from "@/lib/api";
+import type { ProviderCompliance, RecBatchItem } from "@/lib/api";
 
 // ---------- types (live /v1/recommend response shape) ----------
 
@@ -129,9 +129,11 @@ function fmtMoney(n: number, digits = 2): string {
 export default function WorkbenchPanel({
   dossiers,
   frontierPricePerM,
+  initialRows,
 }: {
   dossiers: Record<string, ProviderCompliance>;
   frontierPricePerM: number | null;
+  initialRows?: RecBatchItem[] | null;
 }) {
   const [presetKey, setPresetKey] = useState<string>("eu-zdr");
   const [geo, setGeo] = useState<Geo>("eu");
@@ -141,8 +143,10 @@ export default function WorkbenchPanel({
   const [sec, setSec] = useState<Sec>("any");
   const [volumeM, setVolumeM] = useState<number>(250);
 
-  const [rows, setRows] = useState<Rec[] | null>(null);
-  const [status, setStatus] = useState<"loading" | "done" | "error">("loading");
+  const [rows, setRows] = useState<Rec[] | null>((initialRows as unknown as Rec[] | null) ?? null);
+  const [status, setStatus] = useState<"loading" | "done" | "error">(
+    initialRows && initialRows.length ? "done" : "loading"
+  );
   const [errMsg, setErrMsg] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [switchTab, setSwitchTab] = useState<"direct" | "openrouter" | "litellm">("direct");
@@ -192,7 +196,14 @@ export default function WorkbenchPanel({
   }, [geo, privacy, workload, presetKey]);
 
   // Pre-loaded on first paint; re-query when a server-side filter changes.
+  // Skip the initial fetch entirely if the server already delivered a batch —
+  // the first query is answered from SSR cache, no client round-trip needed.
+  const serverSeeded = useRef<boolean>(Boolean(initialRows && initialRows.length));
   useEffect(() => {
+    if (serverSeeded.current) {
+      serverSeeded.current = false;
+      return;
+    }
     runQuery();
     return () => abortRef.current?.abort();
   }, [runQuery]);
