@@ -41,6 +41,14 @@ export default async function AdminHome() {
           OpenRouter price vs direct provider price, side by side. Sorted to
           surface discrepancies across every provider we list.
         </Card>
+        <Card href="/admin/dpas" title="DPAs" color="var(--green)">
+          Compliance dossier review: ZDR mode, clause quotes, source links per
+          provider. Verify after checking against the provider&apos;s live DPA.
+        </Card>
+        <Card href="/admin/keys" title="Probe API Keys" color="var(--amber, #f0b85c)">
+          Enter or replace provider API keys for the hourly probes and eval
+          runner. Keys land in the runner env immediately, never displayed.
+        </Card>
       </div>
     </div>
   );

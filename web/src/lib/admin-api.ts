@@ -192,3 +192,80 @@ export function getApiUsage(includeSsr = false): Promise<ApiUsage> {
   const q = includeSsr ? `?include_ssr=1` : "";
   return getJson<ApiUsage>(`/v1/admin/api-usage${q}`);
 }
+
+// --- Compliance dossier review (owner-only) ---
+
+export interface ComplianceDossier {
+  provider_name: string;
+  tier: number;
+  entity_country: string;
+  eu_entity: boolean;
+  regions: string[];
+  zdr_mode: string;
+  abuse_log_days: number | null;
+  caching_breaks_zdr: boolean | null;
+  forwarding_carveout: boolean;
+  training_default: string;
+  certifications: { soc2_type2: boolean; iso27001: boolean; hipaa_baa: boolean; hds: boolean };
+  intermediary_chain: string;
+  onboarding_friction: string;
+  exact_clause_quote: string;
+  zdr_exceptions: string | null;
+  source_urls: Array<string | { url?: string }>;
+  human_verified: boolean;
+  verified_by: string | null;
+  verified_at: string | null;
+}
+
+export interface ComplianceList {
+  count: number;
+  verified: number;
+  pending: number;
+  dossiers: ComplianceDossier[];
+}
+
+export function getComplianceDossiers(): Promise<ComplianceList> {
+  return getJson<ComplianceList>("/v1/admin/compliance");
+}
+
+export async function verifyDossiers(
+  providers: string[],
+  reviewer = "des"
+): Promise<{ ok: boolean; updated: number }> {
+  const res = await fetch(`${IS_BROWSER ? "/admin/api" : API_URL}/v1/admin/compliance/verify`, {
+    method: "POST",
+    cache: "no-store",
+    headers: IS_BROWSER
+      ? { "Content-Type": "application/json" }
+      : { "X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ providers, reviewer }),
+  });
+  if (!res.ok) throw new Error(`Verify failed (${res.status})`);
+  return res.json();
+}
+
+// --- Probe/eval API key management (owner-only) ---
+
+export interface ProbeKeyStatus {
+  provider: string;
+  key_env: string;
+  present: boolean;
+  hint: string;
+}
+
+export function getProbeKeys(): Promise<{ count: number; providers: ProbeKeyStatus[] }> {
+  return getJson("/v1/admin/probe-keys");
+}
+
+export async function setProbeKey(provider: string, key: string): Promise<{ ok: boolean }> {
+  const res = await fetch(`${IS_BROWSER ? "/admin/api" : API_URL}/v1/admin/probe-keys`, {
+    method: "POST",
+    cache: "no-store",
+    headers: IS_BROWSER
+      ? { "Content-Type": "application/json" }
+      : { "X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ provider, key }),
+  });
+  if (!res.ok) throw new Error(`Key update failed (${res.status})`);
+  return res.json();
+}
