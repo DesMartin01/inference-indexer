@@ -6,7 +6,7 @@ const ADMIN_SECRET = process.env.ADMIN_SECRET || "";
 // Signing key for the session cookie. Derived from ADMIN_SECRET so we don't
 // need a second env var.
 const COOKIE_NAME = "ii_admin_session";
-const COOKIE_MAX_AGE = 60 * 60 * 12; // 12 hours
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days (owner-only internal area)
 
 function sign(value: string): string {
   return crypto

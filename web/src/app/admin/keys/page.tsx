@@ -20,13 +20,13 @@ export default function KeysPage() {
     fetch("/admin/api/v1/admin/probe-keys", { cache: "no-store" })
       .then((r) => {
         if (r.status === 401) {
-          setError("Session expired or not signed in. Go to /admin/login and sign in again.");
-          throw new Error("401");
+          setError("Session expired. Go to /admin/login and sign in again.");
+          return null;
         }
         if (!r.ok) throw new Error(String(r.status));
         return r.json();
       })
-      .then((d) => setKeys(d.providers || []))
+      .then((d) => { if (d) setKeys(d.providers || []); })
       .catch((e) => setError(`Failed to load key status: ${e.message}`));
   };
 

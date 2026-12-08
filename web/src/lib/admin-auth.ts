@@ -25,8 +25,8 @@ export function isAdminCookie(cookieHeader: string | null | undefined): boolean 
   if (parts[0] !== "v1") return false;
   const issuedMs = Number(parts[1]);
   if (!Number.isFinite(issuedMs)) return false;
-  // Expiry check (12h)
-  if (Date.now() - issuedMs > 12 * 60 * 60 * 1000) return false;
+  // Expiry check (7d, must match COOKIE_MAX_AGE in login route)
+  if (Date.now() - issuedMs > 7 * 24 * 60 * 60 * 1000) return false;
   // Signature check (constant-time compare)
   const expected = sign(`v1.${parts[1]}`);
   const a = Buffer.from(expected);
