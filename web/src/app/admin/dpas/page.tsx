@@ -35,7 +35,14 @@ export default function DpasPage() {
 
   const load = () => {
     fetch("/admin/api/v1/admin/compliance", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((r) => {
+        if (r.status === 401) {
+          setError("Session expired or not signed in. Go to /admin/login and sign in again.");
+          throw new Error("401");
+        }
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((d) => {
         setDossiers(d.dossiers || []);
         setSummary({ count: d.count, verified: d.verified, pending: d.pending });
