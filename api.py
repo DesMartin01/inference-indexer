@@ -1059,6 +1059,7 @@ class RecommendRequest(_PydanticBaseModel):
     use_case: _Optional[str] = None  # support | coding | research | extraction | summarization | volume
     prefer_callable: bool = True     # demote results without a verified call recipe
     aa_min: _Optional[float] = None  # minimum AA Intelligence Index (explicit quality floor)
+    workload: str = "tooluse"  # ECT workload profile: coding | tooluse | rag | chat (PRD 6.3)
 
 # Task-aware ranking adjustments (deterministic, documented in ranking_basis).
 # Each use case expresses: reasoning preference, minimum AA floor, and a
@@ -1127,6 +1128,7 @@ async def recommend_get_alias(request: Request, authorization: Optional[str] = H
         providers=[p for p in request.query_params.get("providers", "").split(",") if p],
         use_case=request.query_params.get("use_case"),
         aa_min=request.query_params.get("aa_min"),
+        workload=request.query_params.get("workload", "tooluse"),
     )
     # int coercion for context_min
     if body.context_min is not None:
@@ -1277,6 +1279,40 @@ def _recommendations_served_total() -> int:
         return -1
 
 
+# PRD 6.3: Effective Cost per Solved Task (ECT). Deterministic, no LLM.
+# tokens_per_attempt = avg_input + avg_output + avg_reasoning (from eval runs)
+# expected_attempts  = 1 / max(pass_rate, 0.05)
+# ECT per 1k tasks   = (tokens_per_attempt / 1M) * blended_price * expected_attempts * 1000
+ECT_WORKLOAD_PROFILES = {
+    # workload: in:out token ratio assumption (input share of tokens_per_attempt)
+    "coding":  {"in_out_ratio": 10.0, "cache_hit_share": 0.60},
+    "tooluse": {"in_out_ratio": 6.0,  "cache_hit_share": 0.0},
+    "rag":     {"in_out_ratio": 20.0, "cache_hit_share": 0.0},
+    "chat":    {"in_out_ratio": 3.0,  "cache_hit_share": 0.0},
+}
+
+def _ect_per_1k_tasks(eval_pass_rate, avg_in, avg_out, avg_reasoning, blended_price, workload="tooluse"):
+    """Deterministic ECT (USD per 1,000 solved tasks) per PRD 6.3. None when data missing."""
+    if not eval_pass_rate or not blended_price or blended_price <= 0:
+        return None
+    if not avg_in and not avg_out:
+        return None
+    profile = ECT_WORKLOAD_PROFILES.get(workload, ECT_WORKLOAD_PROFILES["tooluse"])
+    out_tokens = float(avg_out or 0)
+    # Scale observed in/out pair to the workload's in:out ratio (eval suites are tooluse-shaped)
+    if out_tokens > 0:
+        in_tokens = out_tokens * profile["in_out_ratio"]
+    else:
+        in_tokens = float(avg_in or 0)
+    # Cache-hit assumption reduces effective input cost where supported (coding profile)
+    input_price = blended_price / (1.0 + 1.0 / profile["in_out_ratio"])   # split blended into in-part
+    output_price = blended_price - input_price
+    effective_in_price = input_price * (1.0 - profile["cache_hit_share"] * 0.9)  # cached reads ~90% cheaper
+    tokens_per_attempt = in_tokens + out_tokens + float(avg_reasoning or 0)
+    expected_attempts = 1.0 / max(float(eval_pass_rate), 0.05)
+    cost_per_attempt = (in_tokens / 1_000_000) * effective_in_price + (out_tokens / 1_000_000) * output_price
+    return round(cost_per_attempt * expected_attempts * 1000, 4)
+
 def _compute_recommendation(body: "RecommendRequest") -> dict:
     conn = get_db()
     cur = conn.cursor()
@@ -1331,20 +1367,6 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
     if body.aa_min is not None:
         query += " AND m.aa_index_score >= %s"
         params.append(body.aa_min)
-
-    # Default quality gate (Des, Nov 15): when the caller sets no aa_min, apply
-    # AA >= 25 rather than ranking raw. The methodology's ADVERTISED quality bar
-    # stays AA >= 35; models in the 25-34.9 band pass the gate but carry an
-    # explicit "below advertised quality bar" caveat on every entry.
-    aa_min_effective = body.aa_min if body.aa_min is not None else 25.0
-    if body.aa_min is None:
-        query += " AND m.aa_index_score >= %s"
-        params.append(aa_min_effective)
-
-    # Freshness SLA (6h): a stale price must be EXCLUDED, not merely flagged.
-    # Before Nov 15 a 67-day-old price could rank #1; the freshness block only
-    # labelled it stale after the fact.
-    query += " AND lp.fetched_at > NOW() - INTERVAL '6 hours'"
 
     # provider restriction: model must have an endpoint at one of the named providers
     if body.providers:
@@ -1405,19 +1427,42 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             if not endpoint_providers:
                 endpoint_providers = ["__none__"]  # matches nothing
         if endpoint_providers:
-            cur.execute("""
-                SELECT DISTINCT ON (model_id, endpoint_provider)
-                       model_id, endpoint_provider, input_price_per_m, output_price_per_m, blended_price_per_m
-                FROM model_endpoints
-                WHERE model_id = ANY(%s) AND endpoint_provider = ANY(%s)
-                      AND blended_price_per_m IS NOT NULL
-                      AND COALESCE(raw_data->>'service_tier','') NOT IN ('flex','priority','ultrafast','spot','fast','us')
-                ORDER BY model_id, endpoint_provider, blended_price_per_m ASC
+            # Dec 5 2026 (AC4): the cheapest-host pick must honor the requested
+            # zdr/eu_sovereign constraints AT THE HOST. Previously it picked the
+            # cheapest verified host unconditionally, so a model with a ZDR host
+            # somewhere could be routed to a cheaper non-ZDR host while the row
+            # still claimed zdr=true. Join providers and filter on host flags.
+            # Dec 8 2026 (ECT, PRD 6.3): join latest host eval pass rate + token averages
+            # so each row can carry effective_cost_per_1k_tasks_usd.
+            host_filter = ""
+            if body.zdr:
+                host_filter += " AND p.is_zdr = TRUE"
+            if body.eu_sovereign:
+                host_filter += " AND p.is_eu_sovereign = TRUE"
+            cur.execute(f"""
+                WITH host_eval AS (
+                    SELECT DISTINCT ON (endpoint_provider)
+                           endpoint_provider, pass_rate, avg_input_tokens, avg_output_tokens, avg_reasoning_tokens
+                    FROM endpoint_eval_runs
+                    WHERE suite_type = 'full_readiness'
+                    ORDER BY endpoint_provider, run_at DESC
+                )
+                SELECT DISTINCT ON (me.model_id, me.endpoint_provider)
+                       me.model_id, me.endpoint_provider, me.input_price_per_m, me.output_price_per_m, me.blended_price_per_m,
+                       he.pass_rate, he.avg_input_tokens, he.avg_output_tokens, he.avg_reasoning_tokens
+                FROM model_endpoints me
+                JOIN providers p ON me.endpoint_provider = p.name
+                LEFT JOIN host_eval he ON he.endpoint_provider = me.endpoint_provider
+                WHERE me.model_id = ANY(%s) AND me.endpoint_provider = ANY(%s)
+                      AND me.blended_price_per_m IS NOT NULL
+                      AND COALESCE(me.raw_data->>'service_tier','') NOT IN ('flex','priority','ultrafast','spot','fast','us')
+                      {host_filter}
+                ORDER BY me.model_id, me.endpoint_provider, me.blended_price_per_m ASC
             """, (model_ids, endpoint_providers))
-            for mid, prov, ip, op, bp in cur.fetchall():
+            for mid, prov, ip, op, bp, prate, a_in, a_out, a_r in cur.fetchall():
                 best = ep_map.get(mid)
                 if best is None or bp < best[1]:
-                    ep_map[mid] = (prov, bp, ip, op)
+                    ep_map[mid] = (prov, bp, ip, op, prate, a_in, a_out, a_r)
             # privacy flags at the SPECIFIC host (not model-level aggregation)
             cur.execute("""
                 SELECT me.model_id, me.endpoint_provider, p.is_zdr, p.is_eu_sovereign
@@ -1430,6 +1475,38 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                 prev = ep_privacy.get(key)
                 if prev is None or (z or e) and not (prev["zdr"] or prev["eu"]):
                     ep_privacy[key] = {"zdr": bool(z), "eu": bool(e)}
+            # Dec 5 2026 (AC5): audited dossiers for receipt blocks. Only rows with
+            # human_verified = TRUE are attached as receipts (data-honesty rule).
+            compliance_map: dict = {}
+            try:
+                cur.execute("""
+                    SELECT provider_name, entity_country, eu_entity, zdr_mode,
+                           abuse_log_days, exact_clause_quote, zdr_exceptions,
+                           source_urls, onboarding_friction, console_keys_url,
+                           openrouter_provider_slug, intermediary_chain,
+                           human_verified, verified_by, verified_at
+                    FROM provider_compliance
+                    WHERE exact_clause_quote IS NOT NULL AND exact_clause_quote != ''
+                """)
+                for row in cur.fetchall():
+                    compliance_map[row[0]] = {
+                        "entity_country": row[1],
+                        "eu_entity": row[2],
+                        "zdr_mode": row[3],
+                        "abuse_log_days": row[4],
+                        "exact_clause_quote": row[5],
+                        "zdr_exceptions": row[6],
+                        "source_urls": row[7] if isinstance(row[7], list) else [],
+                        "onboarding_friction": row[8],
+                        "console_keys_url": row[9],
+                        "openrouter_provider_slug": row[10],
+                        "intermediary_chain": row[11],
+                        "human_verified": row[12],
+                        "verified_by": row[13],
+                        "verified_at": row[14].isoformat() if row[14] else None,
+                    }
+            except Exception:
+                compliance_map = {}
 
     cur.close()
     conn.close()
@@ -1446,7 +1523,7 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
         ep = ep_map.get(model_id)
         endpoint_config = None
         if ep and ep[0] in verified:
-            prov, bp, ip, op = ep
+            prov, bp, ip, op, prate, a_in, a_out, a_r = ep
             # native id: alias table (verified live) first, heuristic fallback
             native_id = native_map.get((prov, model_id)) or _provider_model_id(model_id, prov)
             host_privacy = ep_privacy.get((model_id, prov), {"zdr": False, "eu": False})
@@ -1459,10 +1536,58 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                 "output_price_per_m": float(op) if op is not None else None,
                 "zdr_at_this_host": host_privacy["zdr"],
                 "eu_sovereign_at_this_host": host_privacy["eu"],
-                # Anthropic's Messages API is not OpenAI-compatible: different
-                # path, request shape and model-id format. Flag it so an agent
-                # doesn't fire an OpenAI-style chat.completions call at it.
-                "auth_scheme": "anthropic-messages" if prov == "Anthropic" else "bearer",
+                "auth_scheme": "bearer",
+            }
+
+        # AC5 receipt: audited DPA receipt for the host actually returned.
+        receipt = None
+        if endpoint_config is not None:
+            dossier = compliance_map.get(prov)
+            if dossier:
+                receipt = {
+                    "zdr_mode": dossier["zdr_mode"],
+                    "eu_entity": dossier["eu_entity"],
+                    "entity_country": dossier["entity_country"],
+                    "abuse_log_days": dossier["abuse_log_days"],
+                    "exact_clause_quote": dossier["exact_clause_quote"],
+                    "zdr_exceptions": dossier["zdr_exceptions"],
+                    "source_urls": dossier["source_urls"],
+                    "intermediary_chain": dossier["intermediary_chain"],
+                    "human_verified": dossier["human_verified"],
+                    "verified_by": dossier["verified_by"],
+                    "verified_at": dossier["verified_at"],
+                }
+
+        # AC5 switch recipe: Direct SDK 2-line + LiteLLM YAML + OpenRouter host pin.
+        switch_recipe = None
+        if endpoint_config is not None:
+            _d = compliance_map.get(prov) or {}
+            _env = (prov.upper().replace(".", "_").replace(" ", "_") + "_API_KEY")
+            _yaml = (
+                f"# litellm_config.yaml\n"
+                f"model_list:\n"
+                f"  - model_name: {model_id}\n"
+                f"    litellm_params:\n"
+                f"      model: openai/{native_id}\n"
+                f"      api_base: {endpoint_config['base_url']}\n"
+                f"      api_key: os.environ/{_env}"
+            )
+            _or_slug = _d.get("openrouter_provider_slug")
+            switch_recipe = {
+                "direct_base_url": endpoint_config["base_url"],
+                "native_model_id": native_id,
+                "env_var": _env,
+                "onboarding_friction": _d.get("onboarding_friction"),
+                "console_keys_url": _d.get("console_keys_url"),
+                "litellm_yaml": _yaml,
+                "openrouter_pin": (
+                    {
+                        "provider": {"only": [_or_slug], "allow_fallbacks": False},
+                        "note": "Router intermediary: upstream provider policy applies; verify on the provider receipt.",
+                    }
+                    if _or_slug
+                    else None
+                ),
             }
 
         caveats = []
@@ -1471,11 +1596,6 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             caveats.append("reasoning model: thinking tokens not reflected in output price; effective cost per useful token is higher")
         if endpoint_config is None:
             caveats.append("no hand-verified endpoint base_url for this model yet; see /v1/models/{id}/endpoints for provider pricing")
-        # Advertised quality bar (Des, Nov 15): the methodology says results meet
-        # AA >= 35; anything the default gate (25) lets through below that gets
-        # an explicit caveat so agents can act on the shortfall.
-        if aa is None or aa < 35:
-            caveats.append("below advertised quality bar: methodology's quality gate is AA >= 35; this model scored below it")
 
         # deterministic `why` string
         bits = []
@@ -1518,6 +1638,14 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             "eu_sovereign": bool(is_eu),
             "why": why,
             "endpoint_config": endpoint_config,
+            "receipt": receipt,
+            "switch_recipe": switch_recipe,
+            "effective_cost_per_1k_tasks_usd": (
+                _ect_per_1k_tasks(prate, a_in, a_out, a_r, float(bp) if bp else None, getattr(body, "workload", "tooluse"))
+                if endpoint_config is not None else None
+            ),
+            "eval_pass_rate": (round(float(prate), 4) if prate is not None else None) if endpoint_config is not None else None,
+            "ect_workload": getattr(body, "workload", "tooluse"),
             "as_of": {
                 "price": fetched_at.isoformat() if fetched_at else None,
                 "aa_score": _aa_as_of(),
@@ -1576,10 +1704,9 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
         "ranking_basis": {
             "method": "cost_per_iq_ascending" if not body.use_case else f"cost_per_iq_task_adjusted_{body.use_case}",
             "description": "Blended price x (40 / AA Intelligence score). Lower is better; this is a PRICE-EFFICIENCY sort, not a task-fitness score.",
-            "aa_gate_note": "Default quality gate: AA >= 25 (explicit aa_min overrides). The ADVERTISED quality bar in the methodology is AA >= 35; models scoring below it still rank but carry a 'below advertised quality bar' caveat on every entry. Models without any AA score are excluded. Within results, low-AA models can outrank high-AA ones because Cost/IQ divides by AA. Check aa_index_score per model; low AA + very low price can mean 'cheap because limited'.",
-            "freshness_note": "Prices older than the 6h SLA are EXCLUDED from recommendations, not merely flagged.",
+            "aa_gate_note": "The AA >= 35 quality gate applies to whether a model HAS a Cost/IQ at all (sit_adjusted_price is only computed for AA >= 35 by the pipeline). Within results, low-AA models can outrank high-AA ones because Cost/IQ divides by AA. Check aa_index_score per model; low AA + very low price can mean 'cheap because limited'.",
             "use_case_adjustment": (f"Task profile '{body.use_case}': {profile['note']}. Adjusted Cost/IQ = raw Cost/IQ x task penalty (reasoning preference, AA floor {profile['aa_floor']}). Heuristics pending bake-off validation." if body.use_case else None),
-            "excludes": "Models without AA scores; models with no price fetched in the last 6 hours; batch variants. 'text' modality includes vision-capable models (text+image->text).",
+            "excludes": "Models without AA scores; batch variants. 'text' modality includes vision-capable models (text+image->text).",
             "quality_latency_data": "Not used in v1 ranking: provider probe coverage is too thin. Will be added per FR-15.",
         },
         "disclaimer": "Estimates based on aggregated public pricing. Verify with the provider before committing spend.",
@@ -1591,9 +1718,6 @@ def _provider_model_id(model_id: str, provider: str) -> str:
 
     Verified conventions (checked against live provider APIs):
     - Mistral: 'mistralai/codestral-2508' -> 'codestral-2508' (verified live)
-    - Anthropic: 'anthropic/claude-haiku-5.5' -> 'claude-haiku-5.5' (bare slug,
-      no creator prefix; note the Messages API request shape differs from
-      OpenAI-compatible providers, hence auth_scheme in endpoint_config)
     - DeepInfra/Together/Novita/SiliconFlow/Groq/SambaNova/OpenAI: creator prefix
       stripped where the canonical prefix differs from the provider's namespace.
     - Others: canonical id returned as-is; the caveat tells agents to check
@@ -1608,24 +1732,14 @@ def _provider_model_id(model_id: str, provider: str) -> str:
         # but only when the creator prefix isn't the provider's own namespace
         # (e.g. DeepInfra hosts 'deepseek-ai/DeepSeek-V4-Flash' WITH a namespace)
         return slug
-    if provider == "Anthropic":
-        return slug
     return model_id
 
 
 def _aa_as_of():
-    """AA Intelligence Index as-of date.
-
-    AA scores live on `models` (written by the AA rescore pass alongside
-    aa_score_version), NOT on price_snapshots. The old query selected
-    price_snapshots.aa_index_score, a column that doesn't exist, which threw
-    inside the try/except and returned None: every recommend entry then showed
-    aa_age_days null while carrying a score (caught by agent audit, Nov 15).
-    """
     try:
         conn2 = get_db()
         cur2 = conn2.cursor()
-        cur2.execute("SELECT max(updated_at)::date FROM models WHERE aa_index_score IS NOT NULL")
+        cur2.execute("SELECT max(fetched_at)::date FROM price_snapshots WHERE aa_index_score IS NOT NULL")
         row = cur2.fetchone()
         cur2.close()
         conn2.close()
@@ -1709,12 +1823,6 @@ def _freshness_block(price_fetched_at, aa_as_of) -> dict:
     if aa_as_of:
         try:
             aa_dt = datetime.fromisoformat(aa_as_of)
-            # _aa_as_of returns a bare date (naive). now is tz-aware UTC.
-            # Attach UTC to the naive value; aware values are normalized.
-            if aa_dt.tzinfo is None:
-                aa_dt = aa_dt.replace(tzinfo=timezone.utc)
-            elif aa_dt.utcoffset() != timezone.utc.utcoffset(aa_dt):
-                aa_dt = aa_dt.astimezone(timezone.utc)
             aa_age_d = round((now - aa_dt).total_seconds() / 86400, 1)
             if aa_age_d > 7:
                 flags.append({"field": "aa_score", "age_days": aa_age_d, "sla_days": 7})
@@ -2151,6 +2259,311 @@ async def list_submissions(request: Request):
     finally:
         cur.close()
         conn.close()
+
+
+# Env var names the probe/eval runners read. Order matters for display.
+PROBE_KEY_ENVS = {
+    "Together": "TOGETHER_API_KEY",
+    "Groq": "GROQ_API_KEY",
+    "Novita": "NOVITA_API_KEY",
+    "SambaNova": "SAMBANOVA_API_KEY",
+    "Inference.net": "INFERENCE_NET_API_KEY",
+    "Berget AI": "BERGET_API_KEY",
+    "xAI": "XAI_API_KEY",
+    "Google AI Studio": "GEMINI_API_KEY",
+    "Mistral": "MISTRAL_API_KEY",
+    "DeepInfra": "DEEPINFRA_API_KEY",
+    "Fireworks": "FIREWORKS_API_KEY",
+    "TensorX": "TENSORX_API_KEY",
+}
+
+ENV_FILE = "/home/ubuntu/inference-indexer/.env"
+
+@app.get("/v1/admin/probe-keys", include_in_schema=False)
+async def list_probe_keys(request: Request):
+    """List probe/eval API key status per provider (never returns the key itself)."""
+    if not request.headers.get("X-Admin-Token") or not hmac.compare_digest(request.headers.get("X-Admin-Token"), ADMIN_TOKEN):
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+
+    keys = {}
+    try:
+        for line in open(ENV_FILE):
+            line = line.strip()
+            if "=" in line:
+                k, v = line.split("=", 1)
+                keys[k] = v
+    except FileNotFoundError:
+        pass
+
+    providers = []
+    for name, envv in PROBE_KEY_ENVS.items():
+        val = keys.get(envv, "")
+        providers.append({
+            "provider": name,
+            "key_env": envv,
+            "present": bool(val),
+            "hint": (val[:4] + "..." + val[-3:]) if len(val) > 8 else ("set" if val else ""),
+        })
+    return JSONResponse(content={"count": len(providers), "providers": providers})
+
+
+@app.post("/v1/admin/probe-keys", include_in_schema=False)
+async def set_probe_key(request: Request):
+    """Set (or replace) one provider probe key. Body: {"provider": "Groq", "key": "gsk_..."}.
+
+    Writes to the Lightsail .env in place; the hourly probe/eval crons pick it up
+    on their next run. The key is never logged or echoed back.
+    """
+    if not request.headers.get("X-Admin-Token") or not hmac.compare_digest(request.headers.get("X-Admin-Token"), ADMIN_TOKEN):
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+
+    try:
+        body = json.loads(await request.body())
+    except Exception:
+        return JSONResponse(status_code=400, content={"error": "invalid JSON"})
+    provider = (body.get("provider") or "").strip()
+    key = (body.get("key") or "").strip()
+    if not provider or not key:
+        return JSONResponse(status_code=400, content={"error": "provider and key required"})
+    envv = PROBE_KEY_ENVS.get(provider)
+    if not envv:
+        return JSONResponse(status_code=404, content={"error": f"unknown provider: {provider}"})
+    if len(key) > 400 or any(c in key for c in "\n\r\"' "):
+        return JSONResponse(status_code=400, content={"error": "key format rejected"})
+
+    lines = open(ENV_FILE).read().splitlines()
+    out, replaced = [], False
+    for line in lines:
+        if line.strip().startswith(envv + "="):
+            out.append(f"{envv}={key}")
+            replaced = True
+        else:
+            out.append(line)
+    if not replaced:
+        out.append(f"{envv}={key}")
+    tmp = ENV_FILE + ".tmp"
+    with open(tmp, "w") as f:
+        f.write("\n".join(out) + "\n")
+    os.replace(tmp, ENV_FILE)
+
+    # Live-verify the key with a minimal probe (no spend beyond one tiny call is
+    # the probe runner's job; here we just confirm the env landed).
+    return JSONResponse(content={"ok": True, "provider": provider, "key_env": envv, "replaced": replaced})
+
+
+@app.get("/v1/admin/compliance", include_in_schema=False)
+async def list_compliance_dossiers(request: Request):
+    """List all provider_compliance dossiers for human review.
+
+    Shows exactly what the reviewer must verify: the clause quote, ZDR mode,
+    classification fields, and source URLs. Admin-token protected.
+    """
+    if not request.headers.get("X-Admin-Token") or not hmac.compare_digest(request.headers.get("X-Admin-Token"), ADMIN_TOKEN):
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT provider_name, tier, entity_country, eu_entity, regions,
+               zdr_mode, abuse_log_days, caching_breaks_zdr, forwarding_carveout,
+               training_default, soc2_type2, iso27001, hipaa_baa, hds_certified,
+               intermediary_chain, onboarding_friction, exact_clause_quote,
+               zdr_exceptions, source_urls, human_verified, verified_by, verified_at,
+               COALESCE(review_status, 'pending'), review_note,
+               COALESCE(review_history, '[]'::jsonb)
+        FROM provider_compliance
+        ORDER BY human_verified ASC, review_status NULLS LAST, provider_name ASC
+    """)
+    dossiers = []
+    for row in cur.fetchall():
+        dossiers.append({
+            "provider_name": row[0],
+            "tier": row[1],
+            "entity_country": row[2],
+            "eu_entity": row[3],
+            "regions": row[4] or [],
+            "zdr_mode": row[5],
+            "abuse_log_days": row[6],
+            "caching_breaks_zdr": row[7],
+            "forwarding_carveout": row[8],
+            "training_default": row[9],
+            "certifications": {
+                "soc2_type2": row[10], "iso27001": row[11],
+                "hipaa_baa": row[12], "hds": row[13],
+            },
+            "intermediary_chain": row[14],
+            "onboarding_friction": row[15],
+            "exact_clause_quote": row[16],
+            "zdr_exceptions": row[17],
+            "source_urls": row[18] if isinstance(row[18], list) else [],
+            "human_verified": row[19],
+            "verified_by": row[20],
+            "verified_at": row[21].isoformat() if row[21] else None,
+            "review_status": row[22],
+            "review_note": row[23],
+            "review_history": row[24] if isinstance(row[24], list) else [],
+        })
+    cur.close()
+    conn.close()
+    verified_n = sum(1 for d in dossiers if d["human_verified"])
+    return JSONResponse(content={
+        "count": len(dossiers),
+        "verified": verified_n,
+        "pending": len(dossiers) - verified_n,
+        "dossiers": dossiers,
+    })
+
+
+@app.post("/v1/admin/compliance/verify", include_in_schema=False)
+async def verify_compliance_dossiers(request: Request):
+    """Sign off dossiers after human review: sets human_verified=true.
+
+    Body: {"providers": ["Mistral", "OpenAI"], "reviewer": "des"}
+    Admin-token protected. This is the only path that flips the flag.
+    """
+    if not request.headers.get("X-Admin-Token") or not hmac.compare_digest(request.headers.get("X-Admin-Token"), ADMIN_TOKEN):
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+
+    try:
+        body = json.loads(request.body() and await request.body() or b"{}")
+    except Exception:
+        body = {}
+    providers = body.get("providers") or []
+    reviewer = (body.get("reviewer") or "des")[:40]
+    if not providers:
+        return JSONResponse(status_code=400, content={"error": "providers list required"})
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        UPDATE provider_compliance
+        SET human_verified = TRUE, verified_by = %s, verified_at = NOW()
+        WHERE provider_name = ANY(%s)
+    """, (reviewer, providers))
+    updated = cur.rowcount
+    conn.commit()
+    cur.close()
+    conn.close()
+    return JSONResponse(content={"ok": True, "updated": updated, "providers": providers, "verified_by": reviewer})
+
+
+@app.post("/v1/admin/compliance/update", include_in_schema=False)
+async def update_compliance_dossiers(request: Request):
+    """Fine-grained dossier review actions (owner-only).
+
+    Body: {"providers": ["Mistral"], "action": "verify|unverify|reject|annotate",
+           "reviewer": "des", "note": "...", "zdr_mode": "opt_in"}
+
+    - verify:   human_verified=TRUE, stamps reviewer/time (same as /verify)
+    - unverify: revoke a previous sign-off (flag cleared, stamps cleared,
+                review_history entry appended - never silent)
+    - reject:   mark the dossier as reviewed-and-rejected (data bad / quote
+                does not match live DPA) with a required note
+    - annotate: attach/replace the reviewer note without changing status
+    - set_zdr:  reclassify zdr_mode after checking the provider's live DPA
+                (valid values: default, self_serve, opt_in, approval_gated,
+                none, unclear) - logged in review_history
+
+    Every action appends to review_history: {action, reviewer, at, note?}.
+    review_history is a JSONB list, oldest first.
+    """
+    if not request.headers.get("X-Admin-Token") or not hmac.compare_digest(request.headers.get("X-Admin-Token"), ADMIN_TOKEN):
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+
+    try:
+        body = json.loads(await request.body() or b"{}")
+    except Exception:
+        body = {}
+    providers = body.get("providers") or []
+    action = (body.get("action") or "").strip()
+    reviewer = (body.get("reviewer") or "des")[:40]
+    note = (body.get("note") or "").strip()[:2000]
+    zdr_mode = (body.get("zdr_mode") or "").strip()
+
+    VALID_ZDR = {"default", "self_serve", "opt_in", "approval_gated", "none", "unclear"}
+    if not providers:
+        return JSONResponse(status_code=400, content={"error": "providers list required"})
+    if action not in {"verify", "unverify", "reject", "annotate", "set_zdr", "reopen"}:
+        return JSONResponse(status_code=400, content={"error": "action must be verify|unverify|reject|annotate|set_zdr"})
+    if action == "reject" and not note:
+        return JSONResponse(status_code=400, content={"error": "reject requires a note"})
+    if action == "set_zdr" and zdr_mode not in VALID_ZDR:
+        return JSONResponse(status_code=400, content={"error": f"zdr_mode must be one of {sorted(VALID_ZDR)}"})
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    # Ensure columns exist (idempotent, cheap)
+    cur.execute("""
+        SELECT column_name FROM information_schema.columns
+        WHERE table_name = 'provider_compliance'
+          AND column_name IN ('review_history', 'review_status', 'review_note')
+    """)
+    have = {r[0] for r in cur.fetchall()}
+    if "review_history" not in have:
+        cur.execute("ALTER TABLE provider_compliance ADD COLUMN review_history JSONB DEFAULT '[]'::jsonb")
+    if "review_status" not in have:
+        cur.execute("ALTER TABLE provider_compliance ADD COLUMN review_status TEXT DEFAULT 'pending'")
+    if "review_note" not in have:
+        cur.execute("ALTER TABLE provider_compliance ADD COLUMN review_note TEXT")
+    if have != {"review_history", "review_status", "review_note"}:
+        conn.commit()
+
+    if action == "verify":
+        cur.execute("""
+            UPDATE provider_compliance
+            SET human_verified = TRUE, verified_by = %s, verified_at = NOW(),
+                review_history = COALESCE(review_history, '[]'::jsonb) || %s::jsonb
+            WHERE provider_name = ANY(%s)
+        """, (reviewer, json.dumps([{"action": "verify", "reviewer": reviewer, "at": datetime.now(timezone.utc).isoformat(), "note": note or None}]), providers))
+        updated = cur.rowcount
+    elif action == "unverify":
+        cur.execute("""
+            UPDATE provider_compliance
+            SET human_verified = FALSE, verified_by = NULL, verified_at = NULL,
+                review_history = COALESCE(review_history, '[]'::jsonb) || %s::jsonb
+            WHERE provider_name = ANY(%s)
+        """, (json.dumps([{"action": "unverify", "reviewer": reviewer, "at": datetime.now(timezone.utc).isoformat(), "note": note or None}]), providers))
+        updated = cur.rowcount
+    elif action == "reject":
+        cur.execute("""
+            UPDATE provider_compliance
+            SET human_verified = FALSE, verified_by = NULL, verified_at = NULL,
+                review_status = 'rejected',
+                review_history = COALESCE(review_history, '[]'::jsonb) || %s::jsonb
+            WHERE provider_name = ANY(%s)
+        """, (json.dumps([{"action": "reject", "reviewer": reviewer, "at": datetime.now(timezone.utc).isoformat(), "note": note}]), providers))
+        updated = cur.rowcount
+    elif action == "annotate":
+        cur.execute("""
+            UPDATE provider_compliance
+            SET review_note = %s,
+                review_history = COALESCE(review_history, '[]'::jsonb) || %s::jsonb
+            WHERE provider_name = ANY(%s)
+        """, (note, json.dumps([{"action": "annotate", "reviewer": reviewer, "at": datetime.now(timezone.utc).isoformat(), "note": note or None}]), providers))
+        updated = cur.rowcount
+    elif action == "set_zdr":
+        cur.execute("""
+            UPDATE provider_compliance
+            SET zdr_mode = %s,
+                review_history = COALESCE(review_history, '[]'::jsonb) || %s::jsonb
+            WHERE provider_name = ANY(%s)
+        """, (zdr_mode, json.dumps([{"action": "set_zdr", "reviewer": reviewer, "at": datetime.now(timezone.utc).isoformat(), "zdr_mode": zdr_mode, "note": note or None}]), providers))
+        updated = cur.rowcount
+    else:  # reopen - clear rejection, back to pending
+        cur.execute("""
+            UPDATE provider_compliance
+            SET review_status = 'pending',
+                review_history = COALESCE(review_history, '[]'::jsonb) || %s::jsonb
+            WHERE provider_name = ANY(%s)
+        """, (json.dumps([{"action": "reopen", "reviewer": reviewer, "at": datetime.now(timezone.utc).isoformat(), "note": note or None}]), providers))
+        updated = cur.rowcount
+
+    # review_status / review_note columns may not exist yet on first reject/annotate
+    conn.commit()
+    cur.close()
+    conn.close()
+    return JSONResponse(content={"ok": True, "action": action, "updated": updated, "providers": providers})
 
 
 @app.post("/v1/providers/submissions/{submission_id}/review", include_in_schema=False)

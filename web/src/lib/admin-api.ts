@@ -215,6 +215,26 @@ export interface ComplianceDossier {
   human_verified: boolean;
   verified_by: string | null;
   verified_at: string | null;
+  review_status: string;
+  review_note: string | null;
+  review_history: Array<{ action: string; reviewer: string; at: string; note?: string | null; zdr_mode?: string }>;
+}
+
+export async function updateDossiers(
+  providers: string[],
+  action: "verify" | "unverify" | "reject" | "annotate" | "set_zdr" | "reopen",
+  extra: { reviewer?: string; note?: string; zdr_mode?: string } = {}
+): Promise<{ ok: boolean; updated: number }> {
+  const res = await fetch(`${IS_BROWSER ? "/admin/api" : API_URL}/v1/admin/compliance/update`, {
+    method: "POST",
+    cache: "no-store",
+    headers: IS_BROWSER
+      ? { "Content-Type": "application/json" }
+      : { "X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ providers, action, reviewer: "des", ...extra }),
+  });
+  if (!res.ok) throw new Error(`Update failed (${res.status})`);
+  return res.json();
 }
 
 export interface ComplianceList {
