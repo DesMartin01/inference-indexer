@@ -60,8 +60,8 @@ const SPEC_LEDGER = [
 
 const MATRIX_MODELS = [
   { id: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash" },
-  { id: "qwen/qwen3.8-27b", label: "Qwen 3.8 27B" },
-  { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B" },
+  { id: "z-ai/glm-5.3", label: "GLM 5.3" },
+  { id: "moonshotai/kimi-k3.1-pro", label: "Kimi K3.1 Pro" },
 ];
 
 type MatrixRow = MatrixModel["rows"][number];
@@ -161,7 +161,7 @@ export default async function HomePage() {
               </p>
               <div className="hero-actions">
                 <Link href="/models" className="btn btn-primary btn-lg">
-                  Inspect live recommendations
+                  Model Rankings
                 </Link>
                 <Link href="/for-agents" className="btn btn-secondary btn-lg">
                   Connect via API or MCP
