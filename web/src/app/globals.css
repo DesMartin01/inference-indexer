@@ -1242,6 +1242,14 @@ tr.detail-row td {
 }
 
 /* Cross-host matrix */
+/* Bare matrix rows: the v5 workbench scoped td padding/borders to tr.data-row,
+   so restore generic cell styling scoped to the matrix frame only. */
+.matrix-frame table.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.matrix-frame table.data-table tbody tr:last-child td { border-bottom: none; }
 .matrix-frame {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);

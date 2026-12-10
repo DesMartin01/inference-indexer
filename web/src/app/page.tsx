@@ -76,6 +76,11 @@ async function buildMatrixModels(): Promise<MatrixModel[]> {
       for (const ep of endpoints.endpoints) {
         if (rows.length >= 8) break;
         if (seen.has(ep.provider)) continue;
+        // Audited hosts only: the matrix promises "every audited host" side by
+        // side. Non-roster endpoint providers (Baidu, Engy, River, ...) are
+        // not audited or probed, so listing them as Unverified rows broke
+        // that claim (Des, 10 Dec 2026).
+        if (!COVERAGE_ROSTER.includes(ep.provider)) continue;
         seen.add(ep.provider);
         const dossier = await getProviderCompliance(ep.provider);
         rows.push({
