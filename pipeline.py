@@ -2575,6 +2575,21 @@ def match_aa_score(model_id, model_name, aa_scores):
     base = re.sub(r'-\d{4}$', '', model_part)  # Remove trailing -0813
     base = base.replace(".", "-").replace("_", "-")
 
+    # Alias-twin inheritance (Dec 9 2026, workbench v5): a renamed model
+    # ('-1017' refresh) often leaves its pre-rename twin AA-less. Map known
+    # twin suffixes onto the base slug so 'deepseek-v4-1-flash-1017' resolves
+    # via the same AA record as 'deepseek-v4-1-flash' (and vice versa).
+    # Anchored so only the trailing twin token is stripped: a base slug for
+    # the twin name itself matches Strategy 1 above and never gets here.
+    for _twin in ("1017",):
+        if base.endswith("-" + _twin) and base[: -len(_twin) - 1] in aa_scores:
+            return aa_scores[base[: -len(_twin) - 1]]
+        if base in aa_scores or ("-" + _twin) not in base:
+            continue
+        twin_slug = base + "-" + _twin
+        if twin_slug in aa_scores:
+            return aa_scores[twin_slug]
+
     # Try direct slug match
     if base in aa_scores:
         return aa_scores[base]

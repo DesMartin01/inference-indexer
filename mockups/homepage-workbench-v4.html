@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="slate">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InferenceIndexer Workbench - Presets + Single Toolbar + Host Compare (v4.1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --radius: 6px;
+  }
+
+  html[data-theme="slate"] {
+    --bg: #0c0e12;
+    --bg-sub: #12151c;
+    --bg-elev: #171b24;
+    --bg-hover: #1d222e;
+    --bg-code: #090b0f;
+    --border: #252b38;
+    --border-strong: #343c4d;
+    --ink: #f3f5f8;
+    --ink-2: #b4bdcc;
+    --ink-3: #8c96a8;
+    --accent: #6cb4ff;
+    --accent-hover: #8fc4ff;
+    --accent-soft: #132236;
+    --accent-border: #284b73;
+    --cta-bg: #f3f5f8;
+    --cta-ink: #0c0e12;
+    --cta-hover: #dce2ec;
+    --ok: #5cd69b;
+    --ok-bg: #10261d;
+    --ok-border: #1e4d38;
+    --warn: #f0b85c;
+    --warn-bg: #292011;
+    --warn-border: #59431d;
+  }
+
+  html[data-theme="daylight"] {
+    --bg: #ffffff;
+    --bg-sub: #f6f7f9;
+    --bg-elev: #ffffff;
+    --bg-hover: #eff1f5;
+    --bg-code: #11141a;
+    --border: #dfe3ea;
+    --border-strong: #c5ccd8;
+    --ink: #0e131b;
+    --ink-2: #3b4454;
+    --ink-3: #525d70;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eef4ff;
+    --accent-border: #bfd4fe;
+    --cta-bg: #0e131b;
+    --cta-ink: #ffffff;
+    --cta-hover: #252f3f;
+    --ok: #146c43;
+    --ok-bg: #eaf6ef;
+    --ok-border: #b7dfc7;
+    --warn: #92400e;
+    --warn-bg: #fef5e7;
+    --warn-border: #f3d4a3;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Mockup bar */
+  .mock-bar {
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+  .mock-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mock-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .theme-switch {
+    display: inline-flex;
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+    gap: 2px;
+  }
+  .theme-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .theme-btn.active {
+    background: var(--bg-elev);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--border-strong);
+  }
+
+  .ii-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+  }
+
+  /* ==============================================================
+     WORKBENCH v4.1: 4 CLEAN PRESETS + SINGLE TOOLBAR + HOST COMPARE
+     ============================================================== */
+  .workbench {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-sub);
+    overflow: visible;
+  }
+
+  /* LIGHTWEIGHT PRESET STRIP (4 MAIN USER INTENTS) */
+  .wb-presets {
+    padding: 11px 16px;
+    background: var(--bg-sub);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .preset-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .preset-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    margin-right: 4px;
+  }
+  .preset-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .preset-pill:hover {
+    color: var(--ink);
+    background: var(--bg-hover);
+    border-color: var(--ink-3);
+  }
+  .preset-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+  .preset-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  .preset-pill.active .preset-sub {
+    color: var(--accent);
+    opacity: 0.85;
+  }
+  .preset-explain {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  /* SINGLE TOOLBAR */
+  .wb-toolbar {
+    padding: 11px 16px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Search / Model Picker */
+  .search-wrap {
+    position: relative;
+    flex: 1 1 280px;
+    min-width: 220px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 32px 0 32px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-family: var(--font-sans);
+    transition: border-color 0.14s ease;
+  }
+  .search-input::placeholder { color: var(--ink-3); }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .search-clear.show { display: inline-flex; }
+  .search-clear:hover { color: var(--ink); background: var(--bg-hover); }
+
+  /* Autocomplete Dropdown */
+  .search-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    z-index: 60;
+    display: none;
+    overflow: hidden;
+  }
+  .search-menu.open { display: block; }
+  .search-menu-head {
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sub);
+  }
+  .search-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    border-bottom: 1px solid var(--border);
+  }
+  .search-item:last-child { border-bottom: none; }
+  .search-item:hover { background: var(--bg-hover); }
+  .si-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .si-meta { font-size: 11.5px; color: var(--ink-3); display: flex; gap: 8px; align-items: center; }
+  .si-hosts {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* Toolbar controls */
+  .tb-select {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .tb-divider { width: 1px; height: 22px; background: var(--border-strong); }
+  .tb-chip {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    white-space: nowrap;
+    transition: all 0.12s ease;
+  }
+  .tb-chip:hover { color: var(--ink); border-color: var(--ink-3); }
+  .tb-chip.active {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: var(--ok-border);
+    font-weight: 600;
+  }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+  .tb-chip.active .chip-dot { background: var(--ok); }
+
+  .more-btn {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sub);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    white-space: nowrap;
+  }
+  .more-btn:hover { color: var(--ink); background: var(--bg-hover); }
+  .more-btn.has-active {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .more-count {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  /* COLLAPSIBLE MORE FILTERS TRAY */
+  .more-tray {
+    display: none;
+    padding: 13px 16px;
+    background: var(--bg-sub);
+    border-bottom: 1px solid var(--border);
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  .more-tray.open { display: flex; }
+  .tray-group { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 14px; }
+  .ctrl-block { display: flex; flex-direction: column; gap: 5px; }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 2px;
+    gap: 2px;
+    height: 32px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 0 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .seg-btn.active { background: var(--cta-bg); color: var(--cta-ink); font-weight: 600; }
+  .small-select {
+    height: 32px;
+    padding: 0 9px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .reset-link {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    padding: 4px 6px;
+  }
+  .reset-link:hover { color: var(--accent); text-decoration: underline; }
+
+  /* THIN STATUS & QUICK-COMPARE STRIP */
+  .wb-status {
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sub);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .status-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .status-strong { color: var(--ink); font-weight: 600; }
+  .quick-compare { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .qc-link {
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .qc-link:hover { text-decoration: underline; }
+  .back-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .back-btn:hover { background: var(--bg-hover); }
+
+  /* TRANSPARENCY CALLOUT */
+  .gate-callout {
+    display: none;
+    padding: 8px 16px;
+    background: var(--warn-bg);
+    border-bottom: 1px solid var(--warn-border);
+    color: var(--warn);
+    font-size: 12.5px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .gate-callout.show { display: flex; }
+  .callout-btn {
+    border: 1px solid var(--warn-border);
+    background: var(--bg-sub);
+    color: var(--ink);
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .callout-btn:hover { background: var(--bg-hover); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: var(--bg-sub);
+  }
+  table.data-table th {
+    text-align: left;
+    padding: 10px 13px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    white-space: nowrap;
+    user-select: none;
+  }
+  table.data-table th.right,
+  table.data-table td.right { text-align: right; }
+
+  th.sortable { cursor: pointer; transition: color 0.12s ease; }
+  th.sortable:hover { color: var(--ink); }
+  th.sortable.sorted { color: var(--accent); }
+  .sort-ind { margin-left: 4px; font-size: 10px; opacity: 0.5; }
+  th.sortable.sorted .sort-ind { opacity: 1; color: var(--accent); }
+
+  tr.data-row { cursor: pointer; transition: background 0.12s ease; }
+  tr.data-row td {
+    padding: 13px 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr.data-row:hover { background: var(--bg-hover); }
+  tr.data-row.expanded { background: var(--accent-soft); }
+  tr.data-row.expanded td { border-bottom-color: var(--accent-border); }
+
+  .rank-cell { font-weight: 600; color: var(--ink-3); width: 34px; }
+  tr.data-row.expanded .rank-cell { color: var(--accent); }
+
+  .ep-model-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .ep-model-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .link-ext { font-size: 11px; color: var(--ink-3); opacity: 0.65; }
+  .ep-model-link:hover .link-ext,
+  .ep-host-link:hover .link-ext { opacity: 1; color: var(--accent); }
+
+  .ep-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .ep-host-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--ink-2);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .ep-host-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .compare-hosts-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .compare-hosts-btn:hover { text-decoration: underline; }
+
+  .aa-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .aa-top { display: inline-flex; align-items: baseline; gap: 5px; }
+  .aa-score { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .aa-tier { font-size: 10.5px; font-weight: 500; color: var(--ink-3); }
+  .aa-bar { width: 56px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+  .aa-bar-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+
+  .metric-val { font-weight: 600; color: var(--ink); font-size: 13.5px; }
+  .metric-ok { color: var(--ok); }
+  .metric-warn { color: var(--warn); }
+  .metric-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .pending-cell { font-size: 12px; color: var(--ink-3); }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .tag-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+
+  .cost-main { font-weight: 600; color: var(--ink); font-size: 14px; }
+  .cost-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+
+  .expand-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-sans);
+  }
+  .expand-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+  tr.data-row.expanded .expand-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .chev { display: inline-block; font-size: 9px; transition: transform 0.15s ease; }
+  tr.data-row.expanded .chev { transform: rotate(180deg); }
+
+  /* INLINE ACCORDION DRAWER */
+  tr.detail-row td {
+    padding: 0;
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+  }
+  .inline-drawer {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    border-left: 3px solid var(--accent);
+  }
+  .drawer-col { padding: 18px 20px; display: flex; flex-direction: column; gap: 11px; }
+  .drawer-col:first-child { border-right: 1px solid var(--border); }
+  .drawer-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .drawer-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .drawer-meta { font-size: 12px; color: var(--ink-3); }
+  .clause-text { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .clause-exc {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--warn);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    padding: 7px 10px;
+    border-radius: 4px;
+  }
+  .receipt-kv {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .kv-item { display: flex; flex-direction: column; gap: 2px; }
+  .kv-k { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kv-v { color: var(--ink); font-weight: 500; }
+  .kv-link { color: var(--accent); text-decoration: none; font-size: 12px; overflow-wrap: anywhere; }
+  .kv-link:hover { text-decoration: underline; }
+  .drawer-deep-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .drawer-deep-links a,
+  .drawer-deep-links button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .drawer-deep-links a:hover,
+  .drawer-deep-links button:hover { text-decoration: underline; }
+
+  .switch-tabs { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .s-tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .s-tab {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sub);
+    color: var(--ink-2);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .s-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+  .copy-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sub);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .copy-btn:hover { background: var(--bg-hover); }
+  .code-box {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-code);
+    color: #e2e8f0;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .switch-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .switch-note a { color: var(--accent); font-weight: 500; text-decoration: none; }
+  .switch-note a:hover { text-decoration: underline; }
+
+  .wb-footer-note {
+    padding: 9px 16px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 960px) {
+    .inline-drawer { grid-template-columns: 1fr; }
+    .drawer-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+    .tb-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mock-bar">
+  <div class="mock-bar-left">
+    <span class="mock-badge">Mockup v4.1</span>
+    <span><strong style="color: var(--ink);">4 Presets + Single Toolbar + Host Compare</strong> &middot; Click each preset to preview its exact ranked output</span>
+  </div>
+  <div class="theme-switch" role="group" aria-label="Theme">
+    <button class="theme-btn active" id="btn-slate" onclick="setTheme('slate')">Slate</button>
+    <button class="theme-btn" id="btn-daylight" onclick="setTheme('daylight')">Daylight</button>
+  </div>
+</div>
+
+<div class="ii-container">
+  <div class="workbench" id="workbench">
+
+    <!-- 4 ONE-CLICK PRESETS (LIGHTWEIGHT PILL STRIP) -->
+    <div class="wb-presets">
+      <div class="preset-group" role="group" aria-label="Presets">
+        <span class="preset-label">Presets</span>
+        <button class="preset-pill active" data-preset="value" onclick="applyPreset('value')">
+          Best Value <span class="preset-sub">AA &rarr; Speed &rarr; Price</span>
+        </button>
+        <button class="preset-pill" data-preset="speed" onclick="applyPreset('speed')">
+          Speed &amp; High Volume <span class="preset-sub">TTFT + Uptime</span>
+        </button>
+        <button class="preset-pill" data-preset="privacy" onclick="applyPreset('privacy')">
+          Privacy &amp; EU Residency <span class="preset-sub">ZDR + Location</span>
+        </button>
+        <button class="preset-pill" data-preset="security" onclick="applyPreset('security')">
+          Security &amp; 0-Hop Direct <span class="preset-sub">Certs + Direct GPU</span>
+        </button>
+      </div>
+      <span class="preset-explain" id="preset-explain">Wide posture (no ZDR lock) · AA 35+ floor · ranked by capability, speed & price</span>
+    </div>
+
+    <!-- SINGLE TOOLBAR -->
+    <div class="wb-toolbar">
+      <div class="search-wrap" id="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input
+          id="model-search"
+          class="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Compare hosts for a model (e.g. Claude Sonnet 5.5, DeepSeek, GLM 5.3)..."
+          onfocus="openSearchMenu()"
+          oninput="onSearchInput(this.value)"
+        />
+        <button class="search-clear" id="search-clear" title="Clear model comparison" onclick="clearModelCompare()">&times;</button>
+        <div class="search-menu" id="search-menu"></div>
+      </div>
+
+      <select id="ctrl-usecase" class="tb-select" aria-label="Use case" onchange="onUseCaseChange(this.value)">
+        <option value="coding" selected>Coding Agent</option>
+        <option value="tooluse">Tool-Use &amp; JSON</option>
+        <option value="rag">RAG &amp; Extraction</option>
+        <option value="research">Research &amp; Synthesis</option>
+        <option value="support">High-Volume Support</option>
+      </select>
+
+      <div class="tb-divider"></div>
+
+      <button class="tb-chip" id="chip-zdr" onclick="toggleQuickZdr()">
+        <span class="chip-dot"></span>ZDR
+      </button>
+      <button class="tb-chip" id="chip-eu" onclick="toggleQuickEu()">
+        <span class="chip-dot"></span>EU
+      </button>
+      <button class="tb-chip active" id="chip-direct" onclick="toggleDirect()">
+        <span class="chip-dot"></span>Direct (0 hops)
+      </button>
+
+      <button class="more-btn" id="more-btn" onclick="toggleMoreTray()">
+        Filters <span id="more-count-slot"></span> &#9662;
+      </button>
+    </div>
+
+    <!-- COLLAPSIBLE ADVANCED FILTERS (CLOSED BY DEFAULT) -->
+    <div class="more-tray" id="more-tray">
+      <div class="tray-group">
+        <div class="ctrl-block">
+          <span class="ctrl-label">ZDR strictness</span>
+          <div class="seg">
+            <button class="seg-btn active" data-zdr="any" onclick="setZdrMode('any')">Any</button>
+            <button class="seg-btn" data-zdr="all_zdr" onclick="setZdrMode('all_zdr')">All ZDR</button>
+            <button class="seg-btn" data-zdr="default_only" onclick="setZdrMode('default_only')">Default ZDR only</button>
+          </div>
+        </div>
+        <div class="ctrl-block">
+          <span class="ctrl-label">Geography</span>
+          <div class="seg">
+            <button class="seg-btn active" data-geo="any" onclick="setGeoMode('any')">Any</button>
+            <button class="seg-btn" data-geo="eu" onclick="setGeoMode('eu')">EU Region</button>
+            <button class="seg-btn" data-geo="eu_entity" onclick="setGeoMode('eu_entity')">EU Entity</button>
+            <button class="seg-btn" data-geo="us" onclick="setGeoMode('us')">US</button>
+          </div>
+        </div>
+        <div class="ctrl-block">
+          <span class="ctrl-label">Compliance &amp; SLA</span>
+          <div style="display:flex; gap:6px;">
+            <button class="tb-chip" style="height:32px;" id="tray-soc2" onclick="toggleFlag('certified')"><span class="chip-dot"></span>SOC 2 / ISO</button>
+            <button class="tb-chip" style="height:32px;" id="tray-uptime" onclick="toggleFlag('uptime90')"><span class="chip-dot"></span>90%+ Uptime</button>
+          </div>
+        </div>
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="ctrl-aa">Min capability</label>
+          <select id="ctrl-aa" class="small-select" onchange="onManualFilter()">
+            <option value="0">Any AA</option>
+            <option value="25">AA 25+</option>
+            <option value="35" selected>AA 35+</option>
+            <option value="45">AA 45+</option>
+            <option value="52">AA 52+</option>
+          </select>
+        </div>
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="ctrl-vol">Monthly volume</label>
+          <select id="ctrl-vol" class="small-select num" onchange="render()">
+            <option value="50">50M / mo</option>
+            <option value="250" selected>250M / mo</option>
+            <option value="1000">1B / mo</option>
+          </select>
+        </div>
+      </div>
+      <button class="reset-link" onclick="resetAll()">Reset all</button>
+    </div>
+
+    <!-- THIN STATUS BAR (OR ACTIVE MODEL-COMPARE HEADER) -->
+    <div class="wb-status" id="wb-status">
+      <div class="status-left">
+        <span class="status-strong">Showing 10 verified endpoints</span>
+        <span>for Coding Agent &middot; sorted by capability, speed & price</span>
+      </div>
+      <div class="quick-compare">
+        <span>Compare hosts:</span>
+        <button class="qc-link" onclick="selectModelCompare('anthropic/claude-sonnet-5.5')">Claude Sonnet 5.5</button>
+        <span>&middot;</span>
+        <button class="qc-link" onclick="selectModelCompare('deepseek/deepseek-v4.1-flash')">DeepSeek V4.1 Flash</button>
+        <span>&middot;</span>
+        <button class="qc-link" onclick="selectModelCompare('z-ai/glm-5.3-flash')">GLM 5.3 Flash</button>
+      </div>
+    </div>
+
+    <!-- TRANSPARENCY CALLOUT -->
+    <div class="gate-callout" id="gate-callout"></div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead id="wb-thead">
+      <tr>
+        <th>#</th>
+        <th>Model &amp; Host</th>
+        <th class="right sortable sorted" onclick="setSort('capability')">AA Score<span class="sort-ind">&#9662;</span></th>
+        <th class="right sortable" onclick="setSort('ttft')">TTFT p50 <span style="font-weight:400;">(EU)</span><span class="sort-ind">&#9652;</span></th>
+        <th class="right sortable" onclick="setSort('uptime')">7d Uptime<span class="sort-ind">&#9662;</span></th>
+        <th>Privacy, Residency &amp; Hops</th>
+        <th class="right sortable" onclick="setSort('price')">Blended Price<span class="sort-ind">&#9652;</span></th>
+        <th class="right">Receipt &amp; SDK</th>
+      </tr>
+    </thead>
+        <tbody id="wb-tbody">
+      <tr class="data-row expanded" onclick="toggleRow('google/gemini-4-neon::Google AI Studio')">
+        <td class="rank-cell num">1</td>
+        <td>
+        <a class="ep-model-link" href="/models/google/gemini-4-neon" onclick="demoNav('Model detail page', '/models/google/gemini-4-neon', event)">
+          Google: Gemini 4 Neon <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/Google%20AI%20Studio" onclick="demoNav('Host compliance dossier', '/providers/Google%20AI%20Studio', event)">
+            Google AI Studio <span class="link-ext">&#8599;</span>
+          </a>
+          
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">62</span>
+                <span class="aa-tier">Frontier</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:95%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">410ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.8%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-warn">No default ZDR</span>
+            <span class="tag">Global / US &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$10.20/M</div>
+          <div class="cost-sub num">~$2,550/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('google/gemini-4-neon::Google AI Studio')">
+            Hide <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+        <tr class="detail-row">
+          <td colspan="8">
+            <div class="inline-drawer">
+              <div class="drawer-col">
+                <div class="drawer-head">
+                  <span class="drawer-title">Audited DPA Receipt: Google AI Studio</span>
+                  <span class="drawer-meta num">Audited 2026-12-08</span>
+                </div>
+                <p class="clause-text">&ldquo;No default ZDR on Gemini API. Paid tier: limited-period abuse logs. Free tier: human review + training on prompts. EEA/UK/CH users restricted to Paid Services. Paid API may cache/store transiently in any Google facility globally; Vertex AI required for EU region pinning.&rdquo;</p>
+                <p class="clause-exc"><strong>Carve-outs / exceptions:</strong> Free tier trains; transient global caching on Paid; EU pinning requires Vertex AI</p>
+                <div class="receipt-kv">
+                  <div class="kv-item">
+                    <span class="kv-k">Primary Source</span>
+                    <a class="kv-link mono" href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">ai.google.dev/gemini-api/terms</a>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Router Hops / Path</span>
+                    <span class="kv-v">1st-party direct (0 hops)</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Certifications</span>
+                    <span class="kv-v">SOC 2 Type II, ISO 27001, HIPAA BAA</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Onboarding</span>
+                    <span class="kv-v">Free tier; no card (paid = instant card)</span>
+                  </div>
+                </div>
+                <div class="drawer-deep-links">
+                  <a href="/models/google/gemini-4-neon" onclick="demoNav('Model detail page', '/models/google/gemini-4-neon', event)">Full Google: Gemini 4 Neon page &rarr;</a>
+                  <a href="/providers/Google%20AI%20Studio" onclick="demoNav('Host compliance dossier', '/providers/Google%20AI%20Studio', event)">Full Google AI Studio dossier &rarr;</a>
+                </div>
+              </div>
+
+              <div class="drawer-col">
+                <div class="switch-tabs">
+                  <div class="s-tab-group">
+                    <button class="s-tab active" onclick="setSwitchTab('direct', event)">Direct SDK</button>
+                    <button class="s-tab" onclick="setSwitchTab('openrouter', event)">Pin via OpenRouter</button>
+                    <button class="s-tab" onclick="setSwitchTab('litellm', event)">LiteLLM Config</button>
+                  </div>
+                  <button class="copy-btn" onclick="copyRowSnippet(0, this, event)">Copy snippet</button>
+                </div>
+                <pre class="code-box mono">// OpenAI-compatible drop-in (0 router hops, Google AI Studio)
+const client = new OpenAI({
+  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+  apiKey: process.env.GEMINI_API_KEY,
+});
+// model: "gemini-4-neon"</pre>
+                <div class="switch-note">
+                  <span>Direct onboarding: Free tier; no card (paid = instant card).</span>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Open API keys console &rarr;</a>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      
+      <tr class="data-row" onclick="toggleRow('google/gemini-4-carbon::Google AI Studio')">
+        <td class="rank-cell num">2</td>
+        <td>
+        <a class="ep-model-link" href="/models/google/gemini-4-carbon" onclick="demoNav('Model detail page', '/models/google/gemini-4-carbon', event)">
+          Google: Gemini 4 Carbon <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/Google%20AI%20Studio" onclick="demoNav('Host compliance dossier', '/providers/Google%20AI%20Studio', event)">
+            Google AI Studio <span class="link-ext">&#8599;</span>
+          </a>
+          
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">60</span>
+                <span class="aa-tier">Frontier</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:92%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">410ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.8%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-warn">No default ZDR</span>
+            <span class="tag">Global / US &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$13.60/M</div>
+          <div class="cost-sub num">~$3,400/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('google/gemini-4-carbon::Google AI Studio')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('anthropic/claude-opus-5.5::Amazon Bedrock')">
+        <td class="rank-cell num">3</td>
+        <td>
+        <a class="ep-model-link" href="/models/anthropic/claude-opus-5.5" onclick="demoNav('Model detail page', '/models/anthropic/claude-opus-5.5', event)">
+          Anthropic: Claude Opus 5.5 <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/Amazon%20Bedrock" onclick="demoNav('Host compliance dossier', '/providers/Amazon%20Bedrock', event)">
+            Amazon Bedrock <span class="link-ext">&#8599;</span>
+          </a>
+          <span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('anthropic/claude-opus-5.5')">Compare 3 hosts</button>
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">59</span>
+                <span class="aa-tier">Frontier</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:91%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">495ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.9%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-ok">Default ZDR</span>
+            <span class="tag">EU & US regions &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$13.60/M</div>
+          <div class="cost-sub num">~$3,400/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('anthropic/claude-opus-5.5::Amazon Bedrock')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('openai/gpt-6.2-sol::OpenAI')">
+        <td class="rank-cell num">4</td>
+        <td>
+        <a class="ep-model-link" href="/models/openai/gpt-6.2-sol" onclick="demoNav('Model detail page', '/models/openai/gpt-6.2-sol', event)">
+          OpenAI: GPT-6.2 Sol <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/OpenAI" onclick="demoNav('Host compliance dossier', '/providers/OpenAI', event)">
+            OpenAI <span class="link-ext">&#8599;</span>
+          </a>
+          <span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('openai/gpt-6.2-sol')">Compare 2 hosts</button>
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">57</span>
+                <span class="aa-tier">Frontier</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:88%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">465ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.5%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-warn">Approval ZDR</span>
+            <span class="tag">US & EU &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$6.80/M</div>
+          <div class="cost-sub num">~$1,700/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('openai/gpt-6.2-sol::OpenAI')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('anthropic/claude-sonnet-5.5::Amazon Bedrock')">
+        <td class="rank-cell num">5</td>
+        <td>
+        <a class="ep-model-link" href="/models/anthropic/claude-sonnet-5.5" onclick="demoNav('Model detail page', '/models/anthropic/claude-sonnet-5.5', event)">
+          Anthropic: Claude Sonnet 5.5 <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/Amazon%20Bedrock" onclick="demoNav('Host compliance dossier', '/providers/Amazon%20Bedrock', event)">
+            Amazon Bedrock <span class="link-ext">&#8599;</span>
+          </a>
+          <span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('anthropic/claude-sonnet-5.5')">Compare 4 hosts</button>
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">55</span>
+                <span class="aa-tier">Frontier</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:85%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">495ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.9%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-ok">Default ZDR</span>
+            <span class="tag">EU & US regions &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$6.80/M</div>
+          <div class="cost-sub num">~$1,700/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('anthropic/claude-sonnet-5.5::Amazon Bedrock')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('google/gemini-4-hydrogen::Google AI Studio')">
+        <td class="rank-cell num">6</td>
+        <td>
+        <a class="ep-model-link" href="/models/google/gemini-4-hydrogen" onclick="demoNav('Model detail page', '/models/google/gemini-4-hydrogen', event)">
+          Google: Gemini 4 Hydrogen <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/Google%20AI%20Studio" onclick="demoNav('Host compliance dossier', '/providers/Google%20AI%20Studio', event)">
+            Google AI Studio <span class="link-ext">&#8599;</span>
+          </a>
+          
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">54</span>
+                <span class="aa-tier">Frontier</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:83%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">410ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.8%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-warn">No default ZDR</span>
+            <span class="tag">Global / US &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$5.10/M</div>
+          <div class="cost-sub num">~$1,275/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('google/gemini-4-hydrogen::Google AI Studio')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('openai/gpt-6.1-terra::OpenAI')">
+        <td class="rank-cell num">7</td>
+        <td>
+        <a class="ep-model-link" href="/models/openai/gpt-6.1-terra" onclick="demoNav('Model detail page', '/models/openai/gpt-6.1-terra', event)">
+          OpenAI: GPT-6.1 Terra <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/OpenAI" onclick="demoNav('Host compliance dossier', '/providers/OpenAI', event)">
+            OpenAI <span class="link-ext">&#8599;</span>
+          </a>
+          <span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('openai/gpt-6.1-terra')">Compare 2 hosts</button>
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">51</span>
+                <span class="aa-tier">Frontier</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:78%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">465ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.5%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-warn">Approval ZDR</span>
+            <span class="tag">US & EU &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$3.40/M</div>
+          <div class="cost-sub num">~$850/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('openai/gpt-6.1-terra::OpenAI')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('moonshotai/kimi-k3.1-pro::DeepInfra')">
+        <td class="rank-cell num">8</td>
+        <td>
+        <a class="ep-model-link" href="/models/moonshotai/kimi-k3.1-pro" onclick="demoNav('Model detail page', '/models/moonshotai/kimi-k3.1-pro', event)">
+          MoonshotAI: Kimi K3.1 Pro <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/DeepInfra" onclick="demoNav('Host compliance dossier', '/providers/DeepInfra', event)">
+            DeepInfra <span class="link-ext">&#8599;</span>
+          </a>
+          <span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('moonshotai/kimi-k3.1-pro')">Compare 2 hosts</button>
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">47</span>
+                <span class="aa-tier">Standard</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:72%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">553ms</div><div class="metric-sub">live p50</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">91.7%</div><div class="metric-sub">7d live</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-ok">Default ZDR</span>
+            <span class="tag">US &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$6.80/M</div>
+          <div class="cost-sub num">~$1,700/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('moonshotai/kimi-k3.1-pro::DeepInfra')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('qwen/qwen4-max::DeepInfra')">
+        <td class="rank-cell num">9</td>
+        <td>
+        <a class="ep-model-link" href="/models/qwen/qwen4-max" onclick="demoNav('Model detail page', '/models/qwen/qwen4-max', event)">
+          Qwen: Qwen4 Max <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/DeepInfra" onclick="demoNav('Host compliance dossier', '/providers/DeepInfra', event)">
+            DeepInfra <span class="link-ext">&#8599;</span>
+          </a>
+          <span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('qwen/qwen4-max')">Compare 2 hosts</button>
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">43</span>
+                <span class="aa-tier">Standard</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:66%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">553ms</div><div class="metric-sub">live p50</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">91.7%</div><div class="metric-sub">7d live</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-ok">Default ZDR</span>
+            <span class="tag">US &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$3.12/M</div>
+          <div class="cost-sub num">~$780/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('qwen/qwen4-max::DeepInfra')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    
+      <tr class="data-row" onclick="toggleRow('mistralai/mistral-large-3::Amazon Bedrock')">
+        <td class="rank-cell num">10</td>
+        <td>
+        <a class="ep-model-link" href="/models/mistralai/mistral-large-3" onclick="demoNav('Model detail page', '/models/mistralai/mistral-large-3', event)">
+          Mistral: Large 3 <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/Amazon%20Bedrock" onclick="demoNav('Host compliance dossier', '/providers/Amazon%20Bedrock', event)">
+            Amazon Bedrock <span class="link-ext">&#8599;</span>
+          </a>
+          <span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('mistralai/mistral-large-3')">Compare 2 hosts</button>
+        </div>
+      </td>
+        
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">42</span>
+                <span class="aa-tier">Standard</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:65%"></div></div>
+            </div>
+          </td>
+        
+        <td class="right">
+          <div class="metric-val num">495ms</div><div class="metric-sub">sample</div>
+        </td>
+        <td class="right">
+          <div class="metric-val num metric-ok">99.9%</div><div class="metric-sub">sample</div>
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag tag-ok">Default ZDR</span>
+            <span class="tag">EU & US regions &middot; US</span>
+            <span class="tag tag-accent">0 hops</span>
+            <span class="tag">SOC 2 Type II</span>
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">$3.60/M</div>
+          <div class="cost-sub num">~$900/mo @ 250M</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('mistralai/mistral-large-3::Amazon Bedrock')">
+            Inspect <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+      </table>
+    </div>
+
+    <div class="wb-footer-note">
+      <span>Click any column header to re-sort. Click any model or host name for its full page.</span>
+      <span>Latency &amp; uptime: hourly Dublin (EU) probes &middot; Prompt-injection evals: roadmap</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const USE_CASES = {
+  coding:   { label: "Coding Agent",        defaultAa: 35, preferReasoning: true,  minContextK: 128 },
+  tooluse:  { label: "Tool-Use & JSON",     defaultAa: 35, preferReasoning: false, minContextK: 64 },
+  rag:      { label: "RAG & Extraction",    defaultAa: 25, preferReasoning: false, minContextK: 128 },
+  research: { label: "Research & Synthesis",defaultAa: 45, preferReasoning: true,  minContextK: 200 },
+  support:  { label: "High-Volume Support", defaultAa: 25, preferReasoning: false, minContextK: 32 }
+};
+
+const PRESETS = {
+  value: {
+    explain: "Wide posture (no ZDR lock) · AA 35+ floor · ranked by capability, speed & price",
+    apply: () => {
+      state.zdr = "any";
+      state.geo = "any";
+      state.directOnly = true;
+      state.certified = false;
+      state.uptime90 = false;
+      state.sort = "production";
+      document.getElementById("ctrl-aa").value = String(USE_CASES[state.useCase].defaultAa);
+      document.getElementById("ctrl-vol").value = "250";
+    }
+  },
+  speed: {
+    explain: "Sorted by lowest measured EU TTFT + uptime · priced for 1B tokens/mo scale",
+    apply: () => {
+      state.zdr = "any";
+      state.geo = "any";
+      state.directOnly = true;
+      state.certified = false;
+      state.uptime90 = false;
+      state.sort = "ttft";
+      document.getElementById("ctrl-aa").value = "25";
+      document.getElementById("ctrl-vol").value = "1000";
+    }
+  },
+  privacy: {
+    explain: "Default ZDR only + EU processing · audited DPA quotes, zero retention",
+    apply: () => {
+      state.zdr = "default_only";
+      state.geo = "eu";
+      state.directOnly = true;
+      state.certified = false;
+      state.uptime90 = false;
+      state.sort = "production";
+      document.getElementById("ctrl-aa").value = "25";
+      document.getElementById("ctrl-vol").value = "250";
+    }
+  },
+  security: {
+    explain: "Direct to GPU (0 router hops) + SOC 2 Type II / ISO 27001 / HIPAA certified hosts",
+    apply: () => {
+      state.zdr = "any";
+      state.geo = "any";
+      state.directOnly = true;
+      state.certified = true;
+      state.uptime90 = false;
+      state.sort = "capability";
+      document.getElementById("ctrl-aa").value = "25";
+      document.getElementById("ctrl-vol").value = "250";
+    }
+  }
+};
+
+// Audited host dossiers + clearly marked mockup sample telemetry where probes are not yet live
+const HOSTS = {
+  "Google AI Studio": {
+    zdrMode: "none", zdrLabel: "No default ZDR", regions: ["us"], regionLabel: "Global / US",
+    entityCountry: "US", euEntity: false, certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    ttft: 410, uptime: 99.8, sampleProbe: true, auditDate: "2026-12-08",
+    clause: "No default ZDR on Gemini API. Paid tier: limited-period abuse logs. Free tier: human review + training on prompts. EEA/UK/CH users restricted to Paid Services. Paid API may cache/store transiently in any Google facility globally; Vertex AI required for EU region pinning.",
+    exceptions: "Free tier trains; transient global caching on Paid; EU pinning requires Vertex AI",
+    sourceUrl: "https://ai.google.dev/gemini-api/terms",
+    friction: "Free tier; no card (paid = instant card)",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/", envVar: "GEMINI_API_KEY",
+    orSlug: "google", consoleUrl: "https://aistudio.google.com/apikey"
+  },
+  "Anthropic": {
+    zdrMode: "approval_gated", zdrLabel: "Approval ZDR", regions: ["us"], regionLabel: "US",
+    entityCountry: "US", euEntity: false, certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    ttft: 620, uptime: 99.6, sampleProbe: true, auditDate: "2026-12-08",
+    clause: "Up to 30 days backend retention on standard commercial terms. ZDR (Legacy/EFS beta) requires contacting sales and is enabled per organization: a new org under the same account does NOT inherit ZDR.",
+    exceptions: "Sales-gated, per-org, no org inheritance; CORS blocked under ZDR; code execution excluded",
+    sourceUrl: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.anthropic.com/v1", envVar: "ANTHROPIC_API_KEY",
+    orSlug: "anthropic", consoleUrl: "https://console.anthropic.com/settings/keys"
+  },
+  "Amazon Bedrock": {
+    zdrMode: "default", zdrLabel: "Default ZDR", regions: ["us", "eu"], regionLabel: "EU & US regions",
+    entityCountry: "US", euEntity: false, certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    ttft: 495, uptime: 99.9, sampleProbe: true, auditDate: "2026-12-08",
+    clause: "AWS Bedrock does not store or log customer prompts and completions, and never uses them to train base models. Inference stays within the selected AWS region unless cross-region inference profiles are explicitly enabled.",
+    exceptions: "US parent entity (CLOUD Act); cross-region profiles route outside EU if opted in; AWS account & IAM setup required",
+    sourceUrl: "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
+    friction: "AWS account + IAM + model access",
+    baseUrl: "https://bedrock-runtime.eu-west-1.amazonaws.com", envVar: "AWS_ACCESS_KEY_ID",
+    orSlug: "amazon-bedrock", consoleUrl: "https://console.aws.amazon.com/bedrock"
+  },
+  "Azure": {
+    zdrMode: "approval_gated", zdrLabel: "Approval ZDR", regions: ["us", "eu"], regionLabel: "EU & US regions",
+    entityCountry: "US", euEntity: false, certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    ttft: 540, uptime: 99.7, sampleProbe: true, auditDate: "2026-12-08",
+    clause: "Default 30-day abuse monitoring logs unless Modified Abuse Monitoring / ZDR is approved for managed enterprise customers. EU Data Boundary keeps processing inside EEA for standard deployments.",
+    exceptions: "30-day abuse logs default unless approved; US parent entity; Azure subscription setup",
+    sourceUrl: "https://learn.microsoft.com/en-us/legal/cognitive-services/openai/data-privacy",
+    friction: "Azure subscription + deployment",
+    baseUrl: "https://YOUR_RESOURCE.services.ai.azure.com/models", envVar: "AZURE_AI_KEY",
+    orSlug: "azure", consoleUrl: "https://ai.azure.com"
+  },
+  "OpenAI": {
+    zdrMode: "approval_gated", zdrLabel: "Approval ZDR", regions: ["us", "eu"], regionLabel: "US & EU",
+    entityCountry: "US", euEntity: false, certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    ttft: 465, uptime: 99.5, sampleProbe: true, auditDate: "2026-12-08",
+    clause: "Prompts and classifier outputs sit in 30-day abuse monitoring logs by default. 'No training on API data' is NOT ZDR. ZDR or Modified Abuse Monitoring requires OpenAI approval.",
+    exceptions: "30-day abuse logs default; store:true retains 30d; /v1/realtime not EU-compliant",
+    sourceUrl: "https://developers.openai.com/api/docs/guides/your-data",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.openai.com/v1", envVar: "OPENAI_API_KEY",
+    orSlug: "openai", consoleUrl: "https://platform.openai.com/api-keys"
+  },
+  "DeepInfra": {
+    zdrMode: "default", zdrLabel: "Default ZDR", regions: ["us"], regionLabel: "US",
+    entityCountry: "US", euEntity: false, certs: [],
+    ttft: 553, uptime: 91.7, sampleProbe: false, auditDate: "2026-12-08",
+    clause: "Default ZDR on self-hosted open models: nothing on disk, memory only. Forwarded models (Google, Anthropic) are subject to the upstream provider's retention terms.",
+    exceptions: "Third-party forwarding carve-out (Google/Anthropic models); bulk inference temp disk",
+    sourceUrl: "https://deepinfra.com/docs/data",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.deepinfra.com/v1/openai", envVar: "DEEPINFRA_API_KEY",
+    orSlug: "deepinfra", consoleUrl: "https://deepinfra.com/dash/api_keys"
+  },
+  "TensorX": {
+    zdrMode: "default", zdrLabel: "Default ZDR", regions: ["eu"], regionLabel: "EU (IE/FI)",
+    entityCountry: "IE", euEntity: true, certs: [],
+    ttft: 599, uptime: 91.5, sampleProbe: false, auditDate: "2026-12-08",
+    clause: "Customer API Data is processed only transiently in ephemeral memory solely to the extent necessary to provide the Services and is not persisted to any storage system; return or recovery of Customer API Data by TensorX is technically impossible.",
+    exceptions: "ISO 27001 in progress (infra partner certified); US sub-processors only for billing/support email, not inference data",
+    sourceUrl: "https://tensorx.ai/dpa/",
+    friction: "Self-serve console, card or crypto top-up",
+    baseUrl: "https://api.tensorx.ai/v1", envVar: "TENSORX_API_KEY",
+    orSlug: null, consoleUrl: "https://console.tensorx.ai"
+  },
+  "Fireworks": {
+    zdrMode: "default", zdrLabel: "Default ZDR", regions: ["us"], regionLabel: "US",
+    entityCountry: "US", euEntity: false, certs: [],
+    ttft: 652, uptime: 71.8, sampleProbe: false, auditDate: "2026-12-08",
+    clause: "Default ZDR on open models: prompts/outputs in volatile RAM only, nothing in persistent storage. Responses API defaults to store=True (30-day retention) unless store=False is passed.",
+    exceptions: "Responses API defaults store=True (30d) unless store=False; Batch API excluded from ZDR",
+    sourceUrl: "https://docs.fireworks.ai/guides/security_compliance/data_handling",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.fireworks.ai/inference/v1", envVar: "FIREWORKS_API_KEY",
+    orSlug: "fireworks", consoleUrl: "https://fireworks.ai/account/api-keys"
+  },
+  "Mistral": {
+    zdrMode: "approval_gated", zdrLabel: "Approval ZDR", regions: ["eu"], regionLabel: "EU",
+    entityCountry: "FR", euEntity: true, certs: ["ISO 27001"],
+    ttft: 376, uptime: 70.1, sampleProbe: false, auditDate: "2026-12-08",
+    clause: "DPA Section 2.3 authorizes automated moderation and abuse monitoring on APIs unless ZDR has been activated. 30-day abuse monitoring default.",
+    exceptions: "30-day abuse monitoring default unless ZDR activated; in-app feedback grants training rights",
+    sourceUrl: "https://legal.mistral.ai/terms/data-processing-addendum/",
+    friction: "Instant card - EUR billing",
+    baseUrl: "https://api.mistral.ai/v1", envVar: "MISTRAL_API_KEY",
+    orSlug: "mistral", consoleUrl: "https://console.mistral.ai/api-keys"
+  },
+  "OVHcloud": {
+    zdrMode: "default", zdrLabel: "Default ZDR", regions: ["eu"], regionLabel: "EU (FR)",
+    entityCountry: "FR", euEntity: true, certs: ["SOC 2 Type II", "ISO 27001", "HDS"],
+    ttft: 440, uptime: 99.4, sampleProbe: true, auditDate: "2026-12-08",
+    clause: "Default ZDR: prompts excluded from storage; only billing metadata retained. Base API carries 99.5% SLA.",
+    exceptions: "Batch mode beta without SLA; SecNumCloud scope offer-specific",
+    sourceUrl: "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
+    friction: "Instant card - EUR billing",
+    baseUrl: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", envVar: "OVH_AI_ENDPOINTS_KEY",
+    orSlug: null, consoleUrl: "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/"
+  },
+  "Venice": {
+    zdrMode: "default", zdrLabel: "Default ZDR", regions: ["us"], regionLabel: "US",
+    entityCountry: "US", euEntity: false, certs: [],
+    ttft: 710, uptime: 97.2, sampleProbe: true, auditDate: "2026-12-08",
+    clause: "Default ZDR: prompts/outputs not stored or accessible. Hosted in US; GDPR transfer relies on SCCs/adequacy.",
+    exceptions: "Generated videos stored until downloaded",
+    sourceUrl: "https://venice.ai/legal/privacy-policy",
+    friction: "Free tier; no card",
+    baseUrl: "https://api.venice.ai/api/v1", envVar: "VENICE_API_KEY",
+    orSlug: null, consoleUrl: "https://venice.ai/settings/api"
+  }
+};
+
+// Models with multi-host endpoints (live prices/AA scores from api.inferenceindexer.ai)
+const MODELS = [
+  {
+    modelId: "google/gemini-4-neon", name: "Google: Gemini 4 Neon", tier: "Frontier", aa: 62, contextK: 1000, isReasoning: true,
+    hosts: [
+      { host: "Google AI Studio", blended: 10.20, nativeModel: "gemini-4-neon", hops: 0, pathLabel: "1st-party direct" }
+    ]
+  },
+  {
+    modelId: "google/gemini-4-carbon", name: "Google: Gemini 4 Carbon", tier: "Frontier", aa: 60, contextK: 1000, isReasoning: true,
+    hosts: [
+      { host: "Google AI Studio", blended: 13.60, nativeModel: "gemini-4-carbon", hops: 0, pathLabel: "1st-party direct" }
+    ]
+  },
+  {
+    modelId: "anthropic/claude-opus-5.5", name: "Anthropic: Claude Opus 5.5", tier: "Frontier", aa: 59, contextK: 200, isReasoning: true,
+    hosts: [
+      { host: "Anthropic", blended: 13.60, nativeModel: "claude-opus-5-5", hops: 0, pathLabel: "1st-party direct" },
+      { host: "Amazon Bedrock", blended: 13.60, nativeModel: "anthropic.claude-opus-5-5-v1:0", hops: 0, pathLabel: "Hyperscaler (AWS)" },
+      { host: "DeepInfra", blended: 13.60, nativeModel: "anthropic/claude-opus-5.5", hops: 1, pathLabel: "Forwarded (+1 hop)", zdrOverride: "approval_gated", zdrLabelOverride: "Upstream terms" }
+    ]
+  },
+  {
+    modelId: "openai/gpt-6.2-sol", name: "OpenAI: GPT-6.2 Sol", tier: "Frontier", aa: 57, contextK: 1000, isReasoning: true,
+    hosts: [
+      { host: "OpenAI", blended: 6.80, nativeModel: "gpt-6.2-sol", hops: 0, pathLabel: "1st-party direct" },
+      { host: "Azure", blended: 6.80, nativeModel: "gpt-6.2-sol", hops: 0, pathLabel: "Hyperscaler (Azure)" }
+    ]
+  },
+  {
+    modelId: "anthropic/claude-sonnet-5.5", name: "Anthropic: Claude Sonnet 5.5", tier: "Frontier", aa: 55, contextK: 1000, isReasoning: true,
+    hosts: [
+      { host: "Anthropic", blended: 6.80, nativeModel: "claude-sonnet-5-5", hops: 0, pathLabel: "1st-party direct" },
+      { host: "Amazon Bedrock", blended: 6.80, nativeModel: "anthropic.claude-sonnet-5-5-v1:0", hops: 0, pathLabel: "Hyperscaler (AWS)" },
+      { host: "Azure", blended: 6.80, nativeModel: "claude-sonnet-5-5", hops: 0, pathLabel: "Hyperscaler (Azure)" },
+      { host: "DeepInfra", blended: 6.80, nativeModel: "anthropic/claude-sonnet-5.5", hops: 1, pathLabel: "Forwarded (+1 hop)", zdrOverride: "approval_gated", zdrLabelOverride: "Upstream terms" }
+    ]
+  },
+  {
+    modelId: "google/gemini-4-hydrogen", name: "Google: Gemini 4 Hydrogen", tier: "Frontier", aa: 54, contextK: 1000, isReasoning: false,
+    hosts: [
+      { host: "Google AI Studio", blended: 5.10, nativeModel: "gemini-4-hydrogen", hops: 0, pathLabel: "1st-party direct" }
+    ]
+  },
+  {
+    modelId: "openai/gpt-6.1-terra", name: "OpenAI: GPT-6.1 Terra", tier: "Frontier", aa: 51, contextK: 1000, isReasoning: true,
+    hosts: [
+      { host: "OpenAI", blended: 3.40, nativeModel: "gpt-6.1-terra", hops: 0, pathLabel: "1st-party direct" },
+      { host: "Azure", blended: 3.40, nativeModel: "gpt-6.1-terra", hops: 0, pathLabel: "Hyperscaler (Azure)" }
+    ]
+  },
+  {
+    modelId: "moonshotai/kimi-k3.1-pro", name: "MoonshotAI: Kimi K3.1 Pro", tier: "Standard", aa: 47, contextK: 256, isReasoning: true,
+    hosts: [
+      { host: "DeepInfra", blended: 6.80, nativeModel: "moonshotai/Kimi-K3.1-Pro", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "Fireworks", blended: 7.10, nativeModel: "accounts/fireworks/models/kimi-k3p1-pro", hops: 0, pathLabel: "Self-hosted open weights" }
+    ]
+  },
+  {
+    modelId: "qwen/qwen4-max", name: "Qwen: Qwen4 Max", tier: "Standard", aa: 43, contextK: 128, isReasoning: false,
+    hosts: [
+      { host: "DeepInfra", blended: 3.12, nativeModel: "Qwen/Qwen4-Max", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "Venice", blended: 3.40, nativeModel: "qwen4-max", hops: 0, pathLabel: "Self-hosted open weights" }
+    ]
+  },
+  {
+    modelId: "mistralai/mistral-large-3", name: "Mistral: Large 3", tier: "Standard", aa: 42, contextK: 128, isReasoning: false,
+    hosts: [
+      { host: "Mistral", blended: 3.60, nativeModel: "mistral-large-latest", hops: 0, pathLabel: "1st-party direct" },
+      { host: "Amazon Bedrock", blended: 3.60, nativeModel: "mistral.mistral-large-3-v1:0", hops: 0, pathLabel: "Hyperscaler (AWS)" }
+    ]
+  },
+  {
+    modelId: "anthropic/claude-haiku-5.5", name: "Anthropic: Claude Haiku 5.5", tier: "Standard", aa: 37, contextK: 1000, isReasoning: false,
+    hosts: [
+      { host: "Anthropic", blended: 0.34, nativeModel: "claude-haiku-5-5", hops: 0, pathLabel: "1st-party direct" },
+      { host: "Amazon Bedrock", blended: 0.34, nativeModel: "anthropic.claude-haiku-5-5-v1:0", hops: 0, pathLabel: "Hyperscaler (AWS)" }
+    ]
+  },
+  {
+    modelId: "deepseek/deepseek-v4.1-flash", name: "DeepSeek: DeepSeek V4.1 Flash", tier: "Standard", aa: 32, contextK: 1000, isReasoning: false,
+    hosts: [
+      { host: "DeepInfra", blended: 0.44, nativeModel: "deepseek-ai/DeepSeek-V4.1-Flash", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "Fireworks", blended: 0.60, nativeModel: "accounts/fireworks/models/deepseek-v4p1-flash", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "TensorX", blended: 0.84, nativeModel: "deepseek/deepseek-v4.1-flash-1017", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "OVHcloud", blended: 0.78, nativeModel: "DeepSeek-V4.1-Flash", hops: 0, pathLabel: "Self-hosted open weights" }
+    ]
+  },
+  {
+    modelId: "z-ai/glm-5.3-flash", name: "Z.ai: GLM 5.3 Flash", tier: "Budget", aa: 28, contextK: 1000, isReasoning: false,
+    hosts: [
+      { host: "TensorX", blended: 0.36, nativeModel: "z-ai/glm-5.3-flash", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "DeepInfra", blended: 0.32, nativeModel: "zai-org/GLM-5.3-Flash", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "Venice", blended: 0.38, nativeModel: "glm-5.3-flash", hops: 0, pathLabel: "Self-hosted open weights" }
+    ]
+  },
+  {
+    modelId: "qwen/qwen3.8-27b", name: "Qwen: Qwen 3.8 27B", tier: "Budget", aa: 28, contextK: 128, isReasoning: false,
+    hosts: [
+      { host: "OVHcloud", blended: 0.45, nativeModel: "Qwen3.8-27B", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "DeepInfra", blended: 0.31, nativeModel: "Qwen/Qwen3.8-27B", hops: 0, pathLabel: "Self-hosted open weights" },
+      { host: "TensorX", blended: 1.28, nativeModel: "qwen/qwen3.8-27b", hops: 0, pathLabel: "Self-hosted open weights" }
+    ]
+  },
+  {
+    modelId: "xiaomi/mimo-v2.6-flash", name: "Xiaomi: MiMo-V2.6-Flash", tier: "Budget", aa: 27, contextK: 1000, isReasoning: false,
+    hosts: [
+      { host: "DeepInfra", blended: 0.22, nativeModel: "XiaomiMiMo/MiMo-V2.6-Flash", hops: 0, pathLabel: "Self-hosted open weights" }
+    ]
+  },
+  {
+    modelId: "mistralai/mistral-large-4", name: "Mistral: Mistral Large 4", tier: "Budget", aa: 26, contextK: 1000, isReasoning: false,
+    hosts: [
+      { host: "Mistral", blended: 1.54, nativeModel: "mistral-large-4", hops: 0, pathLabel: "1st-party direct" }
+    ]
+  }
+];
+
+function hydrateEndpoint(m, h) {
+  const d = HOSTS[h.host];
+  return {
+    id: `${m.modelId}::${h.host}`,
+    modelId: m.modelId,
+    name: m.name,
+    tier: m.tier,
+    aa: m.aa,
+    contextK: m.contextK,
+    isReasoning: m.isReasoning,
+    hostCount: m.hosts.length,
+    host: h.host,
+    blended: h.blended,
+    nativeModel: h.nativeModel,
+    hops: h.hops,
+    pathLabel: h.pathLabel,
+    zdrMode: h.zdrOverride || d.zdrMode,
+    zdrLabel: h.zdrLabelOverride || d.zdrLabel,
+    regions: d.regions,
+    regionLabel: d.regionLabel,
+    entityCountry: d.entityCountry,
+    euEntity: d.euEntity,
+    certs: d.certs,
+    ttft: d.ttft,
+    uptime: d.uptime,
+    sampleProbe: Boolean(d.sampleProbe),
+    auditDate: d.auditDate,
+    clause: d.clause,
+    exceptions: d.exceptions,
+    sourceUrl: d.sourceUrl,
+    friction: d.friction,
+    baseUrl: d.baseUrl,
+    envVar: d.envVar,
+    orSlug: d.orSlug,
+    consoleUrl: d.consoleUrl
+  };
+}
+
+const state = {
+  preset: "value",
+  compareModelId: null,
+  useCase: "coding",
+  zdr: "any",
+  geo: "any",
+  directOnly: true,
+  certified: false,
+  uptime90: false,
+  sort: "production",
+  moreOpen: false,
+  expandedId: null,
+  switchTab: "direct"
+};
+
+let lastRenderedList = [];
+
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("btn-slate").classList.toggle("active", t === "slate");
+  document.getElementById("btn-daylight").classList.toggle("active", t === "daylight");
+}
+
+function applyPreset(key) {
+  state.preset = key;
+  state.compareModelId = null;
+  document.getElementById("model-search").value = "";
+  document.getElementById("search-clear").classList.remove("show");
+  PRESETS[key].apply();
+  state.expandedId = null;
+  syncControls();
+  render();
+}
+
+function onManualFilter() {
+  state.preset = "";
+  syncControls();
+  render();
+}
+
+/* Search / Model Picker */
+function openSearchMenu() {
+  renderSearchMenu(document.getElementById("model-search").value);
+  document.getElementById("search-menu").classList.add("open");
+}
+
+function closeSearchMenu() {
+  document.getElementById("search-menu").classList.remove("open");
+}
+
+document.addEventListener("click", (e) => {
+  if (!document.getElementById("search-wrap").contains(e.target)) {
+    closeSearchMenu();
+  }
+});
+
+function onSearchInput(val) {
+  document.getElementById("search-clear").classList.toggle("show", val.length > 0 || Boolean(state.compareModelId));
+  if (!val.trim() && state.compareModelId) {
+    state.compareModelId = null;
+    state.expandedId = null;
+    render();
+  }
+  openSearchMenu();
+}
+
+function renderSearchMenu(q) {
+  const term = (q || "").trim().toLowerCase();
+  const matches = MODELS.filter(m =>
+    !term || m.name.toLowerCase().includes(term) || m.modelId.toLowerCase().includes(term)
+  ).sort((a, b) => b.hosts.length - a.hosts.length || b.aa - a.aa);
+
+  const menu = document.getElementById("search-menu");
+  if (!matches.length) {
+    menu.innerHTML = `<div class="search-menu-head">No matching models</div>`;
+    return;
+  }
+  const head = term ? `Matching models (${matches.length})` : `Pick a model to compare every audited host side by side`;
+  menu.innerHTML = `<div class="search-menu-head">${head}</div>` + matches.slice(0, 7).map(m => `
+    <button class="search-item" onclick="selectModelCompare('${m.modelId}')">
+      <div>
+        <div class="si-name">${m.name}</div>
+        <div class="si-meta num">AA ${m.aa} &middot; ${m.tier} &middot; ${m.contextK >= 1000 ? "1M" : m.contextK + "k"} ctx</div>
+      </div>
+      <span class="si-hosts num">${m.hosts.length} host${m.hosts.length === 1 ? "" : "s"}</span>
+    </button>
+  `).join("");
+}
+
+function selectModelCompare(modelId) {
+  const m = MODELS.find(x => x.modelId === modelId);
+  if (!m) return;
+  state.compareModelId = modelId;
+  state.preset = "";
+  state.expandedId = null;
+  state.directOnly = false;
+  document.getElementById("model-search").value = m.name;
+  document.getElementById("search-clear").classList.add("show");
+  closeSearchMenu();
+  syncControls();
+  render();
+}
+
+function clearModelCompare() {
+  state.compareModelId = null;
+  state.preset = "value";
+  PRESETS.value.apply();
+  state.expandedId = null;
+  document.getElementById("model-search").value = "";
+  document.getElementById("search-clear").classList.remove("show");
+  closeSearchMenu();
+  syncControls();
+  render();
+}
+
+/* Toolbar & Filter Controls */
+function onUseCaseChange(val) {
+  state.useCase = val;
+  if (state.preset === "value" || state.preset === "") {
+    document.getElementById("ctrl-aa").value = String(USE_CASES[val].defaultAa);
+  }
+  state.expandedId = null;
+  syncControls();
+  render();
+}
+
+function toggleQuickZdr() {
+  state.zdr = state.zdr === "any" ? "all_zdr" : "any";
+  onManualFilter();
+}
+
+function toggleQuickEu() {
+  state.geo = state.geo === "any" ? "eu" : "any";
+  onManualFilter();
+}
+
+function toggleDirect() {
+  state.directOnly = !state.directOnly;
+  onManualFilter();
+}
+
+function setZdrMode(m) { state.zdr = m; onManualFilter(); }
+function setGeoMode(g) { state.geo = g; onManualFilter(); }
+function toggleFlag(k) { state[k] = !state[k]; onManualFilter(); }
+
+function toggleMoreTray() {
+  state.moreOpen = !state.moreOpen;
+  document.getElementById("more-tray").classList.toggle("open", state.moreOpen);
+}
+
+function resetAll() {
+  applyPreset("value");
+}
+
+function setSort(mode) {
+  state.sort = mode;
+  render();
+}
+
+function syncControls() {
+  document.querySelectorAll(".preset-pill").forEach(b => {
+    b.classList.toggle("active", b.dataset.preset === state.preset);
+  });
+  document.getElementById("preset-explain").textContent =
+    state.compareModelId
+      ? "Host comparison mode: every audited host for this model side by side"
+      : state.preset
+        ? PRESETS[state.preset].explain
+        : "Custom filter mix";
+
+  document.getElementById("ctrl-usecase").style.display = state.compareModelId ? "none" : "";
+  document.getElementById("chip-zdr").classList.toggle("active", state.zdr !== "any");
+  document.getElementById("chip-zdr").innerHTML = `<span class="chip-dot"></span>${state.zdr === "default_only" ? "Default ZDR" : "ZDR"}`;
+  document.getElementById("chip-eu").classList.toggle("active", state.geo === "eu" || state.geo === "eu_entity");
+  document.getElementById("chip-eu").innerHTML = `<span class="chip-dot"></span>${state.geo === "eu_entity" ? "EU Entity" : "EU"}`;
+  document.getElementById("chip-direct").classList.toggle("active", state.directOnly);
+
+  document.querySelectorAll("[data-zdr]").forEach(b => b.classList.toggle("active", b.dataset.zdr === state.zdr));
+  document.querySelectorAll("[data-geo]").forEach(b => b.classList.toggle("active", b.dataset.geo === state.geo));
+  document.getElementById("tray-soc2").classList.toggle("active", state.certified);
+  document.getElementById("tray-uptime").classList.toggle("active", state.uptime90);
+
+  let advCount = 0;
+  if (state.zdr === "default_only") advCount++;
+  if (state.geo === "eu_entity" || state.geo === "us") advCount++;
+  if (state.certified) advCount++;
+  if (state.uptime90) advCount++;
+  const moreBtn = document.getElementById("more-btn");
+  moreBtn.classList.toggle("has-active", advCount > 0);
+  document.getElementById("more-count-slot").innerHTML = advCount > 0 ? `<span class="more-count">${advCount}</span>` : "";
+}
+
+function fmtMoney(n, digits = 2) {
+  return "$" + n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function passesGates(ep, aaMin, isCompare) {
+  if (!isCompare && ep.aa < aaMin) return false;
+  if (state.zdr === "default_only" && ep.zdrMode !== "default") return false;
+  if (state.zdr === "all_zdr" && ep.zdrMode === "none") return false;
+  if (state.geo === "eu" && !ep.regions.includes("eu")) return false;
+  if (state.geo === "eu_entity" && !ep.euEntity) return false;
+  if (state.geo === "us" && !ep.regions.includes("us")) return false;
+  if (state.directOnly && ep.hops > 0) return false;
+  if (state.certified && ep.certs.length === 0) return false;
+  if (state.uptime90 && (ep.uptime === null || ep.uptime < 90)) return false;
+  return true;
+}
+
+function buildSnippet(ep, tab) {
+  if (tab === "direct") {
+    return {
+      code:
+`// OpenAI-compatible drop-in (${ep.hops === 0 ? "0 router hops" : "+1 hop forwarded"}, ${ep.host})
+const client = new OpenAI({
+  baseURL: "${ep.baseUrl}",
+  apiKey: process.env.${ep.envVar},
+});
+// model: "${ep.nativeModel}"`,
+      note: `Direct onboarding: ${ep.friction}.`,
+      linkLabel: "Open API keys console",
+      linkHref: ep.consoleUrl
+    };
+  }
+  if (tab === "openrouter") {
+    if (ep.orSlug) {
+      return {
+        code:
+`// Pin this exact host via OpenRouter (+1 router hop)
+{
+  "model": "${ep.modelId}",
+  "provider": {
+    "only": ["${ep.orSlug}"],
+    "allow_fallbacks": false,
+    "data_collection": "deny"
+  }
+}`,
+        note: "Zero new signup. Traffic passes through OpenRouter proxy (+1 hop).",
+        linkLabel: "Compare direct vs proxy",
+        linkHref: `/models/${ep.modelId}`
+      };
+    }
+    return {
+      code:
+`// ${ep.host} is not pinned through OpenRouter in the audited dossier.
+// Use Direct SDK or LiteLLM Config to keep 0 intermediary hops.`,
+      note: "No verified OpenRouter pin for this host.",
+      linkLabel: "View host dossier",
+      linkHref: `/providers/${encodeURIComponent(ep.host)}`
+    };
+  }
+  return {
+    code:
+`# litellm_config.yaml
+model_list:
+  - model_name: ${state.useCase}-verified
+    litellm_params:
+      model: openai/${ep.nativeModel}
+      api_base: ${ep.baseUrl}
+      api_key: os.environ/${ep.envVar}`,
+    note: "Drop into an existing LiteLLM router or agent harness.",
+    linkLabel: "Open API keys console",
+    linkHref: ep.consoleUrl
+  };
+}
+
+function toggleRow(id) {
+  state.expandedId = (state.expandedId === id) ? null : id;
+  render();
+}
+
+function setSwitchTab(tab, ev) {
+  ev.stopPropagation();
+  state.switchTab = tab;
+  render();
+}
+
+function copyRowSnippet(idx, btn, ev) {
+  ev.stopPropagation();
+  const ep = lastRenderedList[idx];
+  if (!ep) return;
+  navigator.clipboard?.writeText(buildSnippet(ep, state.switchTab).code).catch(() => {});
+  const orig = btn.textContent;
+  btn.textContent = "Copied";
+  setTimeout(() => { btn.textContent = orig; }, 1200);
+}
+
+let toastTimer = null;
+function demoNav(label, href, ev) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  const el = document.getElementById("toast");
+  el.textContent = `Navigates to ${href} (${label})`;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function render() {
+  const isCompare = Boolean(state.compareModelId);
+  const ucCfg = USE_CASES[state.useCase];
+  const aaMin = Number(document.getElementById("ctrl-aa").value);
+  const volM = Number(document.getElementById("ctrl-vol").value);
+
+  // Build candidate pool
+  let pool = [];
+  if (isCompare) {
+    const m = MODELS.find(x => x.modelId === state.compareModelId);
+    pool = m ? m.hosts.map(h => hydrateEndpoint(m, h)) : [];
+  } else {
+    MODELS.forEach(m => {
+      const hydrated = m.hosts.map(h => hydrateEndpoint(m, h));
+      const matching = hydrated.filter(ep => passesGates(ep, aaMin, false));
+      if (matching.length) {
+        // Choose best qualifying host for this model based on active sort
+        matching.sort((a, b) => {
+          if (state.sort === "ttft") {
+            return ((a.ttft ?? 99999) - (b.ttft ?? 99999)) || (a.blended - b.blended);
+          }
+          if (state.geo === "eu") {
+            return ((a.euEntity ? 0 : 1) - (b.euEntity ? 0 : 1)) || (a.blended - b.blended);
+          }
+          return (a.hops - b.hops) || ((a.zdrMode === "default" ? 0 : 1) - (b.zdrMode === "default" ? 0 : 1)) || (a.blended - b.blended);
+        });
+        pool.push(matching[0]);
+      }
+    });
+  }
+
+  let list = isCompare ? pool.filter(ep => passesGates(ep, aaMin, true)) : pool;
+
+  // Sort
+  const productionScore = (ep) => {
+    let score = ep.aa * 100;
+    if (ucCfg.preferReasoning && ep.isReasoning) score += 240;
+    if (!ucCfg.preferReasoning && !ep.isReasoning) score += 220;
+    if (ep.ttft !== null) score += Math.max(0, (1000 - ep.ttft) * 0.25);
+    if (ep.uptime !== null) score += (ep.uptime - 75) * 6;
+    const priceW = (state.useCase === "support" || state.useCase === "rag") ? 90 : 32;
+    score -= Math.log10(Math.max(ep.blended, 0.1) + 1) * priceW * 4;
+    return score;
+  };
+
+  list.sort((a, b) => {
+    if (state.sort === "capability") return (b.aa - a.aa) || (a.blended - b.blended);
+    if (state.sort === "ttft") return ((a.ttft ?? 99999) - (b.ttft ?? 99999)) || (a.blended - b.blended);
+    if (state.sort === "uptime") return ((b.uptime ?? -1) - (a.uptime ?? -1)) || (a.blended - b.blended);
+    if (state.sort === "price") return (a.blended - b.blended) || (b.aa - a.aa);
+    if (isCompare) {
+      const zdrRank = (z) => z === "default" ? 0 : z === "approval_gated" ? 1 : 2;
+      return (a.hops - b.hops) || (zdrRank(a.zdrMode) - zdrRank(b.zdrMode)) || (a.blended - b.blended);
+    }
+    return productionScore(b) - productionScore(a);
+  });
+
+  if (!isCompare) list = list.slice(0, 10);
+
+  // Row 1 open by default
+  if (list.length > 0 && (!state.expandedId || !list.some(e => e.id === state.expandedId))) {
+    state.expandedId = list[0].id;
+  }
+
+  // Status bar
+  const statusEl = document.getElementById("wb-status");
+  if (isCompare) {
+    const m = MODELS.find(x => x.modelId === state.compareModelId);
+    statusEl.innerHTML = `
+      <div class="status-left">
+        <span class="status-strong">Comparing ${list.length} audited host${list.length === 1 ? "" : "s"} for ${m.name}</span>
+        <span>&middot;</span>
+        <span class="num">AA ${m.aa} (${m.tier}) &middot; ${m.contextK >= 1000 ? "1M" : m.contextK + "k"} context</span>
+      </div>
+      <button class="back-btn" onclick="clearModelCompare()">&larr; Back to all models</button>
+    `;
+  } else {
+    const sortDesc =
+      state.sort === "ttft" ? "lowest EU TTFT" :
+      state.sort === "uptime" ? "highest 7d uptime" :
+      state.sort === "price" ? "lowest blended price" :
+      state.sort === "capability" ? "AA Intelligence score" :
+      "capability, speed & price";
+    statusEl.innerHTML = `
+      <div class="status-left">
+        <span class="status-strong">Showing ${list.length} verified endpoint${list.length === 1 ? "" : "s"}</span>
+        <span>for ${ucCfg.label} &middot; sorted by ${sortDesc}</span>
+      </div>
+      <div class="quick-compare">
+        <span>Compare hosts:</span>
+        <button class="qc-link" onclick="selectModelCompare('anthropic/claude-sonnet-5.5')">Claude Sonnet 5.5</button>
+        <span>&middot;</span>
+        <button class="qc-link" onclick="selectModelCompare('deepseek/deepseek-v4.1-flash')">DeepSeek V4.1 Flash</button>
+        <span>&middot;</span>
+        <button class="qc-link" onclick="selectModelCompare('z-ai/glm-5.3-flash')">GLM 5.3 Flash</button>
+      </div>
+    `;
+  }
+
+  // Transparency callout
+  const calloutEl = document.getElementById("gate-callout");
+  if (!isCompare && (state.zdr !== "any" || state.geo !== "any" || state.uptime90 || state.certified)) {
+    const topVisibleAa = list.length ? Math.max(...list.map(e => e.aa)) : 0;
+    const hiddenStronger = MODELS.filter(m => m.aa > topVisibleAa && !list.some(r => r.modelId === m.modelId));
+    if (hiddenStronger.length > 0) {
+      const maxHidden = Math.max(...hiddenStronger.map(m => m.aa));
+      calloutEl.innerHTML = `
+        <span><strong>${hiddenStronger.length} higher-capability model${hiddenStronger.length === 1 ? "" : "s"}</strong> (up to AA ${maxHidden}) hidden by your active gates.</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${state.zdr === "default_only" ? `<button class="callout-btn" onclick="setZdrMode('all_zdr')">Include approval-gated ZDR</button>` : ""}
+          ${state.zdr !== "any" ? `<button class="callout-btn" onclick="setZdrMode('any')">Show all privacy tiers</button>` : ""}
+          ${state.geo !== "any" ? `<button class="callout-btn" onclick="setGeoMode('any')">All regions</button>` : ""}
+        </div>
+      `;
+      calloutEl.classList.add("show");
+    } else {
+      calloutEl.classList.remove("show");
+    }
+  } else {
+    calloutEl.classList.remove("show");
+  }
+
+  // Table Head
+  const thead = document.getElementById("wb-thead");
+  const isSorted = (k) => state.sort === k || (state.sort === "production" && k === "capability" && !isCompare);
+  if (isCompare) {
+    thead.innerHTML = `
+      <tr>
+        <th>#</th>
+        <th>Host Provider &amp; Path</th>
+        <th class="right sortable${isSorted("ttft") ? " sorted" : ""}" onclick="setSort('ttft')">TTFT p50 <span style="font-weight:400;">(EU)</span><span class="sort-ind">&#9652;</span></th>
+        <th class="right sortable${isSorted("uptime") ? " sorted" : ""}" onclick="setSort('uptime')">7d Uptime<span class="sort-ind">&#9662;</span></th>
+        <th>Privacy, Residency &amp; Hops</th>
+        <th class="right sortable${isSorted("price") ? " sorted" : ""}" onclick="setSort('price')">Blended Price<span class="sort-ind">&#9652;</span></th>
+        <th class="right">Receipt &amp; SDK</th>
+      </tr>
+    `;
+  } else {
+    thead.innerHTML = `
+      <tr>
+        <th>#</th>
+        <th>Model &amp; Host</th>
+        <th class="right sortable${isSorted("capability") ? " sorted" : ""}" onclick="setSort('capability')">AA Score<span class="sort-ind">&#9662;</span></th>
+        <th class="right sortable${isSorted("ttft") ? " sorted" : ""}" onclick="setSort('ttft')">TTFT p50 <span style="font-weight:400;">(EU)</span><span class="sort-ind">&#9652;</span></th>
+        <th class="right sortable${isSorted("uptime") ? " sorted" : ""}" onclick="setSort('uptime')">7d Uptime<span class="sort-ind">&#9662;</span></th>
+        <th>Privacy, Residency &amp; Hops</th>
+        <th class="right sortable${isSorted("price") ? " sorted" : ""}" onclick="setSort('price')">Blended Price<span class="sort-ind">&#9652;</span></th>
+        <th class="right">Receipt &amp; SDK</th>
+      </tr>
+    `;
+  }
+
+  const colSpan = isCompare ? 7 : 8;
+  const tbody = document.getElementById("wb-tbody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:32px; color:var(--ink-3);">No audited endpoints match your active filters. <button class="qc-link" onclick="resetAll()">Reset filters</button></td></tr>`;
+    return;
+  }
+
+  let html = "";
+  lastRenderedList = list;
+  list.forEach((ep, idx) => {
+    const isExp = state.expandedId === ep.id;
+    const monthly = ep.blended * volM;
+    const volLabel = volM >= 1000 ? "1B" : volM + "M";
+    const aaPct = Math.min(100, Math.round((ep.aa / 65) * 100));
+    const zdrClass = ep.zdrMode === "default" ? "tag-ok" : "tag-warn";
+    const hopsClass = ep.hops === 0 ? "tag-accent" : "tag-warn";
+    const uptimeClass = ep.uptime === null ? "" : (ep.uptime >= 90 ? "metric-ok" : "metric-warn");
+
+    const nameCell = isCompare
+      ? `
+        <a class="ep-model-link" href="/providers/${encodeURIComponent(ep.host)}" onclick="demoNav('Host compliance dossier', '/providers/${encodeURIComponent(ep.host)}', event)">
+          ${ep.host} <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <span>${ep.pathLabel}</span>
+          <span>&middot;</span>
+          <span>${ep.friction}</span>
+        </div>
+      `
+      : `
+        <a class="ep-model-link" href="/models/${ep.modelId}" onclick="demoNav('Model detail page', '/models/${ep.modelId}', event)">
+          ${ep.name} <span class="link-ext">&#8599;</span>
+        </a>
+        <div class="ep-sub">
+          <a class="ep-host-link" href="/providers/${encodeURIComponent(ep.host)}" onclick="demoNav('Host compliance dossier', '/providers/${encodeURIComponent(ep.host)}', event)">
+            ${ep.host} <span class="link-ext">&#8599;</span>
+          </a>
+          ${ep.hostCount > 1 ? `<span>&middot;</span><button class="compare-hosts-btn" onclick="event.stopPropagation(); selectModelCompare('${ep.modelId}')">Compare ${ep.hostCount} hosts</button>` : ""}
+        </div>
+      `;
+
+    html += `
+      <tr class="data-row${isExp ? " expanded" : ""}" onclick="toggleRow('${ep.id}')">
+        <td class="rank-cell num">${idx + 1}</td>
+        <td>${nameCell}</td>
+        ${!isCompare ? `
+          <td class="right">
+            <div class="aa-wrap">
+              <div class="aa-top">
+                <span class="aa-score num">${ep.aa}</span>
+                <span class="aa-tier">${ep.tier}</span>
+              </div>
+              <div class="aa-bar"><div class="aa-bar-fill" style="width:${aaPct}%"></div></div>
+            </div>
+          </td>
+        ` : ""}
+        <td class="right">
+          ${ep.ttft !== null ? `<div class="metric-val num">${ep.ttft}ms</div><div class="metric-sub">${ep.sampleProbe ? "sample" : "live p50"}</div>` : `<span class="pending-cell">pending</span>`}
+        </td>
+        <td class="right">
+          ${ep.uptime !== null ? `<div class="metric-val num ${uptimeClass}">${ep.uptime.toFixed(1)}%</div><div class="metric-sub">${ep.sampleProbe ? "sample" : "7d live"}</div>` : `<span class="pending-cell">pending</span>`}
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag ${zdrClass}">${ep.zdrLabel}</span>
+            <span class="tag">${ep.regionLabel} &middot; ${ep.entityCountry}</span>
+            <span class="tag ${hopsClass}">${ep.hops === 0 ? "0 hops" : "+1 hop"}</span>
+            ${ep.certs.length ? `<span class="tag">${ep.certs[0]}</span>` : ""}
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">${fmtMoney(ep.blended)}/M</div>
+          <div class="cost-sub num">~${fmtMoney(monthly, 0)}/mo @ ${volLabel}</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('${ep.id}')">
+            ${isExp ? "Hide" : "Inspect"} <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    `;
+
+    if (isExp) {
+      const snip = buildSnippet(ep, state.switchTab);
+      const safeCode = snip.code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      html += `
+        <tr class="detail-row">
+          <td colspan="${colSpan}">
+            <div class="inline-drawer">
+              <div class="drawer-col">
+                <div class="drawer-head">
+                  <span class="drawer-title">Audited DPA Receipt: ${ep.host}</span>
+                  <span class="drawer-meta num">Audited ${ep.auditDate}</span>
+                </div>
+                <p class="clause-text">&ldquo;${ep.clause}&rdquo;</p>
+                <p class="clause-exc"><strong>Carve-outs / exceptions:</strong> ${ep.exceptions}</p>
+                <div class="receipt-kv">
+                  <div class="kv-item">
+                    <span class="kv-k">Primary Source</span>
+                    <a class="kv-link mono" href="${ep.sourceUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${ep.sourceUrl.replace(/^https?:\/\//, "")}</a>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Router Hops / Path</span>
+                    <span class="kv-v">${ep.pathLabel} (${ep.hops === 0 ? "0 hops" : "+1 intermediary hop"})</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Certifications</span>
+                    <span class="kv-v">${ep.certs.length ? ep.certs.join(", ") : "None audited yet"}</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Onboarding</span>
+                    <span class="kv-v">${ep.friction}</span>
+                  </div>
+                </div>
+                <div class="drawer-deep-links">
+                  ${!isCompare && ep.hostCount > 1
+                    ? `<button onclick="event.stopPropagation(); selectModelCompare('${ep.modelId}')">Compare all ${ep.hostCount} hosts for ${ep.name} &rarr;</button>`
+                    : `<a href="/models/${ep.modelId}" onclick="demoNav('Model detail page', '/models/${ep.modelId}', event)">Full ${ep.name} page &rarr;</a>`}
+                  <a href="/providers/${encodeURIComponent(ep.host)}" onclick="demoNav('Host compliance dossier', '/providers/${encodeURIComponent(ep.host)}', event)">Full ${ep.host} dossier &rarr;</a>
+                </div>
+              </div>
+
+              <div class="drawer-col">
+                <div class="switch-tabs">
+                  <div class="s-tab-group">
+                    <button class="s-tab${state.switchTab === "direct" ? " active" : ""}" onclick="setSwitchTab('direct', event)">Direct SDK</button>
+                    <button class="s-tab${state.switchTab === "openrouter" ? " active" : ""}" onclick="setSwitchTab('openrouter', event)">Pin via OpenRouter</button>
+                    <button class="s-tab${state.switchTab === "litellm" ? " active" : ""}" onclick="setSwitchTab('litellm', event)">LiteLLM Config</button>
+                  </div>
+                  <button class="copy-btn" onclick="copyRowSnippet(${idx}, this, event)">Copy snippet</button>
+                </div>
+                <pre class="code-box mono">${safeCode}</pre>
+                <div class="switch-note">
+                  <span>${snip.note}</span>
+                  <a href="${snip.linkHref}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${snip.linkLabel} &rarr;</a>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+  });
+
+  tbody.innerHTML = html;
+}
+
+function init() { syncControls(); render(); }
+if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
+</script>
+</body>
+</html>

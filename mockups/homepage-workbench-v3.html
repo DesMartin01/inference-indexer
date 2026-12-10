@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="slate">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InferenceIndexer Workbench - Proposed Layout Mockup (v3.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --radius: 6px;
+  }
+
+  html[data-theme="slate"] {
+    --bg: #0c0e12;
+    --bg-sub: #12151c;
+    --bg-elev: #171b24;
+    --bg-hover: #1d222e;
+    --bg-code: #090b0f;
+    --border: #252b38;
+    --border-strong: #343c4d;
+    --ink: #f3f5f8;
+    --ink-2: #b4bdcc;
+    --ink-3: #8c96a8;
+    --accent: #6cb4ff;
+    --accent-hover: #8fc4ff;
+    --accent-soft: #132236;
+    --accent-border: #284b73;
+    --cta-bg: #f3f5f8;
+    --cta-ink: #0c0e12;
+    --cta-hover: #dce2ec;
+    --ok: #5cd69b;
+    --ok-bg: #10261d;
+    --ok-border: #1e4d38;
+    --warn: #f0b85c;
+    --warn-bg: #292011;
+    --warn-border: #59431d;
+  }
+
+  html[data-theme="daylight"] {
+    --bg: #ffffff;
+    --bg-sub: #f6f7f9;
+    --bg-elev: #ffffff;
+    --bg-hover: #eff1f5;
+    --bg-code: #11141a;
+    --border: #dfe3ea;
+    --border-strong: #c5ccd8;
+    --ink: #0e131b;
+    --ink-2: #3b4454;
+    --ink-3: #525d70;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eef4ff;
+    --accent-border: #bfd4fe;
+    --cta-bg: #0e131b;
+    --cta-ink: #ffffff;
+    --cta-hover: #252f3f;
+    --ok: #146c43;
+    --ok-bg: #eaf6ef;
+    --ok-border: #b7dfc7;
+    --warn: #92400e;
+    --warn-bg: #fef5e7;
+    --warn-border: #f3d4a3;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Mockup context banner */
+  .mock-bar {
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .mock-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mock-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .theme-switch {
+    display: inline-flex;
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+    gap: 2px;
+  }
+  .theme-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .theme-btn.active {
+    background: var(--bg-elev);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--border-strong);
+  }
+
+  .ii-container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+  }
+
+  /* ==============================================================
+     WORKBENCH v3.2: COMPOSABLE FILTERS + PRODUCTION RANK + ACCORDION
+     ============================================================== */
+  .workbench {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-sub);
+    overflow: hidden;
+  }
+
+  /* BAND 1: USE CASE + QUICK STARTING MACROS */
+  .band-usecase {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .band-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .pill-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .band-kicker {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .uc-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sub);
+    color: var(--ink-2);
+    padding: 7px 13px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .uc-pill:hover {
+    color: var(--ink);
+    background: var(--bg-hover);
+    border-color: var(--ink-3);
+  }
+  .uc-pill.active {
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    border-color: var(--cta-bg);
+    font-weight: 600;
+  }
+
+  .macro-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+  }
+  .macro-btn {
+    border: 1px dashed var(--border-strong);
+    background: transparent;
+    color: var(--ink-2);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .macro-btn:hover {
+    border-style: solid;
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .macro-btn.active {
+    border-style: solid;
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .reset-link {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    padding: 2px 4px;
+  }
+  .reset-link:hover { color: var(--accent); text-decoration: underline; }
+
+  /* BAND 2: COMBINABLE HARD-GATE REQUIREMENTS (AND LOGIC) */
+  .band-gates {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sub);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+  .ctrl-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+  .ctrl-select {
+    height: 33px;
+    padding: 0 9px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 2px;
+    gap: 2px;
+    height: 33px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 0 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active {
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    font-weight: 600;
+  }
+  .toggle-chip {
+    height: 33px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .toggle-chip:hover { color: var(--ink); border-color: var(--ink-3); }
+  .toggle-chip.active {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: var(--ok-border);
+    font-weight: 600;
+  }
+  .toggle-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .toggle-chip.active .toggle-dot { background: var(--ok); }
+
+  /* BAND 3: STATUS + RANKING PRIORITY STRIP */
+  .band-rank {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-strong { color: var(--ink); font-weight: 600; }
+  .status-sep { color: var(--ink-3); }
+
+  .rank-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rank-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+    color: var(--ink-2);
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.12s ease;
+  }
+  .rank-pill:hover { color: var(--ink); border-color: var(--border-strong); }
+  .rank-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+
+  /* TRANSPARENCY CALLOUT WHEN GATES HIDE HIGHER-CAPABILITY MODELS */
+  .gate-callout {
+    display: none;
+    padding: 9px 18px;
+    background: var(--warn-bg);
+    border-bottom: 1px solid var(--warn-border);
+    color: var(--warn);
+    font-size: 12.5px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .gate-callout.show { display: flex; }
+  .callout-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .callout-btn {
+    border: 1px solid var(--warn-border);
+    background: var(--bg-sub);
+    color: var(--ink);
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .callout-btn:hover { background: var(--bg-hover); }
+
+  /* TABLE + SORTABLE HEADERS */
+  .table-wrap { overflow-x: auto; }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: var(--bg-sub);
+  }
+  table.data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    user-select: none;
+  }
+  table.data-table th.right,
+  table.data-table td.right { text-align: right; }
+
+  th.sortable {
+    cursor: pointer;
+    transition: color 0.12s ease;
+  }
+  th.sortable:hover { color: var(--ink); }
+  th.sortable.sorted { color: var(--accent); }
+  .sort-ind {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 10px;
+    opacity: 0.55;
+  }
+  th.sortable.sorted .sort-ind { opacity: 1; color: var(--accent); }
+
+  tr.data-row {
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  tr.data-row td {
+    padding: 12px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr.data-row:hover { background: var(--bg-hover); }
+  tr.data-row.expanded { background: var(--accent-soft); }
+  tr.data-row.expanded td { border-bottom-color: var(--accent-border); }
+
+  .rank-cell {
+    font-weight: 600;
+    color: var(--ink-3);
+    width: 34px;
+  }
+  tr.data-row.expanded .rank-cell { color: var(--accent); }
+
+  /* Clickable Model & Host Links */
+  .ep-model-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13.5px;
+  }
+  .ep-model-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-ext {
+    font-size: 11px;
+    color: var(--ink-3);
+    opacity: 0.7;
+    transition: opacity 0.12s, color 0.12s;
+  }
+  .ep-model-link:hover .link-ext,
+  .ep-host-link:hover .link-ext {
+    opacity: 1;
+    color: var(--accent);
+  }
+  .ep-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .ep-host-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--ink-2);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .ep-host-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .meta-pill {
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink-3);
+  }
+
+  /* Capability (AA Score) cell */
+  .aa-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .aa-top {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .aa-score {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .aa-tier {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  .aa-bar {
+    width: 58px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .aa-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* Separate TTFT & Uptime cells */
+  .metric-val {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13.5px;
+  }
+  .metric-ok { color: var(--ok); }
+  .metric-warn { color: var(--warn); }
+  .metric-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .pending-cell {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  /* Privacy, Residency & Hops tags */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .tag-ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: var(--ok-border);
+  }
+  .tag-warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+  .tag-accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  /* Price cell */
+  .cost-main {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13.5px;
+  }
+  .cost-sub {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  /* Expand button column */
+  .expand-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-sans);
+    transition: all 0.12s ease;
+  }
+  .expand-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+  tr.data-row.expanded .expand-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .chev {
+    display: inline-block;
+    font-size: 9px;
+    transition: transform 0.15s ease;
+  }
+  tr.data-row.expanded .chev { transform: rotate(180deg); }
+
+  /* Inline Expanded Detail Row */
+  tr.detail-row td {
+    padding: 0;
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+  }
+  .inline-drawer {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    border-left: 3px solid var(--accent);
+  }
+  .drawer-col {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .drawer-col:first-child { border-right: 1px solid var(--border); }
+  .drawer-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .drawer-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .drawer-meta { font-size: 12px; color: var(--ink-3); }
+  .clause-text { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .clause-exc {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--warn);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    padding: 7px 10px;
+    border-radius: 4px;
+  }
+  .receipt-kv {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .kv-item { display: flex; flex-direction: column; gap: 2px; }
+  .kv-k { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kv-v { color: var(--ink); font-weight: 500; }
+  .kv-link { color: var(--accent); text-decoration: none; font-size: 12px; overflow-wrap: anywhere; }
+  .kv-link:hover { text-decoration: underline; }
+  .why-line {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .why-line strong { color: var(--ink); }
+  .drawer-deep-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+    font-size: 12.5px;
+  }
+  .drawer-deep-links a { color: var(--accent); font-weight: 500; text-decoration: none; }
+  .drawer-deep-links a:hover { text-decoration: underline; }
+
+  /* Switch Recipe Column */
+  .switch-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .s-tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .s-tab {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sub);
+    color: var(--ink-2);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .s-tab:hover { color: var(--ink); }
+  .s-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+  .copy-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sub);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .copy-btn:hover { background: var(--bg-hover); }
+  .code-box {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-code);
+    color: #e2e8f0;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .switch-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .switch-note a { color: var(--accent); font-weight: 500; text-decoration: none; }
+  .switch-note a:hover { text-decoration: underline; }
+
+  .wb-footer-note {
+    padding: 10px 18px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 960px) {
+    .inline-drawer { grid-template-columns: 1fr; }
+    .drawer-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="mock-bar">
+  <div class="mock-bar-left">
+    <span class="mock-badge">Mockup v3.2</span>
+    <span><strong style="color: var(--ink);">Composable Workbench</strong> &middot; Wide default (no ZDR lock), combinable AND gates, separate sortable TTFT &amp; Uptime columns, Row 1 open</span>
+  </div>
+  <div class="theme-switch" role="group" aria-label="Theme">
+    <button class="theme-btn active" id="btn-slate" onclick="setTheme('slate')">Slate</button>
+    <button class="theme-btn" id="btn-daylight" onclick="setTheme('daylight')">Daylight</button>
+  </div>
+</div>
+
+<div class="ii-container">
+  <div class="workbench" id="workbench">
+
+    <!-- BAND 1: USE CASE + QUICK STARTING MACROS (NON-EXCLUSIVE) -->
+    <div class="band-usecase">
+      <div class="band-row">
+        <div class="pill-group" role="group" aria-label="Use case">
+          <span class="band-kicker">Use case</span>
+          <button class="uc-pill active" data-uc="coding" onclick="selectUseCase('coding')">Coding Agent</button>
+          <button class="uc-pill" data-uc="tooluse" onclick="selectUseCase('tooluse')">Tool-Use &amp; JSON</button>
+          <button class="uc-pill" data-uc="rag" onclick="selectUseCase('rag')">RAG &amp; Extraction</button>
+          <button class="uc-pill" data-uc="research" onclick="selectUseCase('research')">Research &amp; Synthesis</button>
+          <button class="uc-pill" data-uc="support" onclick="selectUseCase('support')">High-Volume Support</button>
+        </div>
+        <span style="font-size: 12px; color: var(--ink-3);" id="uc-hint"></span>
+      </div>
+
+      <div class="macro-row">
+        <div class="pill-group" role="group" aria-label="Quick presets">
+          <span class="band-kicker">Quick presets</span>
+          <button class="macro-btn" data-macro="prod-zdr" onclick="applyMacro('prod-zdr')">Production Coding + ZDR</button>
+          <button class="macro-btn" data-macro="eu-sov" onclick="applyMacro('eu-sov')">EU Sovereign + Default ZDR</button>
+          <button class="macro-btn" data-macro="fast-vol" onclick="applyMacro('fast-vol')">Lowest Latency &amp; High Volume</button>
+          <button class="macro-btn" data-macro="sec-direct" onclick="applyMacro('sec-direct')">0-Hop Certified Hosts</button>
+        </div>
+        <button class="reset-link" onclick="resetFilters()">Reset all filters</button>
+      </div>
+    </div>
+
+    <!-- BAND 2: COMBINABLE HARD-GATE REQUIREMENTS (ALL COMPOSE WITH AND) -->
+    <div class="band-gates">
+      <div class="ctrl-row">
+        <div class="ctrl-block">
+          <span class="ctrl-label">Privacy posture</span>
+          <div class="seg" role="group" aria-label="Privacy posture">
+            <button class="seg-btn active" data-zdr="any" onclick="setZdr('any')">Any</button>
+            <button class="seg-btn" data-zdr="all_zdr" onclick="setZdr('all_zdr')">ZDR (all)</button>
+            <button class="seg-btn" data-zdr="default_only" onclick="setZdr('default_only')">Default ZDR</button>
+          </div>
+        </div>
+
+        <div class="ctrl-block">
+          <span class="ctrl-label">Residency &amp; entity</span>
+          <div class="seg" role="group" aria-label="Residency">
+            <button class="seg-btn active" data-geo="any" onclick="setGeo('any')">Any</button>
+            <button class="seg-btn" data-geo="eu" onclick="setGeo('eu')">EU</button>
+            <button class="seg-btn" data-geo="eu_entity" onclick="setGeo('eu_entity')">EU Entity</button>
+            <button class="seg-btn" data-geo="us" onclick="setGeo('us')">US</button>
+          </div>
+        </div>
+
+        <div class="ctrl-block">
+          <span class="ctrl-label">Security &amp; reliability</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="toggle-chip active" id="gate-direct" onclick="toggleGate('directOnly')">
+              <span class="toggle-dot"></span>Direct (0 hops)
+            </button>
+            <button class="toggle-chip" id="gate-soc2" onclick="toggleGate('certified')">
+              <span class="toggle-dot"></span>SOC 2 / ISO
+            </button>
+            <button class="toggle-chip" id="gate-uptime" onclick="toggleGate('uptime90')">
+              <span class="toggle-dot"></span>90%+ Uptime
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="ctrl-aa">Min capability</label>
+          <select id="ctrl-aa" class="ctrl-select" onchange="manualGateChange()">
+            <option value="0">Any AA</option>
+            <option value="25">AA 25+</option>
+            <option value="35" selected>AA 35+ (Standard+)</option>
+            <option value="45">AA 45+ (Strong)</option>
+            <option value="52">AA 52+ (Frontier)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <label class="ctrl-label" for="ctrl-vol">Monthly volume</label>
+        <select id="ctrl-vol" class="ctrl-select num" onchange="render()">
+          <option value="50">50M / mo</option>
+          <option value="250" selected>250M / mo</option>
+          <option value="1000">1B / mo</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- BAND 3: RESULT COUNT + RANK PRIORITY (NEVER MUTATES BAND 2 GATES) -->
+    <div class="band-rank">
+      <div class="status-left" id="status-text"></div>
+      <div class="rank-bar" role="group" aria-label="Sort priority">
+        <span style="color: var(--ink-3); font-size: 12px;">Rank by:</span>
+        <button class="rank-pill active" data-sort="production" onclick="setSort('production')">Production (AA &rarr; Speed &rarr; Price)</button>
+        <button class="rank-pill" data-sort="capability" onclick="setSort('capability')">Capability</button>
+        <button class="rank-pill" data-sort="ttft" onclick="setSort('ttft')">TTFT</button>
+        <button class="rank-pill" data-sort="uptime" onclick="setSort('uptime')">Uptime</button>
+        <button class="rank-pill" data-sort="value" onclick="setSort('value')">Best Value</button>
+        <button class="rank-pill" data-sort="price" onclick="setSort('price')">Price</button>
+      </div>
+    </div>
+
+    <!-- TRANSPARENCY CALLOUT: SURFACES HIGHER-CAPABILITY MODELS HIDDEN BY STRICT GATES -->
+    <div class="gate-callout" id="gate-callout"></div>
+
+    <!-- TABLE WITH SEPARATE SORTABLE TTFT & UPTIME COLUMNS + INLINE ACCORDION -->
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Model &amp; Host</th>
+            <th class="right sortable" id="th-capability" onclick="setSort('capability')">
+              AA Intelligence<span class="sort-ind">&#9662;</span>
+            </th>
+            <th class="right sortable" id="th-ttft" onclick="setSort('ttft')" title="Time to first token, hourly Dublin (EU) probe">
+              TTFT p50 <span style="font-weight:400;">(EU)</span><span class="sort-ind">&#9652;</span>
+            </th>
+            <th class="right sortable" id="th-uptime" onclick="setSort('uptime')" title="7-day live probe success rate">
+              7d Uptime<span class="sort-ind">&#9662;</span>
+            </th>
+            <th>Privacy, Residency &amp; Hops</th>
+            <th class="right sortable" id="th-price" onclick="setSort('price')">
+              Blended Price<span class="sort-ind">&#9652;</span>
+            </th>
+            <th class="right">Receipt &amp; SDK</th>
+          </tr>
+        </thead>
+        <tbody id="wb-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="wb-footer-note">
+      <span>Latency &amp; uptime measured by hourly probes from Dublin (EU). Click any model or host name for its full page.</span>
+      <span>Prompt-injection resilience benchmarks: <strong style="color: var(--ink-2);">roadmap (not yet measured)</strong></span>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const USE_CASES = {
+  coding: {
+    label: "Coding Agent",
+    defaultAa: 35,
+    preferReasoning: true,
+    minContextK: 128,
+    hint: "Coding Agent: rewards reasoning + 128k+ context"
+  },
+  tooluse: {
+    label: "Tool-Use & JSON",
+    defaultAa: 35,
+    preferReasoning: false,
+    minContextK: 64,
+    hint: "Tool-Use & JSON: rewards deterministic non-reasoning + low latency"
+  },
+  rag: {
+    label: "RAG & Extraction",
+    defaultAa: 25,
+    preferReasoning: false,
+    minContextK: 128,
+    hint: "RAG & Extraction: rewards 128k+ context, no thinking-token tax"
+  },
+  research: {
+    label: "Research & Synthesis",
+    defaultAa: 45,
+    preferReasoning: true,
+    minContextK: 200,
+    hint: "Research: rewards frontier reasoning + 200k+ context"
+  },
+  support: {
+    label: "High-Volume Support",
+    defaultAa: 25,
+    preferReasoning: false,
+    minContextK: 32,
+    hint: "High-Volume Support: rewards low TTFT + low $/M"
+  }
+};
+
+// Live-grounded endpoints from api.inferenceindexer.ai (Dec 9 2026)
+const ENDPOINTS = [
+  {
+    id: "google/gemini-4-neon::Google AI Studio",
+    modelId: "google/gemini-4-neon",
+    name: "Google: Gemini 4 Neon",
+    tier: "Frontier",
+    aa: 62,
+    contextK: 1000,
+    isReasoning: true,
+    host: "Google AI Studio",
+    blended: 10.20,
+    ttft: null,
+    uptime: null,
+    zdrMode: "none",
+    zdrLabel: "No default ZDR",
+    regions: ["us"],
+    regionLabel: "Global / US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    auditDate: "2026-12-08",
+    clause: "No default ZDR on Gemini API. Paid tier: limited-period abuse logs. Free tier: human review + training on prompts. EEA/UK/CH users restricted to Paid Services. Paid API may cache/store transiently in any Google facility globally; Vertex AI required for EU region pinning.",
+    exceptions: "Free tier trains; transient global caching on Paid; EU pinning requires Vertex AI",
+    sourceUrl: "https://ai.google.dev/gemini-api/terms",
+    friction: "Free tier; no card (paid = instant card)",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    nativeModel: "gemini-4-neon",
+    envVar: "GEMINI_API_KEY",
+    orSlug: "google",
+    consoleUrl: "https://aistudio.google.com/apikey"
+  },
+  {
+    id: "anthropic/claude-opus-5.5::Anthropic",
+    modelId: "anthropic/claude-opus-5.5",
+    name: "Anthropic: Claude Opus 5.5",
+    tier: "Frontier",
+    aa: 59,
+    contextK: 200,
+    isReasoning: true,
+    host: "Anthropic",
+    blended: 13.60,
+    ttft: null,
+    uptime: null,
+    zdrMode: "approval_gated",
+    zdrLabel: "Approval ZDR",
+    regions: ["us"],
+    regionLabel: "US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    auditDate: "2026-12-08",
+    clause: "Up to 30 days backend retention on standard commercial terms. ZDR (Legacy/EFS beta) requires contacting sales and is enabled per organization: a new org under the same account does NOT inherit ZDR.",
+    exceptions: "Sales-gated, per-org, no org inheritance; CORS blocked under ZDR; code execution excluded",
+    sourceUrl: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.anthropic.com/v1",
+    nativeModel: "claude-opus-5-5",
+    envVar: "ANTHROPIC_API_KEY",
+    orSlug: "anthropic",
+    consoleUrl: "https://console.anthropic.com/settings/keys"
+  },
+  {
+    id: "anthropic/claude-sonnet-5.5::Anthropic",
+    modelId: "anthropic/claude-sonnet-5.5",
+    name: "Anthropic: Claude Sonnet 5.5",
+    tier: "Frontier",
+    aa: 55,
+    contextK: 200,
+    isReasoning: true,
+    host: "Anthropic",
+    blended: 6.80,
+    ttft: null,
+    uptime: null,
+    zdrMode: "approval_gated",
+    zdrLabel: "Approval ZDR",
+    regions: ["us"],
+    regionLabel: "US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    auditDate: "2026-12-08",
+    clause: "Up to 30 days backend retention on standard commercial terms. ZDR requires contacting sales and is enabled per organization.",
+    exceptions: "Sales-gated, per-org, no org inheritance; CORS blocked under ZDR",
+    sourceUrl: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.anthropic.com/v1",
+    nativeModel: "claude-sonnet-5-5",
+    envVar: "ANTHROPIC_API_KEY",
+    orSlug: "anthropic",
+    consoleUrl: "https://console.anthropic.com/settings/keys"
+  },
+  {
+    id: "openai/gpt-6.1-sol::OpenAI",
+    modelId: "openai/gpt-6.1-sol",
+    name: "OpenAI: GPT-6.1 Sol",
+    tier: "Frontier",
+    aa: 55,
+    contextK: 256,
+    isReasoning: true,
+    host: "OpenAI",
+    blended: 6.80,
+    ttft: null,
+    uptime: null,
+    zdrMode: "approval_gated",
+    zdrLabel: "Approval ZDR",
+    regions: ["us", "eu"],
+    regionLabel: "US & EU",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    auditDate: "2026-12-08",
+    clause: "Prompts and classifier outputs sit in 30-day abuse monitoring logs by default. 'No training on API data' is NOT ZDR. ZDR or Modified Abuse Monitoring requires OpenAI approval.",
+    exceptions: "30-day abuse logs default; store:true retains 30d; /v1/realtime not EU-compliant",
+    sourceUrl: "https://developers.openai.com/api/docs/guides/your-data",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.openai.com/v1",
+    nativeModel: "gpt-6.1-sol",
+    envVar: "OPENAI_API_KEY",
+    orSlug: "openai",
+    consoleUrl: "https://platform.openai.com/api-keys"
+  },
+  {
+    id: "google/gemini-4-hydrogen::Google AI Studio",
+    modelId: "google/gemini-4-hydrogen",
+    name: "Google: Gemini 4 Hydrogen",
+    tier: "Frontier",
+    aa: 54,
+    contextK: 1000,
+    isReasoning: false,
+    host: "Google AI Studio",
+    blended: 5.10,
+    ttft: null,
+    uptime: null,
+    zdrMode: "none",
+    zdrLabel: "No default ZDR",
+    regions: ["us"],
+    regionLabel: "Global / US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    auditDate: "2026-12-08",
+    clause: "No default ZDR on Gemini API. Paid tier: limited-period abuse logs. Free tier: human review + training on prompts.",
+    exceptions: "Free tier trains; transient global caching on Paid; EU pinning requires Vertex AI",
+    sourceUrl: "https://ai.google.dev/gemini-api/terms",
+    friction: "Free tier; no card (paid = instant card)",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    nativeModel: "gemini-4-hydrogen",
+    envVar: "GEMINI_API_KEY",
+    orSlug: "google",
+    consoleUrl: "https://aistudio.google.com/apikey"
+  },
+  {
+    id: "moonshotai/kimi-k3.1-pro::DeepInfra",
+    modelId: "moonshotai/kimi-k3.1-pro",
+    name: "MoonshotAI: Kimi K3.1 Pro",
+    tier: "Standard",
+    aa: 47,
+    contextK: 256,
+    isReasoning: true,
+    host: "DeepInfra",
+    blended: 6.80,
+    ttft: 553,
+    uptime: 91.7,
+    zdrMode: "default",
+    zdrLabel: "Default ZDR",
+    regions: ["us"],
+    regionLabel: "US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: [],
+    auditDate: "2026-12-08",
+    clause: "Default ZDR on self-hosted open models: nothing on disk, memory only. Forwarded models (Google, Anthropic) are subject to the upstream provider's retention terms.",
+    exceptions: "Third-party forwarding carve-out (Google/Anthropic models); bulk inference temp disk",
+    sourceUrl: "https://deepinfra.com/docs/data",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.deepinfra.com/v1/openai",
+    nativeModel: "moonshotai/Kimi-K3.1-Pro",
+    envVar: "DEEPINFRA_API_KEY",
+    orSlug: "deepinfra",
+    consoleUrl: "https://deepinfra.com/dash/api_keys"
+  },
+  {
+    id: "qwen/qwen4-max::DeepInfra",
+    modelId: "qwen/qwen4-max",
+    name: "Qwen: Qwen4 Max",
+    tier: "Standard",
+    aa: 43,
+    contextK: 128,
+    isReasoning: false,
+    host: "DeepInfra",
+    blended: 3.12,
+    ttft: 553,
+    uptime: 91.7,
+    zdrMode: "default",
+    zdrLabel: "Default ZDR",
+    regions: ["us"],
+    regionLabel: "US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: [],
+    auditDate: "2026-12-08",
+    clause: "Default ZDR on self-hosted open models: nothing on disk, memory only. Prompts and outputs are never persisted.",
+    exceptions: "Third-party forwarding carve-out; bulk inference temp disk",
+    sourceUrl: "https://deepinfra.com/docs/data",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.deepinfra.com/v1/openai",
+    nativeModel: "Qwen/Qwen4-Max",
+    envVar: "DEEPINFRA_API_KEY",
+    orSlug: "deepinfra",
+    consoleUrl: "https://deepinfra.com/dash/api_keys"
+  },
+  {
+    id: "mistralai/mistral-large-3::Mistral",
+    modelId: "mistralai/mistral-large-3",
+    name: "Mistral: Large 3",
+    tier: "Standard",
+    aa: 42,
+    contextK: 128,
+    isReasoning: false,
+    host: "Mistral",
+    blended: 3.60,
+    ttft: 376,
+    uptime: 70.1,
+    zdrMode: "approval_gated",
+    zdrLabel: "Approval ZDR",
+    regions: ["eu"],
+    regionLabel: "EU",
+    entityCountry: "FR",
+    euEntity: true,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["ISO 27001"],
+    auditDate: "2026-12-08",
+    clause: "DPA Section 2.3 authorizes automated moderation and abuse monitoring on APIs unless ZDR has been activated. 30-day abuse monitoring default.",
+    exceptions: "30-day abuse monitoring default unless ZDR activated; in-app feedback grants training rights",
+    sourceUrl: "https://legal.mistral.ai/terms/data-processing-addendum/",
+    friction: "Instant card - EUR billing",
+    baseUrl: "https://api.mistral.ai/v1",
+    nativeModel: "mistral-large-latest",
+    envVar: "MISTRAL_API_KEY",
+    orSlug: "mistral",
+    consoleUrl: "https://console.mistral.ai/api-keys"
+  },
+  {
+    id: "anthropic/claude-haiku-5.5::Anthropic",
+    modelId: "anthropic/claude-haiku-5.5",
+    name: "Anthropic: Claude Haiku 5.5",
+    tier: "Standard",
+    aa: 37,
+    contextK: 200,
+    isReasoning: false,
+    host: "Anthropic",
+    blended: 0.34,
+    ttft: null,
+    uptime: null,
+    zdrMode: "approval_gated",
+    zdrLabel: "Approval ZDR",
+    regions: ["us"],
+    regionLabel: "US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["SOC 2 Type II", "ISO 27001", "HIPAA BAA"],
+    auditDate: "2026-12-08",
+    clause: "Up to 30 days backend retention on standard commercial terms. ZDR requires contacting sales and is enabled per organization.",
+    exceptions: "Sales-gated, per-org, no org inheritance",
+    sourceUrl: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.anthropic.com/v1",
+    nativeModel: "claude-haiku-5-5",
+    envVar: "ANTHROPIC_API_KEY",
+    orSlug: "anthropic",
+    consoleUrl: "https://console.anthropic.com/settings/keys"
+  },
+  {
+    id: "deepseek/deepseek-v4.1-flash-1017::TensorX",
+    modelId: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek: DeepSeek V4.1 Flash",
+    tier: "Standard",
+    aa: 32,
+    contextK: 128,
+    isReasoning: false,
+    host: "TensorX",
+    blended: 0.84,
+    ttft: 599,
+    uptime: 91.5,
+    zdrMode: "default",
+    zdrLabel: "Default ZDR",
+    regions: ["eu"],
+    regionLabel: "EU (IE/FI)",
+    entityCountry: "IE",
+    euEntity: true,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: [],
+    auditDate: "2026-12-08",
+    clause: "Customer API Data is processed only transiently in ephemeral memory solely to the extent necessary to provide the Services and is not persisted to any storage system; return or recovery of Customer API Data by TensorX is technically impossible.",
+    exceptions: "ISO 27001 in progress (infrastructure partner certified); US sub-processors only for billing/support email, not inference data",
+    sourceUrl: "https://tensorx.ai/dpa/",
+    friction: "Self-serve console, card or crypto top-up",
+    baseUrl: "https://api.tensorx.ai/v1",
+    nativeModel: "deepseek/deepseek-v4.1-flash-1017",
+    envVar: "TENSORX_API_KEY",
+    orSlug: null,
+    consoleUrl: "https://console.tensorx.ai"
+  },
+  {
+    id: "deepseek/deepseek-v4.1-flash-1017::Fireworks",
+    modelId: "deepseek/deepseek-v4.1-flash-1017",
+    name: "DeepSeek: DeepSeek V4.1 Flash",
+    tier: "Standard",
+    aa: 32,
+    contextK: 128,
+    isReasoning: false,
+    host: "Fireworks",
+    blended: 0.60,
+    ttft: 652,
+    uptime: 71.8,
+    zdrMode: "default",
+    zdrLabel: "Default ZDR",
+    regions: ["us"],
+    regionLabel: "US",
+    entityCountry: "US",
+    euEntity: false,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: [],
+    auditDate: "2026-12-08",
+    clause: "Default ZDR on open models: prompts/outputs in volatile RAM only, nothing in persistent storage.",
+    exceptions: "Responses API defaults store=True (30d) unless store=False; Batch API excluded from ZDR",
+    sourceUrl: "https://docs.fireworks.ai/guides/security_compliance/data_handling",
+    friction: "Instant card - USD billing",
+    baseUrl: "https://api.fireworks.ai/inference/v1",
+    nativeModel: "accounts/fireworks/models/deepseek-v4p1-flash",
+    envVar: "FIREWORKS_API_KEY",
+    orSlug: "fireworks",
+    consoleUrl: "https://fireworks.ai/account/api-keys"
+  },
+  {
+    id: "qwen/qwen3.8-27b::OVHcloud",
+    modelId: "qwen/qwen3.8-27b",
+    name: "Qwen: Qwen 3.8 27B",
+    tier: "Budget",
+    aa: 28,
+    contextK: 128,
+    isReasoning: false,
+    host: "OVHcloud",
+    blended: 0.45,
+    ttft: null,
+    uptime: null,
+    zdrMode: "default",
+    zdrLabel: "Default ZDR",
+    regions: ["eu"],
+    regionLabel: "EU (FR)",
+    entityCountry: "FR",
+    euEntity: true,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: ["SOC 2 Type II", "ISO 27001", "HDS"],
+    auditDate: "2026-12-08",
+    clause: "Default ZDR: prompts excluded from storage; only billing metadata retained. Base API carries 99.5% SLA.",
+    exceptions: "Batch mode beta without SLA; SecNumCloud scope offer-specific",
+    sourceUrl: "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
+    friction: "Instant card - EUR billing",
+    baseUrl: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+    nativeModel: "Qwen3.8-27B",
+    envVar: "OVH_AI_ENDPOINTS_KEY",
+    orSlug: null,
+    consoleUrl: "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/"
+  },
+  {
+    id: "z-ai/glm-5.3-flash::TensorX",
+    modelId: "z-ai/glm-5.3-flash",
+    name: "Z.ai: GLM 5.3 Flash",
+    tier: "Budget",
+    aa: 28,
+    contextK: 128,
+    isReasoning: false,
+    host: "TensorX",
+    blended: 0.36,
+    ttft: 599,
+    uptime: 91.5,
+    zdrMode: "default",
+    zdrLabel: "Default ZDR",
+    regions: ["eu"],
+    regionLabel: "EU (IE/FI)",
+    entityCountry: "IE",
+    euEntity: true,
+    hops: 0,
+    hopsLabel: "0 hops",
+    certs: [],
+    auditDate: "2026-12-08",
+    clause: "Prompts and completions are processed in ephemeral enclaves, never logged, never used for training, and never shared with model providers or third parties.",
+    exceptions: "ISO 27001 in progress (infra partner certified); SOC 2 planned",
+    sourceUrl: "https://tensorx.ai/dpa/",
+    friction: "Self-serve console, card or crypto top-up",
+    baseUrl: "https://api.tensorx.ai/v1",
+    nativeModel: "z-ai/glm-5.3-flash",
+    envVar: "TENSORX_API_KEY",
+    orSlug: null,
+    consoleUrl: "https://console.tensorx.ai"
+  }
+];
+
+const state = {
+  useCase: "coding",
+  activeMacro: "",
+  zdr: "any",        // default posture: wide range, not locked to ZDR
+  geo: "any",        // any | eu | eu_entity | us
+  directOnly: true,
+  certified: false,
+  uptime90: false,
+  sort: "production", // production | capability | ttft | uptime | value | price
+  expandedId: null,
+  switchTab: "direct"
+};
+
+let lastRenderedList = [];
+
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("btn-slate").classList.toggle("active", t === "slate");
+  document.getElementById("btn-daylight").classList.toggle("active", t === "daylight");
+}
+
+function selectUseCase(uc) {
+  state.useCase = uc;
+  state.activeMacro = "";
+  document.getElementById("ctrl-aa").value = String(USE_CASES[uc].defaultAa);
+  state.expandedId = null;
+  syncControls();
+  render();
+}
+
+function applyMacro(key) {
+  state.activeMacro = key;
+  const aaEl = document.getElementById("ctrl-aa");
+  if (key === "prod-zdr") {
+    state.useCase = "coding";
+    state.zdr = "all_zdr";
+    state.geo = "any";
+    state.directOnly = true;
+    state.certified = false;
+    state.uptime90 = false;
+    aaEl.value = "35";
+    state.sort = "production";
+  } else if (key === "eu-sov") {
+    state.zdr = "default_only";
+    state.geo = "eu_entity";
+    state.directOnly = true;
+    state.certified = false;
+    state.uptime90 = false;
+    aaEl.value = "25";
+    state.sort = "production";
+  } else if (key === "fast-vol") {
+    state.zdr = "any";
+    state.geo = "any";
+    state.directOnly = true;
+    state.certified = false;
+    state.uptime90 = true;
+    aaEl.value = "25";
+    state.sort = "ttft";
+  } else if (key === "sec-direct") {
+    state.zdr = "any";
+    state.geo = "any";
+    state.directOnly = true;
+    state.certified = true;
+    state.uptime90 = false;
+    aaEl.value = "35";
+    state.sort = "capability";
+  }
+  state.expandedId = null;
+  syncControls();
+  render();
+}
+
+function resetFilters() {
+  state.activeMacro = "";
+  state.zdr = "any";
+  state.geo = "any";
+  state.directOnly = true;
+  state.certified = false;
+  state.uptime90 = false;
+  document.getElementById("ctrl-aa").value = String(USE_CASES[state.useCase].defaultAa);
+  state.sort = "production";
+  state.expandedId = null;
+  syncControls();
+  render();
+}
+
+function setZdr(val) {
+  state.zdr = val;
+  state.activeMacro = "";
+  syncControls();
+  render();
+}
+
+function setGeo(val) {
+  state.geo = val;
+  state.activeMacro = "";
+  syncControls();
+  render();
+}
+
+function toggleGate(key) {
+  state[key] = !state[key];
+  state.activeMacro = "";
+  syncControls();
+  render();
+}
+
+function manualGateChange() {
+  state.activeMacro = "";
+  syncControls();
+  render();
+}
+
+function setSort(mode) {
+  state.sort = mode;
+  syncControls();
+  render();
+}
+
+function syncControls() {
+  document.querySelectorAll(".uc-pill").forEach(b => b.classList.toggle("active", b.dataset.uc === state.useCase));
+  document.querySelectorAll(".macro-btn").forEach(b => b.classList.toggle("active", b.dataset.macro === state.activeMacro));
+  document.querySelectorAll("[data-zdr]").forEach(b => b.classList.toggle("active", b.dataset.zdr === state.zdr));
+  document.querySelectorAll("[data-geo]").forEach(b => b.classList.toggle("active", b.dataset.geo === state.geo));
+  document.getElementById("gate-direct").classList.toggle("active", state.directOnly);
+  document.getElementById("gate-soc2").classList.toggle("active", state.certified);
+  document.getElementById("gate-uptime").classList.toggle("active", state.uptime90);
+  document.querySelectorAll(".rank-pill").forEach(b => b.classList.toggle("active", b.dataset.sort === state.sort));
+
+  // Highlight sorted column header
+  ["th-capability", "th-ttft", "th-uptime", "th-price"].forEach(id => {
+    document.getElementById(id).classList.remove("sorted");
+  });
+  if (state.sort === "capability" || state.sort === "production") {
+    document.getElementById("th-capability").classList.add("sorted");
+  } else if (state.sort === "ttft") {
+    document.getElementById("th-ttft").classList.add("sorted");
+  } else if (state.sort === "uptime") {
+    document.getElementById("th-uptime").classList.add("sorted");
+  } else if (state.sort === "price" || state.sort === "value") {
+    document.getElementById("th-price").classList.add("sorted");
+  }
+}
+
+function fmtMoney(n, digits = 2) {
+  return "$" + n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function passesGates(ep, opts) {
+  if (ep.aa < opts.aaMin) return false;
+  if (opts.zdr === "default_only" && ep.zdrMode !== "default") return false;
+  if (opts.zdr === "all_zdr" && ep.zdrMode === "none") return false;
+  if (opts.geo === "eu" && !ep.regions.includes("eu")) return false;
+  if (opts.geo === "eu_entity" && !ep.euEntity) return false;
+  if (opts.geo === "us" && !ep.regions.includes("us")) return false;
+  if (opts.directOnly && ep.hops > 0) return false;
+  if (opts.certified && ep.certs.length === 0) return false;
+  if (opts.uptime90 && (ep.uptime === null || ep.uptime < 90)) return false;
+  return true;
+}
+
+function explainRank(ep, idx, ucCfg) {
+  const parts = [`Rank ${idx + 1} for ${ucCfg.label}`];
+  if (ucCfg.preferReasoning && ep.isReasoning) {
+    parts.push(`reasoning-capable (AA ${ep.aa})`);
+  } else if (!ucCfg.preferReasoning && !ep.isReasoning) {
+    parts.push(`non-reasoning avoids thinking overhead (AA ${ep.aa})`);
+  } else {
+    parts.push(`AA ${ep.aa}`);
+  }
+  if (ep.ttft !== null && ep.uptime !== null) {
+    parts.push(`${ep.ttft}ms EU TTFT, ${ep.uptime.toFixed(1)}% 7d uptime`);
+  }
+  parts.push(`${fmtMoney(ep.blended)}/M on ${ep.host} (${ep.zdrLabel})`);
+  return parts.join(" · ") + ".";
+}
+
+function buildSnippet(ep, tab) {
+  if (tab === "direct") {
+    return {
+      code:
+`// OpenAI-compatible drop-in (0 router hops, direct to ${ep.host})
+const client = new OpenAI({
+  baseURL: "${ep.baseUrl}",
+  apiKey: process.env.${ep.envVar},
+});
+// model: "${ep.nativeModel}"`,
+      note: `Direct onboarding: ${ep.friction}.`,
+      linkLabel: "Open API keys console",
+      linkHref: ep.consoleUrl
+    };
+  }
+  if (tab === "openrouter") {
+    if (ep.orSlug) {
+      return {
+        code:
+`// Pin this exact host via OpenRouter (+1 router hop)
+{
+  "model": "${ep.modelId}",
+  "provider": {
+    "only": ["${ep.orSlug}"],
+    "allow_fallbacks": false,
+    "data_collection": "deny"
+  }
+}`,
+        note: "Zero new signup. Traffic passes through OpenRouter proxy (+1 hop).",
+        linkLabel: "Compare direct vs proxy",
+        linkHref: `/models/${ep.modelId}`
+      };
+    }
+    return {
+      code:
+`// ${ep.host} is not pinned through OpenRouter in the audited dossier.
+// Use Direct SDK or LiteLLM Config to route directly with 0 intermediary hops.`,
+      note: "No verified OpenRouter pin for this host.",
+      linkLabel: "View host dossier",
+      linkHref: `/providers/${encodeURIComponent(ep.host)}`
+    };
+  }
+  return {
+    code:
+`# litellm_config.yaml
+model_list:
+  - model_name: ${state.useCase}-verified
+    litellm_params:
+      model: openai/${ep.nativeModel}
+      api_base: ${ep.baseUrl}
+      api_key: os.environ/${ep.envVar}`,
+    note: "Drop into an existing LiteLLM router or agent harness.",
+    linkLabel: "Open API keys console",
+    linkHref: ep.consoleUrl
+  };
+}
+
+function toggleRow(id) {
+  state.expandedId = (state.expandedId === id) ? null : id;
+  render();
+}
+
+function setSwitchTab(tab, ev) {
+  ev.stopPropagation();
+  state.switchTab = tab;
+  render();
+}
+
+function copyRowSnippet(idx, btn, ev) {
+  ev.stopPropagation();
+  const ep = lastRenderedList[idx];
+  if (!ep) return;
+  const snip = buildSnippet(ep, state.switchTab);
+  navigator.clipboard?.writeText(snip.code).catch(() => {});
+  const orig = btn.textContent;
+  btn.textContent = "Copied";
+  setTimeout(() => { btn.textContent = orig; }, 1200);
+}
+
+let toastTimer = null;
+function demoNav(label, href, ev) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  const el = document.getElementById("toast");
+  el.textContent = `Navigates to ${href} (${label})`;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function render() {
+  const ucCfg = USE_CASES[state.useCase];
+  document.getElementById("uc-hint").textContent = ucCfg.hint;
+
+  const aaMin = Number(document.getElementById("ctrl-aa").value);
+  const volM = Number(document.getElementById("ctrl-vol").value);
+
+  const opts = {
+    aaMin,
+    zdr: state.zdr,
+    geo: state.geo,
+    directOnly: state.directOnly,
+    certified: state.certified,
+    uptime90: state.uptime90
+  };
+
+  let list = ENDPOINTS.filter(ep => passesGates(ep, opts));
+
+  // Production Rank: Capability (primary) -> Use-case fit -> Speed & Uptime nudge -> Price tiebreak
+  const productionScore = (ep) => {
+    let score = ep.aa * 100;
+    // Use-case reasoning fit
+    if (ucCfg.preferReasoning && ep.isReasoning) score += 260;
+    if (!ucCfg.preferReasoning && !ep.isReasoning) score += 220;
+    if (ep.contextK >= ucCfg.minContextK) score += 90;
+    // Speed & Uptime contribution when measured
+    if (ep.ttft !== null) {
+      score += Math.max(0, (1000 - ep.ttft) * 0.25);
+    }
+    if (ep.uptime !== null) {
+      score += (ep.uptime - 75) * 6;
+    }
+    // Gentle price tiebreak (capability stays dominant, price breaks close matches)
+    const priceWeight = (state.useCase === "support" || state.useCase === "rag") ? 90 : 28;
+    score -= Math.log10(Math.max(ep.blended, 0.1) + 1) * priceWeight * 4;
+    return score;
+  };
+
+  const valueScore = (ep) => {
+    let fit = 1.0;
+    if (ucCfg.preferReasoning && ep.isReasoning) fit = 1.15;
+    if (!ucCfg.preferReasoning && !ep.isReasoning) fit = 1.15;
+    return (Math.pow(ep.aa, 1.8) * fit) / Math.pow(ep.blended, 0.7);
+  };
+
+  list.sort((a, b) => {
+    if (state.sort === "capability") return (b.aa - a.aa) || (a.blended - b.blended);
+    if (state.sort === "ttft") return ((a.ttft ?? 99999) - (b.ttft ?? 99999)) || (b.aa - a.aa);
+    if (state.sort === "uptime") return ((b.uptime ?? -1) - (a.uptime ?? -1)) || (b.aa - a.aa);
+    if (state.sort === "price") return (a.blended - b.blended) || (b.aa - a.aa);
+    if (state.sort === "value") return valueScore(b) - valueScore(a);
+    return productionScore(b) - productionScore(a);
+  });
+
+  // Row 1 expanded by default
+  if (list.length > 0 && (!state.expandedId || !list.some(e => e.id === state.expandedId))) {
+    state.expandedId = list[0].id;
+  }
+
+  // Transparency callout: check if strict privacy/location gates hid higher-capability models
+  const calloutEl = document.getElementById("gate-callout");
+  const topVisibleAa = list.length ? Math.max(...list.map(e => e.aa)) : 0;
+  const hiddenHigher = ENDPOINTS.filter(ep => !passesGates(ep, opts) && ep.aa > topVisibleAa);
+  if (hiddenHigher.length > 0 && (state.zdr !== "any" || state.geo !== "any" || state.uptime90)) {
+    const maxHiddenAa = Math.max(...hiddenHigher.map(e => e.aa));
+    const reasons = [];
+    if (state.zdr === "default_only") reasons.push("Default ZDR");
+    else if (state.zdr === "all_zdr") reasons.push("ZDR");
+    if (state.geo === "eu_entity") reasons.push("EU Entity");
+    else if (state.geo === "eu") reasons.push("EU region");
+    if (state.uptime90) reasons.push("90%+ measured uptime");
+
+    let actions = "";
+    if (state.zdr === "default_only") {
+      actions += `<button class="callout-btn" onclick="setZdr('all_zdr')">Include approval-gated ZDR</button>`;
+    }
+    if (state.zdr !== "any") {
+      actions += `<button class="callout-btn" onclick="setZdr('any')">Show all privacy tiers</button>`;
+    }
+    if (state.geo !== "any") {
+      actions += `<button class="callout-btn" onclick="setGeo('any')">All regions</button>`;
+    }
+    if (state.uptime90) {
+      actions += `<button class="callout-btn" onclick="toggleGate('uptime90')">Include probe-pending hosts</button>`;
+    }
+
+    calloutEl.innerHTML = `
+      <span><strong>${hiddenHigher.length} higher-capability endpoint${hiddenHigher.length === 1 ? "" : "s"}</strong> (up to AA ${maxHiddenAa}) hidden by: ${reasons.join(" + ")}.</span>
+      <div class="callout-actions">${actions}</div>
+    `;
+    calloutEl.classList.add("show");
+  } else {
+    calloutEl.classList.remove("show");
+  }
+
+  // Status summary
+  const activeGates = [];
+  if (state.zdr === "all_zdr") activeGates.push("ZDR (all)");
+  if (state.zdr === "default_only") activeGates.push("Default ZDR");
+  if (state.geo === "eu") activeGates.push("EU processing");
+  if (state.geo === "eu_entity") activeGates.push("EU Entity");
+  if (state.geo === "us") activeGates.push("US processing");
+  if (state.directOnly) activeGates.push("Direct (0 hops)");
+  if (state.certified) activeGates.push("SOC 2 / ISO");
+  if (state.uptime90) activeGates.push("90%+ Uptime");
+  if (aaMin > 0) activeGates.push(`AA ${aaMin}+`);
+
+  document.getElementById("status-text").innerHTML =
+    `<span class="status-strong">${list.length} verified endpoint${list.length === 1 ? "" : "s"}</span>` +
+    `<span class="status-sep">&middot;</span><span>${ucCfg.label}</span>` +
+    (activeGates.length ? `<span class="status-sep">&middot;</span><span style="color:var(--ink-3);">${activeGates.join(" + ")}</span>` : "");
+
+  const tbody = document.getElementById("wb-tbody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--ink-3);">No audited endpoints match that gate mix. Loosen a filter above or click "Reset all filters".</td></tr>`;
+    return;
+  }
+
+  let html = "";
+  lastRenderedList = list;
+  list.forEach((ep, idx) => {
+    const isExp = state.expandedId === ep.id;
+    const monthly = ep.blended * volM;
+    const aaPct = Math.min(100, Math.round((ep.aa / 65) * 100));
+    const zdrClass = ep.zdrMode === "default" ? "tag-ok" : "tag-warn";
+    const uptimeClass = ep.uptime === null ? "" : (ep.uptime >= 90 ? "metric-ok" : "metric-warn");
+
+    html += `
+      <tr class="data-row${isExp ? " expanded" : ""}" onclick="toggleRow('${ep.id}')">
+        <td class="rank-cell num">${idx + 1}</td>
+        <td>
+          <a class="ep-model-link" href="/models/${ep.modelId}" onclick="demoNav('Model detail page', '/models/${ep.modelId}', event)">
+            ${ep.name} <span class="link-ext">&#8599;</span>
+          </a>
+          <div class="ep-sub">
+            <a class="ep-host-link" href="/providers/${encodeURIComponent(ep.host)}" onclick="demoNav('Host compliance dossier', '/providers/${encodeURIComponent(ep.host)}', event)">
+              ${ep.host} <span class="link-ext">&#8599;</span>
+            </a>
+            <span class="meta-pill num">${ep.contextK >= 1000 ? "1M" : ep.contextK + "k"}</span>
+            ${ep.isReasoning ? `<span class="meta-pill">Reasoning</span>` : ""}
+          </div>
+        </td>
+        <td class="right">
+          <div class="aa-wrap">
+            <div class="aa-top">
+              <span class="aa-score num">${ep.aa}</span>
+              <span class="aa-tier">${ep.tier}</span>
+            </div>
+            <div class="aa-bar"><div class="aa-bar-fill" style="width:${aaPct}%"></div></div>
+          </div>
+        </td>
+        <td class="right">
+          ${ep.ttft !== null
+            ? `<div class="metric-val num">${ep.ttft}ms</div><div class="metric-sub">p50 EU</div>`
+            : `<span class="pending-cell">pending</span>`}
+        </td>
+        <td class="right">
+          ${ep.uptime !== null
+            ? `<div class="metric-val num ${uptimeClass}">${ep.uptime.toFixed(1)}%</div><div class="metric-sub">7d probe</div>`
+            : `<span class="pending-cell">pending</span>`}
+        </td>
+        <td>
+          <div class="tag-row">
+            <span class="tag ${zdrClass}">${ep.zdrLabel}</span>
+            <span class="tag">${ep.regionLabel} &middot; ${ep.entityCountry}</span>
+            <span class="tag tag-accent">${ep.hopsLabel}</span>
+            ${ep.certs.length ? `<span class="tag">${ep.certs[0]}</span>` : ""}
+          </div>
+        </td>
+        <td class="right">
+          <div class="cost-main num">${fmtMoney(ep.blended)}/M</div>
+          <div class="cost-sub num">~${fmtMoney(monthly, 0)}/mo</div>
+        </td>
+        <td class="right">
+          <button class="expand-btn" onclick="event.stopPropagation(); toggleRow('${ep.id}')">
+            ${isExp ? "Hide" : "Inspect"} <span class="chev">&#9662;</span>
+          </button>
+        </td>
+      </tr>
+    `;
+
+    if (isExp) {
+      const snip = buildSnippet(ep, state.switchTab);
+      const safeCode = snip.code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      html += `
+        <tr class="detail-row">
+          <td colspan="8">
+            <div class="inline-drawer">
+              <div class="drawer-col">
+                <div class="drawer-head">
+                  <span class="drawer-title">Audited DPA Receipt: ${ep.host}</span>
+                  <span class="drawer-meta num">Audited ${ep.auditDate}</span>
+                </div>
+                <p class="clause-text">&ldquo;${ep.clause}&rdquo;</p>
+                <p class="clause-exc"><strong>Carve-outs / exceptions:</strong> ${ep.exceptions}</p>
+                <div class="receipt-kv">
+                  <div class="kv-item">
+                    <span class="kv-k">Primary Source</span>
+                    <a class="kv-link mono" href="${ep.sourceUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${ep.sourceUrl.replace(/^https?:\/\//, "")}</a>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Router Hops / Path</span>
+                    <span class="kv-v">Direct (0 hops): User &rarr; ${ep.host} GPU</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Certifications</span>
+                    <span class="kv-v">${ep.certs.length ? ep.certs.join(", ") : "None audited yet"}</span>
+                  </div>
+                  <div class="kv-item">
+                    <span class="kv-k">Onboarding</span>
+                    <span class="kv-v">${ep.friction}</span>
+                  </div>
+                </div>
+                <p class="why-line"><strong>Why this rank:</strong> ${explainRank(ep, idx, ucCfg)}</p>
+                <div class="drawer-deep-links">
+                  <a href="/models/${ep.modelId}" onclick="demoNav('Model detail page', '/models/${ep.modelId}', event)">Compare all hosts for ${ep.name} &rarr;</a>
+                  <a href="/providers/${encodeURIComponent(ep.host)}" onclick="demoNav('Host compliance dossier', '/providers/${encodeURIComponent(ep.host)}', event)">Full ${ep.host} dossier &rarr;</a>
+                </div>
+              </div>
+
+              <div class="drawer-col">
+                <div class="switch-tabs">
+                  <div class="s-tab-group">
+                    <button class="s-tab${state.switchTab === "direct" ? " active" : ""}" onclick="setSwitchTab('direct', event)">Direct SDK (0 hops)</button>
+                    <button class="s-tab${state.switchTab === "openrouter" ? " active" : ""}" onclick="setSwitchTab('openrouter', event)">Pin via OpenRouter</button>
+                    <button class="s-tab${state.switchTab === "litellm" ? " active" : ""}" onclick="setSwitchTab('litellm', event)">LiteLLM Config</button>
+                  </div>
+                  <button class="copy-btn" onclick="copyRowSnippet(${idx}, this, event)">Copy snippet</button>
+                </div>
+                <pre class="code-box mono">${safeCode}</pre>
+                <div class="switch-note">
+                  <span>${snip.note}</span>
+                  <a href="${snip.linkHref}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${snip.linkLabel} &rarr;</a>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+  });
+
+  tbody.innerHTML = html;
+}
+
+syncControls();
+render();
+</script>
+</body>
+</html>

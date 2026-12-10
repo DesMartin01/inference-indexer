@@ -11,6 +11,9 @@ import {
   getCompositeLatest,
   getModelEndpoints,
   getRecommendBatch,
+  getModels,
+  getAllModels,
+  type ModelSummary,
 } from "@/lib/api";
 import { CURRENT_MODEL_COUNT, CURRENT_PROVIDER_COUNT } from "@/lib/counts";
 
@@ -103,14 +106,26 @@ export default async function HomePage() {
   for (const d of rosterDossiers) {
     dossierRecord[d.provider_name] = d;
   }
-  const frontierPricePerM: number | null = null;
 
-  const [trustEvents, sit, matrixModels, prefetchRows] = await Promise.all([
+  const [trustEvents, sit, matrixModels, prefetchRows, modelList] = await Promise.all([
     getTrustEvents(8),
     getCompositeLatest().catch(() => null),
     buildMatrixModels(),
     getRecommendBatch().catch(() => null),
+    getAllModels().catch(() => [] as ModelSummary[]),
   ]);
+
+  // Workbench toolbar search catalog: id, name, tier, AA, context, host_count.
+  // host_count lives only on /v1/recommend rows, so the catalog shows "?" hosts
+  // for models outside the prefetched batch (expected; see ii-workbench-frontend).
+  const modelCatalog = modelList.map((m) => ({
+    model_id: m.model_id,
+    name: m.name,
+    tier: m.tier,
+    aa_index_score: m.aa_index_score,
+    context_length: m.context_length,
+    host_count: null as number | null,
+  }));
 
   const sitComposite = sit?.composite;
   const sitTiers = sit?.tiers ?? {};
@@ -166,7 +181,7 @@ export default async function HomePage() {
             default batch; client re-queries only on filter change) */}
         <section className="section">
           <div className="ii-container">
-            <WorkbenchPanel dossiers={dossierRecord} frontierPricePerM={frontierPricePerM} initialRows={prefetchRows} />
+            <WorkbenchPanel dossiers={dossierRecord} modelCatalog={modelCatalog} initialRows={prefetchRows} />
           </div>
         </section>
 

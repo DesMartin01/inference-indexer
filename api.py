@@ -1060,6 +1060,7 @@ class RecommendRequest(_PydanticBaseModel):
     prefer_callable: bool = True     # demote results without a verified call recipe
     aa_min: _Optional[float] = None  # minimum AA Intelligence Index (explicit quality floor)
     workload: str = "tooluse"  # ECT workload profile: coding | tooluse | rag | chat (PRD 6.3)
+    sort: str = "cost_iq"  # cost_iq (default, backwards compat) | production | capability | ttft | uptime | price
 
 # Task-aware ranking adjustments (deterministic, documented in ranking_basis).
 # Each use case expresses: reasoning preference, minimum AA floor, and a
@@ -1089,6 +1090,33 @@ def _renumber_rank(why: str, new_rank: int) -> str:
     verified endpoint recipe included)' pass through untouched.
     """
     return re.sub(r"^Rank \d+\b", f"Rank {new_rank}", why, count=1)
+
+
+# Allowed /v1/recommend sort modes (workbench v5, Dec 9 2026).
+# 'cost_iq' is the legacy default (blended x 40/AA ascending) and stays the
+# default for existing API/MCP callers; the homepage workbench sends
+# sort=production explicitly.
+_RECOMMEND_SORTS = ("cost_iq", "production", "capability", "ttft", "uptime", "price")
+
+
+def _production_score(aa, is_reasoning, prefer_reasoning, ttft_p50_ms, uptime_7d_pct, blended_price, use_case):
+    """Workbench v5 production ranking (higher = better). Capability leads,
+    use-case fit + live telemetry nudge, log-price rewards high-value models
+    (e.g. DeepSeek V4.1 Flash at $0.44/M) without letting $0.20 low-AA flash
+    dominate. Mirrors the approved mockup formula exactly."""
+    import math as _math
+    score = (aa or 0.0) * 100.0
+    if prefer_reasoning and is_reasoning:
+        score += 320.0
+    if prefer_reasoning is False and not is_reasoning:
+        score += 260.0
+    if ttft_p50_ms is not None:
+        score += max(0.0, (1000.0 - ttft_p50_ms) * 0.25)
+    if uptime_7d_pct is not None:
+        score += (uptime_7d_pct - 75.0) * 6.0
+    price_w = 280.0 if use_case in ("support", "rag", "extraction", "volume") else 215.0
+    score -= _math.log10(max(blended_price or 0.15, 0.15) + 0.35) * price_w * 6.0
+    return score
 
 
 def _use_case_score(aa, is_reasoning, profile):
@@ -1129,6 +1157,7 @@ async def recommend_get_alias(request: Request, authorization: Optional[str] = H
         use_case=request.query_params.get("use_case"),
         aa_min=request.query_params.get("aa_min"),
         workload=request.query_params.get("workload", "tooluse"),
+        sort=request.query_params.get("sort", "cost_iq"),
     )
     # int coercion for context_min
     if body.context_min is not None:
@@ -1187,6 +1216,10 @@ async def recommend(
         raise HTTPException(status_code=400, detail={
             "error": {"code": "invalid_use_case",
                       "message": f"use_case must be one of: {', '.join(sorted(USE_CASE_PROFILES))}"}})
+    if body.sort not in _RECOMMEND_SORTS:
+        raise HTTPException(status_code=400, detail={
+            "error": {"code": "invalid_sort",
+                      "message": f"sort must be one of: {', '.join(_RECOMMEND_SORTS)}"}})
 
     cache_key = json.dumps(body.dict(), sort_keys=True, default=str)
     now_mono = _time.monotonic()
@@ -1386,8 +1419,27 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
 
     # Task-aware reordering (use_case): fetch all matching rows (up to 100) then
     # re-rank by adjusted Cost/IQ so the task profile can reorder near-ties.
+    # Workbench v5 (Dec 9 2026): sort=production/capability/ttft/uptime/price
+    # bypass Cost/IQ ranking entirely and sort the fetched window instead.
     profile = USE_CASE_PROFILES.get(body.use_case) if body.use_case else None
-    if profile is not None and len(rows) >= (body.limit + 3):
+    if body.sort != "cost_iq":
+        # fetch a wider window so non-Cost/IQ sorts have a real candidate pool
+        wide_query = query.rsplit("LIMIT", 1)[0] + " LIMIT 100"
+        cur.execute(wide_query, params[:-1])
+        rows = cur.fetchall()
+        if body.sort == "production":
+            # rank capability-first; telemetry nudges applied after endpoint
+            # lookup below (ttft/uptime attach per host, not per model row),
+            # so the model-level sort uses AA + use-case fit + price only.
+            prefer_reasoning = profile["prefer_reasoning"] if profile else None
+            rows = sorted(rows, key=lambda r: -_production_score(
+                r[5], r[6], prefer_reasoning, None, None, r[11], body.use_case))
+        elif body.sort == "capability":
+            rows = sorted(rows, key=lambda r: (-(r[5] or 0), r[11] or 0))
+        elif body.sort == "price":
+            rows = sorted(rows, key=lambda r: (r[11] or 0, -(r[5] or 0)))
+        # ttft/uptime sorts are applied after endpoint lookup (host-attached data)
+    elif profile is not None and len(rows) >= (body.limit + 3):
         # fetch a wider window for reordering
         wide_query = query.rsplit("LIMIT", 1)[0] + " LIMIT 100"
         cur.execute(wide_query, params[:-1])
@@ -1467,16 +1519,21 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             # privacy flags at the SPECIFIC host (not model-level aggregation)
             # TTFT p50 per provider from latency probes (FR-15: display-only, not ranking)
             ttft_map: dict = {}
+            # uptime_map: 7d probe success rate per provider (workbench v5 column)
+            uptime_map: dict = {}
             cur.execute("""
-                SELECT provider, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ttft_ms)
+                SELECT provider,
+                       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ttft_ms),
+                       COUNT(*) FILTER (WHERE success = TRUE) * 100.0 / NULLIF(COUNT(*), 0)
                 FROM provider_latency_snapshots
-                WHERE success = TRUE AND ttft_ms IS NOT NULL
-                      AND probed_at > NOW() - INTERVAL '7 days'
+                WHERE success IS NOT NULL AND probed_at > NOW() - INTERVAL '7 days'
                 GROUP BY provider
             """)
-            for prov_name, p50 in cur.fetchall():
+            for prov_name, p50, succ in cur.fetchall():
                 if p50 is not None:
                     ttft_map[prov_name] = float(p50)
+                if succ is not None:
+                    uptime_map[prov_name] = round(float(succ), 1)
             cur.execute("""
                 SELECT me.model_id, me.endpoint_provider, p.is_zdr, p.is_eu_sovereign
                 FROM model_endpoints me
@@ -1488,6 +1545,20 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                 prev = ep_privacy.get(key)
                 if prev is None or (z or e) and not (prev["zdr"] or prev["eu"]):
                     ep_privacy[key] = {"zdr": bool(z), "eu": bool(e)}
+            # host_count (workbench v5): distinct active audited hosts per model,
+            # powers the inline 'Compare N hosts' link.
+            host_count_map: dict = {}
+            cur.execute("""
+                SELECT me.model_id, COUNT(DISTINCT me.endpoint_provider)
+                FROM model_endpoints me
+                JOIN providers p ON me.endpoint_provider = p.name
+                WHERE me.model_id = ANY(%s)
+                      AND me.blended_price_per_m IS NOT NULL
+                      AND COALESCE(me.raw_data->>'service_tier','') NOT IN ('flex','priority','ultrafast','spot','fast','us')
+                GROUP BY me.model_id
+            """, (model_ids,))
+            for mid, n in cur.fetchall():
+                host_count_map[mid] = int(n)
             # Dec 5 2026 (AC5): audited dossiers for receipt blocks. Only rows with
             # human_verified = TRUE are attached as receipts (data-honesty rule).
             compliance_map: dict = {}
@@ -1615,7 +1686,15 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
         if endpoint_config is None:
             caveats.append("no hand-verified endpoint base_url for this model yet; see /v1/models/{id}/endpoints for provider pricing")
 
-        # deterministic `why` string
+        # deterministic `why` string (sort-aware, workbench v5: rank prose must
+        # match the actual ranking basis, never claim Cost/IQ when sort != cost_iq)
+        sort_method = {
+            "production": "production score (capability, use-case fit, live latency/uptime, log-price)",
+            "capability": "AA Intelligence score (highest first)",
+            "ttft": "measured EU TTFT p50 (lowest first)",
+            "uptime": "7-day probe uptime (highest first)",
+            "price": "blended price (lowest first)",
+        }.get(body.sort)
         bits = []
         if body.use_case:
             bits.append(f"for {body.use_case} ({profile['note']})")
@@ -1629,14 +1708,18 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             bits.append("on an EU-sovereign provider")
         constraint_txt = " and ".join(bits) if bits else "matching the given constraints"
         if i < body.limit:
-            if body.use_case:
+            if sort_method:
+                why = f"Rank {i+1} of models {constraint_txt}: ranked by {sort_method}"
+                if endpoint_config:
+                    why += f"; cheapest verified endpoint at {endpoint_config['provider']} (${float(ep[1]):.2f}/M blended)"
+            elif body.use_case:
                 adjusted = float(cpiq) * _use_case_score(aa, is_reasoning, profile)
                 why = (f"Rank {i+1} of models {constraint_txt}: task-adjusted Cost/IQ "
                        f"${adjusted:.2f}/GPT-4-equivalent M tokens (raw ${float(cpiq):.2f})")
             else:
                 why = f"Rank {i+1} by Cost/IQ (${float(cpiq):.2f}/GPT-4-equivalent M tokens) of models {constraint_txt}"
-            if endpoint_config:
-                why += f"; cheapest verified endpoint at {endpoint_config['provider']} (${float(ep[1])}/M blended)"
+            if endpoint_config and not sort_method:
+                why += f"; cheapest verified endpoint at {endpoint_config['provider']} (${float(ep[1]):.2f}/M blended)"
         else:
             why = f"Ranks just below the top {body.limit} on task-adjusted Cost/IQ" if body.use_case else f"Ranks just below the top {body.limit} on Cost/IQ"
 
@@ -1669,6 +1752,10 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             "pass_rate": (round(float(prate) * 100, 1) if prate is not None else None) if endpoint_config is not None else None,
             # ttft_p50_ms: WorkbenchPanel reads this for the TTFT p50 (EU) column
             "ttft_p50_ms": (ttft_map.get(prov) if endpoint_config is not None and prov in ttft_map else None) if endpoint_config is not None else None,
+            # uptime_7d_pct: 7d probe success rate at the chosen host (workbench v5 column)
+            "uptime_7d_pct": (uptime_map.get(prov) if endpoint_config is not None and prov in uptime_map else None) if endpoint_config is not None else None,
+            # host_count: active audited hosts serving this model (Compare N hosts link)
+            "host_count": host_count_map.get(model_id, 1 if endpoint_config is not None else 0),
             "ect_workload": getattr(body, "workload", "tooluse"),
             "as_of": {
                 "price": fetched_at.isoformat() if fetched_at else None,
@@ -1684,6 +1771,29 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             runner_ups.append(entry)
 
     runner_ups = runner_ups[:3]
+
+    # Workbench v5: host-attached re-sorts (ttft/uptime) applied AFTER the
+    # entries carry ttft_p50_ms / uptime_7d_pct. Split entries first, re-sort
+    # recommendations + runner_ups independently, then rewrite rank + why text
+    # so rank fields and prose stay consistent.
+    if body.sort in ("ttft", "uptime") and recommendations:
+        def _sort_key(e):
+            if body.sort == "ttft":
+                t = e.get("ttft_p50_ms")
+                return ((t if t is not None else 99999), e.get("blended_price_per_m") or 0)
+            u = e.get("uptime_7d_pct")
+            return ((u if u is not None else -1), e.get("blended_price_per_m") or 0)
+        recs_call = [r for r in recommendations if r["callability"] == "callable"]
+        recs_uncall = [r for r in recommendations if r["callability"] != "callable"]
+        recs_call.sort(key=_sort_key)
+        recs_uncall.sort(key=_sort_key)
+        merged = recs_call + recs_uncall if body.prefer_callable else sorted(recommendations, key=_sort_key)
+        for idx, r in enumerate(merged):
+            r["rank"] = idx + 1
+            r["why"] = _renumber_rank(r["why"], idx + 1)
+        recommendations = merged
+        if runner_ups:
+            runner_ups.sort(key=_sort_key)
 
     # PR-2: prefer_callable - demote unverified-callability results below callable ones.
     # Applied to the display split (recommendations vs runner_ups), keeping raw order otherwise.
@@ -1718,6 +1828,7 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             "use_case": body.use_case,
             "prefer_callable": body.prefer_callable,
             "aa_min": body.aa_min,
+            "sort": body.sort,
         },
         "methodology_version": METHODOLOGY_VERSION,
         "recommendations": recommendations,
@@ -1726,12 +1837,22 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             "runner_ups": runner_ups,
         },
         "ranking_basis": {
-            "method": "cost_per_iq_ascending" if not body.use_case else f"cost_per_iq_task_adjusted_{body.use_case}",
-            "description": "Blended price x (40 / AA Intelligence score). Lower is better; this is a PRICE-EFFICIENCY sort, not a task-fitness score.",
+            "method": {
+                "production": "production_score_desc",
+                "capability": "aa_index_score_desc",
+                "ttft": "ttft_p50_ms_asc",
+                "uptime": "uptime_7d_pct_desc",
+                "price": "blended_price_asc",
+            }.get(body.sort, "cost_per_iq_ascending" if not body.use_case else f"cost_per_iq_task_adjusted_{body.use_case}"),
+            "description": (
+                "Blended price x (40 / AA Intelligence score). Lower is better; this is a PRICE-EFFICIENCY sort, not a task-fitness score."
+                if body.sort == "cost_iq"
+                else "Workbench production sort: capability (AA Intelligence) leads, use-case fit and live telemetry (TTFT p50, 7d uptime) nudge, log-price rewards high-value models without letting cheap low-AA flash dominate."
+            ),
             "aa_gate_note": "The AA >= 35 quality gate applies to whether a model HAS a Cost/IQ at all (sit_adjusted_price is only computed for AA >= 35 by the pipeline). Within results, low-AA models can outrank high-AA ones because Cost/IQ divides by AA. Check aa_index_score per model; low AA + very low price can mean 'cheap because limited'.",
             "use_case_adjustment": (f"Task profile '{body.use_case}': {profile['note']}. Adjusted Cost/IQ = raw Cost/IQ x task penalty (reasoning preference, AA floor {profile['aa_floor']}). Heuristics pending bake-off validation." if body.use_case else None),
             "excludes": "Models without AA scores; batch variants. 'text' modality includes vision-capable models (text+image->text).",
-            "quality_latency_data": "Not used in v1 ranking: provider probe coverage is too thin. Will be added per FR-15.",
+            "quality_latency_data": "TTFT p50 and 7d uptime are live probe telemetry; they nudge the production sort and display as columns but never replace capability as the lead rank factor.",
         },
         "disclaimer": "Estimates based on aggregated public pricing. Verify with the provider before committing spend.",
     }

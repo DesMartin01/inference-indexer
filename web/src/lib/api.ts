@@ -669,6 +669,8 @@ export interface RecBatchItem {
   caveats?: string[];
   pass_rate?: number | null;
   ttft_p50_ms?: number | null;
+  uptime_7d_pct?: number | null;
+  host_count?: number | null;
   effective_cost_per_1k_tasks_usd?: number | null;
   endpoint_config?: {
     provider?: string;
@@ -676,6 +678,28 @@ export interface RecBatchItem {
     model_id_on_provider?: string;
     zdr_at_this_host?: boolean;
     eu_sovereign_at_this_host?: boolean;
+  } | null;
+  receipt?: {
+    zdr_mode?: string | null;
+    eu_entity?: boolean | null;
+    entity_country?: string | null;
+    abuse_log_days?: number | null;
+    exact_clause_quote?: string | null;
+    zdr_exceptions?: string | null;
+    source_urls?: string[] | null;
+    intermediary_chain?: string | null;
+    human_verified?: boolean | null;
+    verified_by?: string | null;
+    verified_at?: string | null;
+  } | null;
+  switch_recipe?: {
+    direct_base_url?: string | null;
+    native_model_id?: string | null;
+    env_var?: string | null;
+    onboarding_friction?: string | null;
+    console_keys_url?: string | null;
+    litellm_yaml?: string | null;
+    openrouter_pin?: { provider?: { only?: string[] }; note?: string } | null;
   } | null;
   [key: string]: unknown;
 }
@@ -686,7 +710,10 @@ export async function getRecommendBatch(): Promise<RecBatchItem[] | null> {
       next: { revalidate: ISR_REVALIDATE },
       method: "POST",
       headers: { ...SSR_HEADERS, "Content-Type": "application/json" },
-      body: JSON.stringify({ limit: 10, use_case: "coding", zdr: true }),
+      // Workbench v5 wide default preset (Dec 9 2026): Best Value = Coding Agent,
+      // Any privacy/geo, Direct (0 hops), AA 30+ floor, production ranking.
+      // Must stay in sync with WorkbenchPanel's DEFAULT_PRESET runQuery body.
+      body: JSON.stringify({ limit: 10, use_case: "coding", aa_min: 30, sort: "production" }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) return null;
