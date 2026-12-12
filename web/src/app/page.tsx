@@ -13,6 +13,7 @@ import {
   getRecommendBatch,
   getModels,
   getAllModels,
+  getModelCount,
   type ModelSummary,
 } from "@/lib/api";
 import { CURRENT_MODEL_COUNT, CURRENT_PROVIDER_COUNT } from "@/lib/counts";
@@ -112,12 +113,13 @@ export default async function HomePage() {
     dossierRecord[d.provider_name] = d;
   }
 
-  const [trustEvents, sit, matrixModels, prefetchRows, modelList] = await Promise.all([
+  const [trustEvents, sit, matrixModels, prefetchRows, modelList, liveModelCount] = await Promise.all([
     getTrustEvents(8),
     getCompositeLatest().catch(() => null),
     buildMatrixModels(),
     getRecommendBatch().catch(() => null),
     getAllModels().catch(() => [] as ModelSummary[]),
+    getModelCount().catch(() => CURRENT_MODEL_COUNT),
   ]);
 
   // Workbench toolbar search catalog: id, name, tier, AA, context, host_count.
@@ -169,10 +171,10 @@ export default async function HomePage() {
               </div>
               <div className="hero-facts">
                 <span>
-                  <strong>{rosterDossiers.length}</strong> audited hosts
+                  <strong>{rosterDossiers.length}</strong> providers
                 </span>
                 <span>
-                  <strong>Deterministic</strong> tool and fidelity checks
+                  <strong>{liveModelCount.toLocaleString("en-US")}</strong> models
                 </span>
                 <span>
                   <strong>0%</strong> router commission
