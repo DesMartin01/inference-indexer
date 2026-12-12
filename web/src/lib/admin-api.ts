@@ -73,6 +73,41 @@ export function getFeedStatus(): Promise<FeedStatus> {
   return getJson<FeedStatus>("/v1/admin/feeds");
 }
 
+// --- DPA/drift alert subscribers (homepage AlertsSignup capture) ---
+
+export interface AlertSubscriber {
+  email: string;
+  source_page: string;
+  created_at: string | null;
+}
+
+export interface AlertSubscribers {
+  count: number;
+  subscribers: AlertSubscriber[];
+}
+
+export function getAlertSubscribers(): Promise<AlertSubscribers> {
+  return getJson<AlertSubscribers>("/v1/admin/alerts");
+}
+
+// POST through the same cookie-gated /admin/api proxy; method must be explicit.
+export async function deleteAlertSubscriber(email: string): Promise<{ deleted: number; email: string }> {
+  const url = IS_BROWSER ? `/admin/api/v1/admin/alerts/delete` : `${API_URL}/v1/admin/alerts/delete`;
+  const res = await fetch(url, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      ...(IS_BROWSER ? {} : { "X-Admin-Token": ADMIN_TOKEN }),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    throw new Error(`Admin API error: ${res.status} on /v1/admin/alerts/delete`);
+  }
+  return res.json() as Promise<{ deleted: number; email: string }>;
+}
+
 export function getPriceCompare(
   sort = "abs_diff",
   order = "desc",

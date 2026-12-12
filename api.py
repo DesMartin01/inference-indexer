@@ -4381,6 +4381,57 @@ def _require_admin(x_admin_token: Optional[str]):
     return None
 
 
+@app.get("/v1/admin/alerts")
+async def admin_alerts(x_admin_token: Optional[str] = Header(None, alias="X-Admin-Token")):
+    """DPA/drift alert subscribers (homepage AlertsSignup capture).
+
+    Returns every row of trust_alert_subscribers with source page and signup
+    date, newest first, for the admin dashboard list + CSV export.
+    """
+    deny = _require_admin(x_admin_token)
+    if deny:
+        return deny
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT email, source_page, created_at
+        FROM trust_alert_subscribers
+        ORDER BY created_at DESC
+    """)
+    rows = cur.fetchall()
+    conn.close()
+    subs = [
+        {"email": r[0], "source_page": r[1], "created_at": r[2].isoformat() if r[2] else None}
+        for r in rows
+    ]
+    return JSONResponse(
+        content={"count": len(subs), "subscribers": subs},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/v1/admin/alerts/delete")
+async def admin_alert_delete(request: Request, x_admin_token: Optional[str] = Header(None, alias="X-Admin-Token")):
+    """Remove one alert subscriber by email (admin dashboard row delete)."""
+    deny = _require_admin(x_admin_token)
+    if deny:
+        return deny
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail={"error": {"code": "invalid_body", "message": "JSON body with 'email' required."}})
+    email = (body.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=422, detail={"error": {"code": "missing_email", "message": "email required."}})
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM trust_alert_subscribers WHERE email = %s", (email,))
+    deleted = cur.rowcount
+    conn.commit()
+    conn.close()
+    return JSONResponse(content={"deleted": deleted, "email": email}, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/v1/admin/feeds")
 async def admin_feeds(x_admin_token: Optional[str] = Header(None, alias="X-Admin-Token")):
     """Feed status for all data sources: is data flowing, complete, fresh.

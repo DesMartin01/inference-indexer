@@ -49,6 +49,10 @@ export default async function AdminHome() {
           Enter or replace provider API keys for the hourly probes and eval
           runner. Keys land in the runner env immediately, never displayed.
         </Card>
+        <Card href="/admin/alerts" title="Alert Subscribers" color="var(--blue)">
+          DPA &amp; drift alert signups from the homepage capture form. List,
+          CSV export for the mailer, delete rows.
+        </Card>
       </div>
     </div>
   );
