@@ -100,40 +100,35 @@ def get_db():
 class _LockedConnectionPool:
     """ThreadedConnectionPool with automatic dead-connection replacement.
 
-    Supabase's pooler closes idle server sessions; the pool keeps handing out
-    connections that LOOK fine but die on first use. getconn() therefore
-    heals any connection that fails a liveness probe before handing it out.
+    Dec 12 2026: the FIRST version of this healed connections by opening a
+    raw psycopg2.connect() inside getconn(); that object was never returned
+    to the underlying pool's keyed inventory, so every getconn() slowly
+    drained the pool into PoolError -> _rebuild() -> full reconnect storm
+    (123 fresh connections per compute, worse than no pool). Root fix: the
+    only place a connection is replaced is putconn(), where the pool can
+    take back a healthy object with the same key. getconn() is now the raw
+    pool's getconn() plus a rebuild-and-retry on PoolError, nothing else.
     """
     def __init__(self, db_url, minconn=2, maxconn=8):
         self._db_url = db_url
+        self._minconn = minconn
+        self._maxconn = maxconn
         from psycopg2.pool import ThreadedConnectionPool
         self._pool = ThreadedConnectionPool(minconn, maxconn, db_url, connect_timeout=10)
     def getconn(self):
         try:
-            conn = self._pool.getconn()
+            return self._pool.getconn()
         except Exception:
-            # pool exhausted or broken: rebuild once and retry
             self._rebuild()
-            conn = self._pool.getconn()
-        if conn.closed or conn.status != psycopg2.extensions.STATUS_READY:
-            # dead connection (pooler dropped it): replace in place
-            try:
-                conn.close()
-            except Exception:
-                pass
-            try:
-                new = psycopg2.connect(self._db_url, connect_timeout=10)
-            except Exception:
-                self._pool.putconn(conn)
-                raise
-            conn = new  # pool key still maps old object; healed on return
-        return conn
+            return self._pool.getconn()
     def putconn(self, conn, key=None):
         try:
             conn.rollback()  # clear any aborted-transaction state
         except Exception:
             pass
-        if conn.closed:
+        if conn.closed or conn.status != psycopg2.extensions.STATUS_READY:
+            # dead connection (pooler dropped it): replace with a fresh one
+            # under the SAME key so the pool inventory stays intact
             try:
                 conn.close()
             except Exception:
@@ -150,7 +145,7 @@ class _LockedConnectionPool:
         except Exception:
             pass
         from psycopg2.pool import ThreadedConnectionPool
-        self._pool = ThreadedConnectionPool(2, 8, self._db_url, connect_timeout=10)
+        self._pool = ThreadedConnectionPool(self._minconn, self._maxconn, self._db_url, connect_timeout=10)
 
 class _PooledConn:
     """Connection wrapper returned to every get_db() caller.
@@ -2053,16 +2048,39 @@ def _provider_model_id(model_id: str, provider: str) -> str:
 
 
 def _aa_as_of():
+    # Dec 12 2026 (perf + correctness): this ran a fresh query PER RESULT ROW
+    # (122 get_db() calls in one compute = ~2.5s) AND the query referenced
+    # price_snapshots.aa_index_score, a column that does not exist, so every
+    # call failed silently and returned None (aa_as_of was always null in
+    # responses). Correct source: models.aa_index_score + aa_score_version
+    # (models carries the AA score). Cached for 60s; failures are cached too
+    # so a broken query cannot re-spam the DB per row.
+    global _aa_as_of_cache
+    now = time.time()
+    cached_ts, cached_val = _aa_as_of_cache
+    if cached_val is not None and now - cached_ts < 60:
+        return cached_val
+    if cached_ts > 0 and now - cached_ts < 10:
+        # recent failure: do not re-query yet (failure cache window)
+        return None
     try:
         conn2 = get_db()
         cur2 = conn2.cursor()
-        cur2.execute("SELECT max(fetched_at)::date FROM price_snapshots WHERE aa_index_score IS NOT NULL")
+        cur2.execute("""
+            SELECT max(m.aa_score_version)::text
+            FROM models m WHERE m.aa_index_score IS NOT NULL
+        """)
         row = cur2.fetchone()
         cur2.close()
         conn2.close()
-        return row[0].isoformat() if row and row[0] else None
+        val = row[0] if row and row[0] else None
+        _aa_as_of_cache = (now, val)
+        return val
     except Exception:
+        _aa_as_of_cache = (now, None)  # cache the failure too
         return None
+
+_aa_as_of_cache: tuple = (0.0, None)
 
 def _resolve_model_id(model_id: str) -> tuple[str, str | None]:
     """Resolve a possibly-dirty model id to canonical (PR-6).
