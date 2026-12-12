@@ -1057,6 +1057,7 @@ class RecommendRequest(_PydanticBaseModel):
     limit: int = 5
     providers: list[str] = []
     use_case: _Optional[str] = None  # support | coding | research | extraction | summarization | volume
+    model_id: _Optional[str] = None  # exact canonical model_id: host-compare for one model (workbench deep links)
     prefer_callable: bool = True     # demote results without a verified call recipe
     aa_min: _Optional[float] = None  # minimum AA Intelligence Index (explicit quality floor)
     workload: str = "tooluse"  # ECT workload profile: coding | tooluse | rag | chat (PRD 6.3)
@@ -1155,6 +1156,7 @@ async def recommend_get_alias(request: Request, authorization: Optional[str] = H
         limit=int(request.query_params.get("limit", 5)),
         providers=[p for p in request.query_params.get("providers", "").split(",") if p],
         use_case=request.query_params.get("use_case"),
+        model_id=request.query_params.get("model_id"),
         aa_min=request.query_params.get("aa_min"),
         workload=request.query_params.get("workload", "tooluse"),
         sort=request.query_params.get("sort", "cost_iq"),
@@ -1198,7 +1200,8 @@ async def recommend(
     if body.budget_max_usd_per_m is None and body.context_min is None \
             and not body.zdr and not body.eu_sovereign \
             and body.reasoning is None and not body.providers \
-            and body.use_case is None and body.aa_min is None:
+            and body.use_case is None and body.aa_min is None \
+            and body.model_id is None:
         raise HTTPException(
             status_code=400,
             detail={"error": {"code": "no_constraints",
@@ -1400,6 +1403,9 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
     if body.aa_min is not None:
         query += " AND m.aa_index_score >= %s"
         params.append(body.aa_min)
+    if body.model_id is not None:
+        query += " AND m.id = %s"
+        params.append(body.model_id)
 
     # provider restriction: model must have an endpoint at one of the named providers
     if body.providers:
@@ -1454,6 +1460,7 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
     # verified base urls (hand-checked endpoint_provider_config table)
     verified: dict = {}
     ep_map: dict = {}
+    ep_list: dict = {}  # model_id -> [(prov, bp, ip, op, prate, a_in, a_out, a_r), ...] all hosts, cheapest first (compare mode)
     ep_privacy: dict = {}  # (model_id, provider) -> {zdr, eu} at the SPECIFIC host
     ttft_map: dict = {}  # provider -> TTFT p50 (7d, display-only)
     if rows:
@@ -1516,6 +1523,7 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                 best = ep_map.get(mid)
                 if best is None or bp < best[1]:
                     ep_map[mid] = (prov, bp, ip, op, prate, a_in, a_out, a_r)
+                ep_list.setdefault(mid, []).append((prov, bp, ip, op, prate, a_in, a_out, a_r))
             # privacy flags at the SPECIFIC host (not model-level aggregation)
             # TTFT p50 per provider from latency probes (FR-15: display-only, not ranking)
             ttft_map: dict = {}
@@ -1605,11 +1613,39 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
     total_considered = len(rows)
     budget = body.budget_max_usd_per_m
 
+    # Host-compare mode (workbench deep links, Dec 12 2026): when model_id is
+    # constrained, expand each model row into ONE ROW PER VERIFIED HOST,
+    # cheapest first, so the workbench "compare hosts" view shows every audited
+    # host side by side. Normal mode stays one-row-per-model (cheapest host).
+    if body.model_id is not None:
+        expanded: list = []
+        for row in rows:
+            hosts = ep_list.get(row[0], [])
+            if not hosts:
+                expanded.append(row)
+                continue
+            for host_idx, h in enumerate(sorted(hosts, key=lambda x: x[1] if x[1] is not None else 1e9)):
+                r2 = list(row)
+                # (inp, outp, blended, cpiq...) cols 9-12: per-host prices; cpiq re-derived from host blended
+                r2[9], r2[10], r2[11] = h[2], h[3], h[1]
+                if row[12] is not None and row[11]:
+                    r2[12] = h[1] * (row[12] / row[11])  # scale Cost/IQ by host price ratio
+                r2.append(h[0])  # per-row host override, read below
+                expanded.append(tuple(r2))
+        rows = expanded[: body.limit + 3]
+
     for i, row in enumerate(rows):
+        # Compare mode appends a 17th column: the per-row host provider name.
+        _host_override = row[16] if len(row) > 16 else None
         (model_id, name, creator, tier, ctx, aa, is_reasoning, modality,
-         creator_country, inp, outp, blended, cpiq, fetched_at, is_zdr, is_eu) = row
+         creator_country, inp, outp, blended, cpiq, fetched_at, is_zdr, is_eu) = row[:16]
 
         ep = ep_map.get(model_id)
+        if _host_override is not None:
+            # bind this row to its own host's endpoint data (prices already per-host)
+            h = next((x for x in ep_list.get(model_id, []) if x[0] == _host_override), None)
+            if h is not None:
+                ep = h
         endpoint_config = None
         if ep and ep[0] in verified:
             prov, bp, ip, op, prate, a_in, a_out, a_r = ep
@@ -1707,7 +1743,15 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
         if body.eu_sovereign:
             bits.append("on an EU-sovereign provider")
         constraint_txt = " and ".join(bits) if bits else "matching the given constraints"
-        if i < body.limit:
+        if body.model_id is not None:
+            # Host-compare mode: why is per-host, never claims "cheapest" beyond rank 1
+            host_txt = (
+                f"Host {i+1} for this model at ${float(blended):.2f}/M blended (direct/verified recipe included)"
+                if endpoint_config
+                else "No hand-verified endpoint recipe for this host yet"
+            )
+            why = host_txt if i < body.limit else "Additional host row"
+        elif i < body.limit:
             if sort_method:
                 why = f"Rank {i+1} of models {constraint_txt}: ranked by {sort_method}"
                 if endpoint_config:
@@ -1826,6 +1870,7 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             "reasoning": body.reasoning,
             "providers": body.providers,
             "use_case": body.use_case,
+            "model_id": body.model_id,
             "prefer_callable": body.prefer_callable,
             "aa_min": body.aa_min,
             "sort": body.sort,

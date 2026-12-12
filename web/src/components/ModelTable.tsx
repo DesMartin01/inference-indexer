@@ -296,6 +296,65 @@ export default function ModelTable({ models, totalCount }: Props) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "7px", flexWrap: "wrap" }}>
+            <div style={{ position: "relative", display: "inline-flex", alignItems: "center", marginRight: "4px" }}>
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "9px",
+                  width: "13px",
+                  height: "13px",
+                  color: "var(--ink-3)",
+                  pointerEvents: "none",
+                }}
+              >
+                <circle cx="7" cy="7" r="4.8" />
+                <path d="M10.8 10.8L14 14" strokeLinecap="round" />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search ${totalCount} models (name, creator, id)...`}
+                aria-label="Search models by name, creator, or model id"
+                style={{
+                  fontFamily: "var(--font-plex-sans), sans-serif",
+                  fontSize: "13px",
+                  padding: "6px 26px 6px 28px",
+                  borderRadius: "4px",
+                  border: "1px solid var(--border-strong)",
+                  background: "transparent",
+                  color: "var(--ink)",
+                  width: "260px",
+                  outline: "none",
+                }}
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  title="Clear search"
+                  aria-label="Clear search"
+                  style={{
+                    position: "absolute",
+                    right: "6px",
+                    background: "transparent",
+                    border: 0,
+                    color: "var(--ink-3)",
+                    fontSize: "14px",
+                    cursor: "pointer",
+                    padding: "0 2px",
+                    lineHeight: 1,
+                  }}
+                >
+                  ×
+                </button>
+              )}
+            </div>
             {provider && (
               <button
                 type="button"

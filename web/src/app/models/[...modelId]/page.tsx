@@ -9,6 +9,7 @@ import { getModel, getModelHistory, getModelEndpoints, providerFaviconUrl, getMo
 import { Sparkline } from "@/components/Sparkline";
 import { Header } from "@/components/Header";
 import { ProviderComparisonTable } from "@/components/ProviderComparisonTable";
+import AlertsSignupInline from "@/components/AlertsSignupInline";
 import type { Metadata } from "next";
 
 // Pre-render model pages at build time, ISR handles updates.
@@ -417,6 +418,32 @@ export default async function ModelDetailPage({
             </p>
           </div>
         )}
+
+        {/* Workbench hand-off: compare this model's audited hosts with the
+            full workbench gates. Deep link carries the model so the workbench
+            opens straight into host-compare mode for it. */}
+        {endpoints.count > 1 && (
+          <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "16px 20px", marginBottom: 28, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 13, color: "var(--ink-2)" }}>
+              Comparing hosts side by side, with ZDR / EU / direct-only gates and switch recipes.
+            </span>
+            <Link
+              href={`/?wb_model=${encodeURIComponent(model.model_id)}`}
+              style={{ fontSize: 13, fontWeight: 550, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}
+            >
+              Open in the Workbench {"\u2192"}
+            </Link>
+          </div>
+        )}
+
+        {/* Price-change alerts signup: source_page attributed to this model
+            page so the admin alert list shows where each subscriber came from. */}
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "16px 20px", marginBottom: 28 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink-2)", marginBottom: 8 }}>
+            Price alerts for {model.name}
+          </div>
+          <AlertsSignupInline sourcePage={`/models/${model.model_id}`} />
+        </div>
 
         {/* SIT Comparison Panel */}
         <div style={{ background: "var(--bg-card)", border: "1px solid var(--ink-3)", borderRadius: 8, padding: "20px 24px", marginBottom: 28 }}>

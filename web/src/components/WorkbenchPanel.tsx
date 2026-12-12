@@ -363,6 +363,54 @@ export default function WorkbenchPanel({
     return (rows ?? []).filter((r) => r.model_id === compareModel.model_id);
   }, [rows, compareModel]);
 
+  // ---------- shareable state (wb_model URL param, Dec 12 2026) ----------
+  // Deep link contract: /?wb_model=<canonical model id> opens the workbench
+  // straight into host-compare mode for that model. "Copy link" writes the
+  // same param so any good answer is shareable. Read client-side only (the
+  // component is "use client" but prerendered: window access stays inside
+  // effects/handlers).
+  const urlSync = useCallback(
+    (modelId: string | null) => {
+      try {
+        const u = new URL(window.location.href);
+        if (modelId) u.searchParams.set("wb_model", modelId);
+        else u.searchParams.delete("wb_model");
+        window.history.replaceState(null, "", u.toString());
+      } catch {
+        // no window/history (SSR or privacy mode): skip silently
+      }
+    },
+    []
+  );
+
+  // Enter compare mode from a deep link once on mount (and only if the model
+  // exists in the catalog; unknown ids fall back to the normal view).
+  const deepLinkApplied = useRef(false);
+  useEffect(() => {
+    if (deepLinkApplied.current) return;
+    deepLinkApplied.current = true;
+    try {
+      const wbModel = new URLSearchParams(window.location.search).get("wb_model");
+      if (!wbModel) return;
+      const m = modelCatalog.find((x) => x.model_id === wbModel);
+      if (m) {
+        // selectModelCompare logic, inlined (function declared below via const
+        // arrow: not hoisted into this effect safely)
+        setCompareModel(m);
+        setPresetKey("");
+        setExpandedId(null);
+        setSearchTerm(m.name);
+        setDirectOnly(false);
+        // fetch the model's own host rows (server prefetch batch is the default
+        // preset's top-10 and won't contain the deep-linked model's hosts)
+        runQuery({ model_id: wbModel, limit: 20 });
+      }
+    } catch {
+      // no window (prerender): skip
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const list: Rec[] = compareModel ? compareList : filtered;
 
   // Row 1 expanded by default; keep a valid selection as the list changes
@@ -435,6 +483,9 @@ export default function WorkbenchPanel({
     setSearchOpen(false);
     // compare mode widens gates: show every host for this model
     setDirectOnly(false);
+    // fetch the model's own host rows and reflect compare mode in the URL
+    runQuery({ model_id: m.model_id, limit: 20 });
+    urlSync(m.model_id);
   };
 
   const clearModelCompare = () => {
@@ -443,6 +494,10 @@ export default function WorkbenchPanel({
     setSearchOpen(false);
     setExpandedId(null);
     applyPreset("value");
+    urlSync(null);
+    // Force a clean re-query: if the preset didn't change any runQuery dep,
+    // the effect won't refire and rows would stay on the model's host rows.
+    runQuery();
   };
 
   // ---------- advanced-filter badge count ----------
@@ -679,6 +734,7 @@ export default function WorkbenchPanel({
                 context
               </span>
             </div>
+            <CopyCompareLink compareModel={compareModel} />
             <button className="back-btn" onClick={clearModelCompare}>
               &larr; Back to all models
             </button>
@@ -925,6 +981,32 @@ export default function WorkbenchPanel({
 }
 
 // ---------- helpers ----------
+
+// Shareable compare-mode link (item 3, Dec 12 2026). Writes the wb_model param
+// and copies the current URL; the workbench deep-link effect on mount reads it.
+function CopyCompareLink({ compareModel }: { compareModel: WorkbenchModel | null }) {
+  const [copied, setCopied] = useState(false);
+  if (!compareModel) return null;
+  const copy = () => {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set("wb_model", compareModel.model_id);
+      u.searchParams.delete("wb_model");
+      // set again AFTER delete is a no-op guard; keep param exactly once
+      u.searchParams.set("wb_model", compareModel.model_id);
+      navigator.clipboard?.writeText(u.toString()).catch(() => {});
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // no clipboard/window: skip
+    }
+  };
+  return (
+    <button className="back-btn" onClick={copy} title="Copy a link that opens the workbench on this host comparison">
+      {copied ? "Link copied" : "Copy link"}
+    </button>
+  );
+}
 
 function rowKey(r: Rec): string {
   // Unique per model+host pair; recommend rows are one-per-model by default,
