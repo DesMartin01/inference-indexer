@@ -342,6 +342,7 @@ export default function MethodologyPage() {
                   <tr><td style={tdStyle}>eu_sovereign</td><td style={tdStyle}>Provider must claim EU sovereignty (provider-stated, not II-verified)</td></tr>
                   <tr><td style={tdStyle}>reasoning</td><td style={tdStyle}>Include or exclude reasoning models</td></tr>
                   <tr><td style={tdStyle}>aa_min</td><td style={tdStyle}>Artificial Analysis Intelligence Index must be at least this value</td></tr>
+                  <tr><td style={tdStyle}>model_id</td><td style={tdStyle}>Exact model id: host-compare mode. Returns one row per verified host for that model, cheapest first</td></tr>
                   <tr><td style={tdStyle}>providers</td><td style={tdStyle}>Restrict to named endpoint providers</td></tr>
                 </tbody>
               </table>

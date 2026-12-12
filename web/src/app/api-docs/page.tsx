@@ -315,6 +315,7 @@ function EndpointsSection() {
           { name: "reasoning", type: "boolean", required: false, desc: "Filter by reasoning-model flag (unset = either)" },
           { name: "providers", type: "array", required: false, desc: "Restrict to named endpoint providers, e.g. [\"DeepInfra\", \"Groq\"]" },
           { name: "use_case", type: "string", required: false, desc: "Task profile re-ranking: support, volume, extraction, summarization, coding, or research" },
+          { name: "model_id", type: "string", required: false, desc: "Exact canonical model id: host-compare mode. Returns one row per verified host for that model, cheapest first (e.g. \"z-ai/glm-5.3-flash\")" },
           { name: "aa_min", type: "number", required: false, desc: "Minimum AA Intelligence score (0-100). Unset defaults to 25" },
           { name: "limit", type: "integer", required: false, desc: "Max recommendations 1-20 (default 5)" },
           { name: "prefer_callable", type: "boolean", required: false, desc: "Demote models without a verified call recipe below callable ones (default true)" },

@@ -402,8 +402,11 @@ export default function WorkbenchPanel({
         setSearchTerm(m.name);
         setDirectOnly(false);
         // fetch the model's own host rows (server prefetch batch is the default
-        // preset's top-10 and won't contain the deep-linked model's hosts)
-        runQuery({ model_id: wbModel, limit: 20 });
+        // preset's top-10 and won't contain the deep-linked model's hosts).
+        // aa_min: 0 — compare mode must not apply the preset capability floor,
+        // or a model below the floor (e.g. GLM 5.3 Flash AA 28 vs floor 30)
+        // returns zero rows and the compare view shows nothing.
+        runQuery({ model_id: wbModel, limit: 20, aa_min: 0, use_case: null });
       }
     } catch {
       // no window (prerender): skip
@@ -483,8 +486,10 @@ export default function WorkbenchPanel({
     setSearchOpen(false);
     // compare mode widens gates: show every host for this model
     setDirectOnly(false);
-    // fetch the model's own host rows and reflect compare mode in the URL
-    runQuery({ model_id: m.model_id, limit: 20 });
+    // compare mode widens gates: show every host for this model.
+    // aa_min: 0 + no use_case: the preset capability floor (e.g. AA 30+ for
+    // coding) must not hide the model being compared (GLM 5.3 Flash is AA 28).
+    runQuery({ model_id: m.model_id, limit: 20, aa_min: 0, use_case: null });
     urlSync(m.model_id);
   };
 
