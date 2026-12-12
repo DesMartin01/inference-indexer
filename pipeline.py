@@ -4212,6 +4212,52 @@ def main():
             refresh_conn.close()
         conn.commit()
         print(f"  Refreshed materialized views (latest_prices, price_changes_24h, price_changes_7d, provider_stats)")
+
+        # Dec 12 2026: precompute telemetry aggregates for /v1/recommend.
+        # The API previously ran 3 heavy per-request aggregations (provider
+        # ttft p50 + uptime over provider_latency_snapshots, host_count over
+        # model_endpoints) on every cache MISS. This stores the results so the
+        # API reads ~60 tiny rows instead of scanning ~84k endpoint rows.
+        # Freshness matches the hourly probe ingest the aggregates summarize.
+        try:
+            rcur = refresh_conn.cursor()
+            rcur.execute("SET statement_timeout = '60s'")
+            # atomic swap: refresh_conn is autocommit, so an explicit
+            # transaction keeps readers from seeing a half-empty table
+            rcur.execute("BEGIN")
+            rcur.execute("DELETE FROM telemetry_agg")
+            rcur.execute("""
+                INSERT INTO telemetry_agg (agg_key, agg_type, provider, model_id, value, computed_at)
+                SELECT 'ttft:' || provider, 'provider_ttft', provider, NULL,
+                       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ttft_ms), NOW()
+                FROM provider_latency_snapshots
+                WHERE success IS NOT NULL AND probed_at > NOW() - INTERVAL '7 days'
+                GROUP BY provider
+            """)
+            rcur.execute("""
+                INSERT INTO telemetry_agg (agg_key, agg_type, provider, model_id, value, computed_at)
+                SELECT 'uptime:' || provider, 'provider_ttft', provider, NULL,
+                       COUNT(*) FILTER (WHERE success = TRUE) * 100.0 / NULLIF(COUNT(*), 0), NOW()
+                FROM provider_latency_snapshots
+                WHERE success IS NOT NULL AND probed_at > NOW() - INTERVAL '7 days'
+                GROUP BY provider
+            """)
+            rcur.execute("""
+                INSERT INTO telemetry_agg (agg_key, agg_type, provider, model_id, value, computed_at)
+                SELECT 'hosts:' || model_id, 'host_count', NULL, model_id,
+                       COUNT(DISTINCT endpoint_provider), NOW()
+                FROM model_endpoints me
+                WHERE me.blended_price_per_m IS NOT NULL
+                      AND COALESCE(me.raw_data->>'service_tier','') NOT IN ('flex','priority','ultrafast','spot','fast','us')
+                GROUP BY me.model_id
+            """)
+            rcur.execute("COMMIT")
+            rcur.close()
+            conn.commit()
+            print("  Refreshed telemetry_agg (ttft/uptime per provider, host_count per model)")
+        except Exception as e:
+            conn.rollback()
+            print(f"  WARN: telemetry_agg refresh failed: {e}")
         
         print(f"\n✓ Pipeline complete at {datetime.now(timezone.utc).isoformat()}")
     except Exception as e:

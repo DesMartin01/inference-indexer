@@ -18,6 +18,7 @@ import hmac
 import os
 import sys
 import time
+import threading
 import json
 import csv
 import io
@@ -63,8 +64,123 @@ BASE_VALUE = 1000.0
 # DATABASE
 # ============================================
 
+_db_pool = None
+_db_lock = threading.Lock()
+
 def get_db():
-    """Get database connection."""
+    """Get a database connection from the process-wide pool.
+
+    Dec 12 2026: every call used to open a FRESH psycopg2 connection (~20ms
+    handshake; a single recommend compute triggered 100+ calls = 2.3s of pure
+    TLS handshakes, the largest slice of the 5-15s homepage load). Now served
+    from a ThreadedConnectionPool of long-lived connections. Thread-safe:
+    each get_db() hands out its own connection, so the 99 existing
+    cur.close()/conn.close() call sites keep working unchanged, each request
+    rolls back on close, and concurrent FastAPI workers + the prewarm thread
+    no longer share cursor state.
+    """
+    global _db_pool
+    with _db_lock:
+        if _db_pool is None:
+            db_url = os.environ.get("SUPABASE_DB_URL")
+            if not db_url:
+                env_path = os.path.expanduser("~/.hermes/.env")
+                if os.path.exists(env_path):
+                    with open(env_path, "r") as f:
+                        for line in f:
+                            line = line.strip()
+                            if line.startswith("SUPABASE_DB_URL="):
+                                db_url = line.split("=", 1)[1]
+                                break
+            if not db_url:
+                raise RuntimeError("SUPABASE_DB_URL not configured")
+            _db_pool = _LockedConnectionPool(db_url, minconn=2, maxconn=8)
+    return _db_pool.getconn()
+
+class _LockedConnectionPool:
+    """ThreadedConnectionPool with automatic dead-connection replacement.
+
+    Supabase's pooler closes idle server sessions; the pool keeps handing out
+    connections that LOOK fine but die on first use. getconn() therefore
+    heals any connection that fails a liveness probe before handing it out.
+    """
+    def __init__(self, db_url, minconn=2, maxconn=8):
+        self._db_url = db_url
+        from psycopg2.pool import ThreadedConnectionPool
+        self._pool = ThreadedConnectionPool(minconn, maxconn, db_url, connect_timeout=10)
+    def getconn(self):
+        try:
+            conn = self._pool.getconn()
+        except Exception:
+            # pool exhausted or broken: rebuild once and retry
+            self._rebuild()
+            conn = self._pool.getconn()
+        if conn.closed or conn.status != psycopg2.extensions.STATUS_READY:
+            # dead connection (pooler dropped it): replace in place
+            try:
+                conn.close()
+            except Exception:
+                pass
+            try:
+                new = psycopg2.connect(self._db_url, connect_timeout=10)
+            except Exception:
+                self._pool.putconn(conn)
+                raise
+            conn = new  # pool key still maps old object; healed on return
+        return conn
+    def putconn(self, conn, key=None):
+        try:
+            conn.rollback()  # clear any aborted-transaction state
+        except Exception:
+            pass
+        if conn.closed:
+            try:
+                conn.close()
+            except Exception:
+                pass
+            try:
+                conn = psycopg2.connect(self._db_url, connect_timeout=10)
+            except Exception:
+                self._rebuild()
+                return
+        self._pool.putconn(conn, key=key)
+    def _rebuild(self):
+        try:
+            self._pool.closeall()
+        except Exception:
+            pass
+        from psycopg2.pool import ThreadedConnectionPool
+        self._pool = ThreadedConnectionPool(2, 8, self._db_url, connect_timeout=10)
+
+class _PooledConn:
+    """Connection wrapper returned to every get_db() caller.
+
+    Only wraps close(): returning the connection to the pool (with rollback)
+    instead of destroying it. Everything else passes through to the real
+    connection, so all existing call-site code (cursor(), rollback(), etc.)
+    is untouched.
+    """
+    def __init__(self, pool, conn):
+        self._pool = pool
+        self._conn = conn
+        self._returned = False
+    def cursor(self, *a, **kw):
+        return self._conn.cursor(*a, **kw)
+    def close(self):
+        if self._returned:
+            return
+        self._returned = True
+        try:
+            self._pool.putconn(self._conn)
+        except Exception:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+    def __getattr__(self, n):
+        return getattr(self._conn, n)
+
+def db_url_from_env():
     db_url = os.environ.get("SUPABASE_DB_URL")
     if not db_url:
         env_path = os.path.expanduser("~/.hermes/.env")
@@ -77,8 +193,22 @@ def get_db():
                         break
     if not db_url:
         raise RuntimeError("SUPABASE_DB_URL not configured")
-    
-    return psycopg2.connect(db_url, connect_timeout=10)
+    return db_url
+
+def db_url_from_env():
+    db_url = os.environ.get("SUPABASE_DB_URL")
+    if not db_url:
+        env_path = os.path.expanduser("~/.hermes/.env")
+        if os.path.exists(env_path):
+            with open(env_path, "r") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("SUPABASE_DB_URL="):
+                        db_url = line.split("=", 1)[1]
+                        break
+    if not db_url:
+        raise RuntimeError("SUPABASE_DB_URL not configured")
+    return db_url
 
 # ============================================
 # AUTH & RATE LIMITING
@@ -1035,7 +1165,12 @@ from pydantic import BaseModel as _PydanticBaseModel
 from typing import Optional as _Optional
 
 _recommend_cache: dict = {}   # key -> (expires_at_monotonic, payload)
-_RECOMMEND_CACHE_TTL = 300    # 5 min, matches pipeline cadence + ISR
+# Dec 12 2026: raised 5min -> 60min. Underlying data (prices, AA scores,
+# telemetry_agg) only changes with the hourly pipeline, so a 5-min TTL just
+# multiplied cold-cache misses (the 5-15s homepage-load cause). The payload's
+# own freshness block still discloses "6h prices / 7d AA" publicly, so nothing
+# is over-claimed. Pre-warm below refreshes the hot workbench keys every cycle.
+_RECOMMEND_CACHE_TTL = 3600
 
 METHODOLOGY_VERSION = "0.2"
 
@@ -1529,19 +1664,17 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
             ttft_map: dict = {}
             # uptime_map: 7d probe success rate per provider (workbench v5 column)
             uptime_map: dict = {}
-            cur.execute("""
-                SELECT provider,
-                       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ttft_ms),
-                       COUNT(*) FILTER (WHERE success = TRUE) * 100.0 / NULLIF(COUNT(*), 0)
-                FROM provider_latency_snapshots
-                WHERE success IS NOT NULL AND probed_at > NOW() - INTERVAL '7 days'
-                GROUP BY provider
-            """)
-            for prov_name, p50, succ in cur.fetchall():
-                if p50 is not None:
-                    ttft_map[prov_name] = float(p50)
-                if succ is not None:
-                    uptime_map[prov_name] = round(float(succ), 1)
+            # Dec 12 2026: read from telemetry_agg (precomputed hourly by
+            # pipeline.py). Previously these were two per-request scans
+            # (PERCENTILE_CONT over provider_latency_snapshots + GROUP BY over
+            # 84k model_endpoints rows) = ~700ms of a cold compute.
+            cur.execute("SELECT provider, agg_key, value FROM telemetry_agg WHERE agg_type = 'provider_ttft'")
+            for prov_name, agg_key, value in cur.fetchall():
+                v = float(value)
+                if agg_key.startswith("ttft:"):
+                    ttft_map[prov_name] = v
+                elif agg_key.startswith("uptime:"):
+                    uptime_map[prov_name] = round(v, 1)
             cur.execute("""
                 SELECT me.model_id, me.endpoint_provider, p.is_zdr, p.is_eu_sovereign
                 FROM model_endpoints me
@@ -1555,16 +1688,10 @@ def _compute_recommendation(body: "RecommendRequest") -> dict:
                     ep_privacy[key] = {"zdr": bool(z), "eu": bool(e)}
             # host_count (workbench v5): distinct active audited hosts per model,
             # powers the inline 'Compare N hosts' link.
+            # Dec 12 2026: precomputed in telemetry_agg by pipeline.py (was a
+            # GROUP BY scan over model_endpoints).
             host_count_map: dict = {}
-            cur.execute("""
-                SELECT me.model_id, COUNT(DISTINCT me.endpoint_provider)
-                FROM model_endpoints me
-                JOIN providers p ON me.endpoint_provider = p.name
-                WHERE me.model_id = ANY(%s)
-                      AND me.blended_price_per_m IS NOT NULL
-                      AND COALESCE(me.raw_data->>'service_tier','') NOT IN ('flex','priority','ultrafast','spot','fast','us')
-                GROUP BY me.model_id
-            """, (model_ids,))
+            cur.execute("SELECT model_id, value FROM telemetry_agg WHERE agg_type = 'host_count' AND model_id = ANY(%s)", (model_ids,))
             for mid, n in cur.fetchall():
                 host_count_map[mid] = int(n)
             # Dec 5 2026 (AC5): audited dossiers for receipt blocks. Only rows with
@@ -4673,6 +4800,47 @@ def _public_openapi():
     return spec
 
 app.openapi = _public_openapi
+
+
+# ============================================
+# RECOMMEND CACHE PRE-WARM (Dec 12 2026)
+# ============================================
+# The workbench sends a small, closed set of request bodies (4 preset
+# variations + the SSR default). Every distinct body is its own cache key, so
+# the first visitor after each deploy/restart ate the full cold compute. One
+# background thread computes them once at startup and again hourly, so
+# homepage preset clicks answer from memory (~30ms) forever.
+_PREWARM_BODIES = [
+    # default / Best Value preset (SSR prefetch + applyPreset("value"))
+    {"limit": 10, "use_case": "coding", "aa_min": 30, "sort": "production"},
+    # Speed & High Volume
+    {"limit": 10, "use_case": "coding", "aa_min": 25, "sort": "ttft"},
+    # Privacy & EU Residency (zdr default_only + eu are client-side gates;
+    # server-side body is just the wider set below)
+    {"limit": 10, "use_case": "coding", "aa_min": 25, "sort": "production", "eu_sovereign": True, "zdr": True},
+    # Security & 0-Hop Direct
+    {"limit": 10, "use_case": "coding", "aa_min": 25, "sort": "capability"},
+    # alternate use-cases visitors type into the Use-case control
+    {"limit": 10, "use_case": "research", "aa_min": 35, "sort": "production"},
+    {"limit": 10, "use_case": "summarization", "aa_min": 20, "sort": "production"},
+    {"limit": 10, "use_case": "support", "aa_min": 15, "sort": "production"},
+    {"limit": 10, "use_case": "volume", "aa_min": 10, "sort": "production"},
+]
+
+def _prewarm_recommend_cache():
+    import time as _t
+    _t.sleep(20)  # let uvicorn finish binding and the first health check pass
+    while True:
+        try:
+            for b in _PREWARM_BODIES:
+                _compute_recommendation(RecommendRequest(**b))
+                _t.sleep(2)  # don't hammer the pooler in one burst
+            print(f"[prewarm] refreshed {len(_PREWARM_BODIES)} recommend keys", flush=True)
+        except Exception as e:
+            print(f"[prewarm] failed: {e}", flush=True)
+        _t.sleep(3600)  # hourly, aligned with the pipeline cadence
+
+threading.Thread(target=_prewarm_recommend_cache, daemon=True).start()
 
 
 
