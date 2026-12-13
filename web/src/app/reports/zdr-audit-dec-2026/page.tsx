@@ -5,9 +5,9 @@ import { CURRENT_MODEL_COUNT, CURRENT_PROVIDER_COUNT } from "@/lib/counts";
 import AlertForm from "./AlertForm";
 
 export const metadata: Metadata = {
-  title: "ZDR is not a checkbox: audit of 15 inference providers - InferenceIndexer.ai",
+  title: "ZDR is not a checkbox: audit of 17 inference providers - InferenceIndexer.ai",
   description:
-    "We read the DPAs and data-handling docs of 15 AI inference providers: where zero data retention actually holds, where it silently breaks, with exact clause quotes and primary sources.",
+    "We read the DPAs and data-handling docs of 17 AI inference providers: where zero data retention actually holds, where it silently breaks, with exact clause quotes and primary sources.",
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.inferenceindexer.ai";
@@ -27,6 +27,7 @@ interface ComplianceDossier {
 const PROVIDERS = [
   "Scaleway", "OVHcloud", "Fireworks", "DeepInfra", "Baseten", "Novita", "Venice",
   "Amazon Bedrock", "Together", "OpenAI", "Anthropic", "Mistral", "Google AI Studio", "Azure", "Z.AI",
+  "TensorX", "Berget",
 ];
 
 async function getDossiers(): Promise<ComplianceDossier[]> {
@@ -59,6 +60,8 @@ const COUNTRY_LABELS: Record<string, string> = {
   FR: "France",
   US: "United States",
   SG: "Singapore",
+  IE: "Ireland",
+  SE: "Sweden",
 };
 
 const thStyle = {
@@ -108,7 +111,7 @@ export default async function ZdrAuditReportPage() {
               maxWidth: "820px",
             }}
           >
-            ZDR is not a checkbox: we read the data-handling docs of 15 AI inference providers
+            ZDR is not a checkbox: we read the data-handling docs of 17 AI inference providers
           </h1>
           <p style={{ fontSize: "15px", color: "var(--ink-3)", maxWidth: "760px", lineHeight: 1.6, marginBottom: "24px" }}>
             After OpenRouter stripped 125 endpoints from ZDR eligibility on 22 November 2026, we went to
@@ -179,9 +182,9 @@ export default async function ZdrAuditReportPage() {
             </li>
           </ol>
 
-          {/* 15-provider table */}
+          {/* 17-provider table */}
           <h2 style={{ fontSize: "20px", fontWeight: 700, color: "var(--ink)", margin: "40px 0 16px" }}>
-            The 15-provider table
+            The 17-provider table
           </h2>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
@@ -253,8 +256,9 @@ export default async function ZdrAuditReportPage() {
             }}
           >
             <p style={{ marginBottom: "12px" }}>
-              Informational audit sourced directly from provider legal documents on 2 December 2026.
-              Not legal advice. Providers: if we misread your DPA, submit corrections at{" "}
+              Informational audit sourced directly from provider legal documents on 2 December 2026
+              (TensorX and Berget verified 8 December 2026). Not legal advice. Providers: if we
+              misread your DPA, submit corrections at{" "}
               <Link href="/providers/submit" style={{ color: "var(--blue)" }}>/providers/submit</Link> with
               the clause link and we will update it with receipts.
             </p>
