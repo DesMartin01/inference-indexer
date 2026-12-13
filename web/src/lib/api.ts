@@ -710,10 +710,16 @@ export async function getRecommendBatch(): Promise<RecBatchItem[] | null> {
       next: { revalidate: ISR_REVALIDATE },
       method: "POST",
       headers: { ...SSR_HEADERS, "Content-Type": "application/json" },
-      // Workbench v5 wide default preset (Dec 9 2026): Best Value = Coding Agent,
-      // Any privacy/geo, Direct (0 hops), AA 30+ floor, production ranking.
-      // Must stay in sync with WorkbenchPanel's DEFAULT_PRESET runQuery body.
-      body: JSON.stringify({ limit: 10, use_case: "coding", aa_min: 30, sort: "production" }),
+      // Workbench default view (Dec 13 2026): host-compare for DeepSeek V4.1
+      // Flash 1017. Must stay in sync with WorkbenchPanel's mount default
+      // (deepLinkApplied effect) AND api.py _PREWARM_BODIES entry below.
+      // aa_min: 0 — compare mode must not apply a capability floor.
+      body: JSON.stringify({
+        limit: 20,
+        model_id: "deepseek/deepseek-v4.1-flash-1017",
+        aa_min: 0,
+        use_case: null,
+      }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) return null;

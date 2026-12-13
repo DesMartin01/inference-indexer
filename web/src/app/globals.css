@@ -780,7 +780,7 @@ html[data-theme] *:focus-visible {
   gap: 12px 16px;
 }
 .more-tray.open { display: flex; }
-.tray-group { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 14px; }
+.tray-group { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px 14px; }
 .ctrl-block { display: flex; flex-direction: column; gap: 5px; }
 .ctrl-label {
   font-size: 11px;

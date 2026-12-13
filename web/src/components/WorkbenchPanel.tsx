@@ -393,12 +393,16 @@ export default function WorkbenchPanel({
 
   // Enter compare mode from a deep link once on mount (and only if the model
   // exists in the catalog; unknown ids fall back to the normal view).
+  // Dec 13 2026: with NO wb_model param, the DEFAULT view is host-compare for
+  // DeepSeek V4.1 Flash 1017 — must match getRecommendBatch's SSR prefetch
+  // body (web/src/lib/api.ts) so first paint shows these rows without a fetch.
+  const DEFAULT_MODEL_ID = "deepseek/deepseek-v4.1-flash-1017";
   const deepLinkApplied = useRef(false);
   useEffect(() => {
     if (deepLinkApplied.current) return;
     deepLinkApplied.current = true;
     try {
-      const wbModel = new URLSearchParams(window.location.search).get("wb_model");
+      const wbModel = new URLSearchParams(window.location.search).get("wb_model") || DEFAULT_MODEL_ID;
       if (!wbModel) return;
       const m = modelCatalog.find((x) => x.model_id === wbModel);
       if (m) {
@@ -410,12 +414,17 @@ export default function WorkbenchPanel({
         setSearchTerm(m.name);
         setDirectOnly(false);
         setMaxTtft(null);
-        // fetch the model's own host rows (server prefetch batch is the default
-        // preset's top-10 and won't contain the deep-linked model's hosts).
-        // aa_min: 0 — compare mode must not apply the preset capability floor,
-        // or a model below the floor (e.g. GLM 5.3 Flash AA 28 vs floor 30)
-        // returns zero rows and the compare view shows nothing.
-        runQuery({ model_id: wbModel, limit: 20, aa_min: 0, use_case: null });
+        // Rows for the default model arrive via the SSR prefetch batch (server
+        // seeded), so no extra fetch here for the default path. Deep links to
+        // OTHER models still need their own query below.
+        if (wbModel !== DEFAULT_MODEL_ID) {
+          // fetch the model's own host rows (server prefetch batch is the default
+          // model's top-20 and won't contain the deep-linked model's hosts).
+          // aa_min: 0 — compare mode must not apply the preset capability floor,
+          // or a model below the floor (e.g. GLM 5.3 Flash AA 28 vs floor 30)
+          // returns zero rows and the compare view shows nothing.
+          runQuery({ model_id: wbModel, limit: 20, aa_min: 0, use_case: null });
+        }
       }
     } catch {
       // no window (prerender): skip
