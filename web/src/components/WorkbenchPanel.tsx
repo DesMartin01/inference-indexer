@@ -627,26 +627,6 @@ export default function WorkbenchPanel({
           )}
         </div>
 
-        {!isCompare && (
-          <select
-            className="tb-select"
-            aria-label="Use case"
-            value={useCase}
-            onChange={(e) => {
-              const uc = e.target.value as UseCase;
-              setUseCase(uc);
-              if (presetKey === "value" || presetKey === "") setAaMin(USE_CASE_DEFAULT_AA[uc]);
-              setExpandedId(null);
-            }}
-          >
-            <option value="coding">Coding Agent</option>
-            <option value="tooluse">Tool-Use &amp; JSON</option>
-            <option value="rag">RAG &amp; Extraction</option>
-            <option value="research">Research &amp; Synthesis</option>
-            <option value="support">High-Volume Support</option>
-          </select>
-        )}
-
         <div className="tb-divider" />
 
         <button
@@ -739,6 +719,37 @@ export default function WorkbenchPanel({
                   ? "Measured hosts only; still-probing endpoints are hidden while active."
                   : "Measured TTFT p50 (7d probe). Chain per audited dossier."}
               </div>
+            </div>
+            <div className="ctrl-block">
+              <label className="ctrl-label" htmlFor="wb-usecase">
+                Use case
+              </label>
+              <select
+                id="wb-usecase"
+                className="small-select"
+                value={useCase}
+                onChange={(e) => {
+                  const uc = e.target.value as UseCase;
+                  setUseCase(uc);
+                  if (presetKey === "value" || presetKey === "") setAaMin(USE_CASE_DEFAULT_AA[uc]);
+                  setExpandedId(null);
+                  // Choosing a use case is an all-models ranking intent: leave
+                  // host-compare mode (default DeepSeek view or a deep link)
+                  // and show the ranked list for this use case.
+                  if (compareModel) {
+                    setCompareModel(null);
+                    setSearchTerm("");
+                    urlSync(null);
+                    runQuery();
+                  }
+                }}
+              >
+                <option value="coding">Coding Agent</option>
+                <option value="tooluse">Tool-Use &amp; JSON</option>
+                <option value="rag">RAG &amp; Extraction</option>
+                <option value="research">Research &amp; Synthesis</option>
+                <option value="support">High-Volume Support</option>
+              </select>
             </div>
             <div className="ctrl-block">
               <label className="ctrl-label" htmlFor="wb-aa">
