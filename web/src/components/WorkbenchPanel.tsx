@@ -523,6 +523,14 @@ export default function WorkbenchPanel({
 
   return (
     <div className="workbench" id="wb-frame">
+      {/* Compact overline strip: names the tool for first-time visitors */}
+      <div className="wb-overline">
+        <span className="wb-overline-label">
+          Recommendation Workbench
+          <span className="wb-live-dot" aria-hidden="true" />
+          <span className="wb-live-text">Live</span>
+        </span>
+      </div>
       {/* 1. FOUR INTENT PRESETS */}
       <div className="wb-presets">
         <div className="preset-group" role="group" aria-label="Presets">

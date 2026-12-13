@@ -505,6 +505,32 @@ html[data-theme] *:focus-visible {
   overflow: visible;
 }
 
+/* 0. Overline strip: names the tool above the preset bar */
+.wb-overline {
+  padding: 10px 16px;
+  background: var(--bg-sub);
+}
+.wb-overline-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.wb-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+}
+.wb-live-text {
+  color: var(--accent);
+}
+
 /* 1. Preset strip */
 .wb-presets {
   padding: 11px 16px;
