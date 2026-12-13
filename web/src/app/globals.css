@@ -509,26 +509,15 @@ html[data-theme] *:focus-visible {
 .wb-overline {
   padding: 10px 16px;
   background: var(--bg-sub);
+  display: flex;
+  justify-content: center;
 }
 .wb-overline-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
   font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-2);
-}
-.wb-live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: inline-block;
-}
-.wb-live-text {
-  color: var(--accent);
 }
 
 /* 1. Preset strip */
@@ -556,6 +545,13 @@ html[data-theme] *:focus-visible {
   letter-spacing: 0.04em;
   color: var(--ink-3);
   margin-right: 4px;
+}
+/* Filters tray hint text (TTFT & hops block) */
+.ctrl-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-3);
 }
 .preset-pill {
   border: 1px solid var(--border-strong);

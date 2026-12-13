@@ -206,6 +206,9 @@ export default function WorkbenchPanel({
   const [directOnly, setDirectOnly] = useState(true);
   const [certified, setCertified] = useState(false);
   const [uptime90, setUptime90] = useState(false);
+  // Max measured TTFT p50 (ms): null = any. Filters only rows with a live
+  // measurement; hosts still probing are excluded while this filter is active.
+  const [maxTtft, setMaxTtft] = useState<number | null>(null);
   const [aaMin, setAaMin] = useState<number>(30);
   const [volumeM, setVolumeM] = useState<number>(250);
   const [sort, setSort] = useState<SortMode>("production");
@@ -345,6 +348,11 @@ export default function WorkbenchPanel({
         return hops === null ? true : hops === 0; // unverified chain stays visible
       });
     }
+    if (maxTtft !== null) {
+      list = list.filter(
+        (r) => typeof r.ttft_p50_ms === "number" && r.ttft_p50_ms <= maxTtft
+      );
+    }
     if (certified) {
       list = list.filter((r) => {
         const d = r.endpoint_config?.provider ? dossiers[r.endpoint_config.provider] : undefined;
@@ -355,7 +363,7 @@ export default function WorkbenchPanel({
       list = list.filter((r) => typeof r.uptime_7d_pct === "number" && r.uptime_7d_pct >= 90);
     }
     return list.slice(0, 10);
-  }, [rows, zdr, geo, directOnly, certified, uptime90, dossiers]);
+  }, [rows, zdr, geo, directOnly, maxTtft, certified, uptime90, dossiers]);
 
   // Host-compare list (all recommend rows for the selected model, gate-filtered)
   const compareList = useMemo(() => {
@@ -401,6 +409,7 @@ export default function WorkbenchPanel({
         setExpandedId(null);
         setSearchTerm(m.name);
         setDirectOnly(false);
+        setMaxTtft(null);
         // fetch the model's own host rows (server prefetch batch is the default
         // preset's top-10 and won't contain the deep-linked model's hosts).
         // aa_min: 0 — compare mode must not apply the preset capability floor,
@@ -450,16 +459,16 @@ export default function WorkbenchPanel({
     setSearchTerm("");
     setExpandedId(null);
     if (key === "value") {
-      setZdr("any"); setGeo("any"); setDirectOnly(true); setCertified(false); setUptime90(false);
+      setZdr("any"); setGeo("any"); setDirectOnly(true); setCertified(false); setUptime90(false); setMaxTtft(null);
       setSort("production"); setAaMin(USE_CASE_DEFAULT_AA[useCase]); setVolumeM(250);
     } else if (key === "speed") {
-      setZdr("any"); setGeo("any"); setDirectOnly(true); setCertified(false); setUptime90(false);
+      setZdr("any"); setGeo("any"); setDirectOnly(true); setCertified(false); setUptime90(false); setMaxTtft(null);
       setSort("ttft"); setAaMin(25); setVolumeM(1000);
     } else if (key === "privacy") {
-      setZdr("default_only"); setGeo("eu"); setDirectOnly(true); setCertified(false); setUptime90(false);
+      setZdr("default_only"); setGeo("eu"); setDirectOnly(true); setCertified(false); setUptime90(false); setMaxTtft(null);
       setSort("production"); setAaMin(25); setVolumeM(250);
     } else if (key === "security") {
-      setZdr("any"); setGeo("any"); setDirectOnly(true); setCertified(true); setUptime90(false);
+      setZdr("any"); setGeo("any"); setDirectOnly(true); setCertified(true); setUptime90(false); setMaxTtft(null);
       setSort("capability"); setAaMin(25); setVolumeM(250);
     }
   };
@@ -486,6 +495,7 @@ export default function WorkbenchPanel({
     setSearchOpen(false);
     // compare mode widens gates: show every host for this model
     setDirectOnly(false);
+    setMaxTtft(null);
     // compare mode widens gates: show every host for this model.
     // aa_min: 0 + no use_case: the preset capability floor (e.g. AA 30+ for
     // coding) must not hide the model being compared (GLM 5.3 Flash is AA 28).
@@ -511,6 +521,7 @@ export default function WorkbenchPanel({
   if (geo === "eu_entity" || geo === "us") advCount++;
   if (certified) advCount++;
   if (uptime90) advCount++;
+  if (maxTtft !== null) advCount++;
 
   const presetExplain = compareModel
     ? "Host comparison mode: every audited host for this model side by side"
@@ -525,11 +536,7 @@ export default function WorkbenchPanel({
     <div className="workbench" id="wb-frame">
       {/* Compact overline strip: names the tool for first-time visitors */}
       <div className="wb-overline">
-        <span className="wb-overline-label">
-          Recommendation Workbench
-          <span className="wb-live-dot" aria-hidden="true" />
-          <span className="wb-live-text">Live</span>
-        </span>
+        <span className="wb-overline-label">Recommendation Workbench</span>
       </div>
       {/* 1. FOUR INTENT PRESETS */}
       <div className="wb-presets">
@@ -692,6 +699,36 @@ export default function WorkbenchPanel({
                   <span className="chip-dot" />
                   90%+ Uptime
                 </button>
+              </div>
+            </div>
+            <div className="ctrl-block">
+              <span className="ctrl-label">TTFT &amp; Hops</span>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                <select
+                  aria-label="Max measured latency"
+                  className="small-select num"
+                  style={{ height: 32 }}
+                  value={maxTtft === null ? "" : String(maxTtft)}
+                  onChange={(e) => manualFilter(() => setMaxTtft(e.target.value === "" ? null : Number(e.target.value)))}
+                >
+                  <option value="">Any latency</option>
+                  <option value={500}>TTFT &le; 500ms</option>
+                  <option value={1000}>TTFT &le; 1s</option>
+                  <option value={2000}>TTFT &le; 2s</option>
+                </select>
+                <button
+                  className={`tb-chip${directOnly ? " active" : ""}`}
+                  style={{ height: 32 }}
+                  onClick={() => manualFilter(() => setDirectOnly(!directOnly))}
+                >
+                  <span className="chip-dot" />
+                  0 hops direct
+                </button>
+              </div>
+              <div className="ctrl-hint">
+                {maxTtft !== null
+                  ? "Measured hosts only; still-probing endpoints are hidden while active."
+                  : "Measured TTFT p50 (7d probe). Chain per audited dossier."}
               </div>
             </div>
             <div className="ctrl-block">
