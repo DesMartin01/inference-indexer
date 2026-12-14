@@ -42,7 +42,7 @@ export default async function AdminHome() {
           surface discrepancies across every provider we list.
         </Card>
         <Card href="/admin/dpas" title="DPAs" color="var(--green)">
-          Compliance dossier review: ZDR mode, clause quotes, source links per
+          Compliance report review: ZDR mode, clause quotes, source links per
           provider. Verify after checking against the provider&apos;s live DPA.
         </Card>
         <Card href="/admin/keys" title="Probe API Keys" color="var(--amber, #f0b85c)">

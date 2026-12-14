@@ -12,7 +12,7 @@ import { useState } from "react";
 
 export interface MatrixRow {
   host: string;
-  // null = host has no audited dossier; rendered as "Unverified"
+  // null = host has no audited report; rendered as "Unverified"
   jurisdiction: string | null;
   zdrMode: string | null;
   blendedPricePerM: number;

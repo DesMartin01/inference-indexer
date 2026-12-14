@@ -160,4 +160,4 @@ export const COUNTRY: Record<string, string> = {
 };
 
 /** Shared loading-state text (rendered when the API returned null). */
-export const NO_DATA = "No audited dossier";
+export const NO_DATA = "No audited report";

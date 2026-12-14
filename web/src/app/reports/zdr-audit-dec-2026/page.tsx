@@ -202,7 +202,7 @@ export default async function ZdrAuditReportPage() {
                 {dossiers.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ ...tdStyle, color: "var(--ink-3)", padding: "24px" }}>
-                      Live dossier data unavailable right now. The audit facts were verified against
+                      Live report data unavailable right now. The audit facts were verified against
                       primary documents on 2 December 2026.
                     </td>
                   </tr>

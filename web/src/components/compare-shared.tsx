@@ -86,7 +86,7 @@ export function CrossLinks() {
       }}
     >
       <Link href="/providers" style={{ color: "var(--accent)" }}>
-        All provider dossiers
+        All provider reports
       </Link>
       <Link href="/methodology" style={{ color: "var(--accent)" }}>
         How we verify

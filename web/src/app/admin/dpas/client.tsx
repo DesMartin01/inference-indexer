@@ -103,7 +103,7 @@ export function DpasClient({
         (d.dossiers || []).forEach((x: Dossier) => { z[x.provider_name] = x.zdr_mode; });
         setZdrDrafts(z);
       })
-      .catch((e) => setError(`Failed to load dossiers: ${e.message}`));
+      .catch((e) => setError(`Failed to load reports: ${e.message}`));
   };
 
   useEffect(() => { load(); }, []);
@@ -143,11 +143,11 @@ export function DpasClient({
 
   return (
     <div style={{ maxWidth: 1100 }}>
-      <h1 style={{ fontSize: 22, marginBottom: 4 }}>DPA Dossier Review</h1>
+      <h1 style={{ fontSize: 22, marginBottom: 4 }}>DPA Report Review</h1>
       <p style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 16 }}>
-        {summary.count} dossiers &middot; {summary.verified} verified &middot; {summary.pending} pending.
+        {summary.count} reports &middot; {summary.verified} verified &middot; {summary.pending} pending.
         Check each against the provider's live DPA, then verify, reclassify ZDR, annotate or reject.
-        Every action is logged to the dossier's review history.
+        Every action is logged to the report's review history.
       </p>
 
       <div style={{ display: "flex", gap: 16, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
@@ -323,7 +323,7 @@ export function DpasClient({
               {d.review_status !== "rejected" && (
                 <button
                   onClick={() => {
-                    const note = (noteDrafts[d.provider_name] ?? "").trim() || window.prompt(`Why reject ${d.provider_name}'s dossier?`);
+                    const note = (noteDrafts[d.provider_name] ?? "").trim() || window.prompt(`Why reject ${d.provider_name}'s report?`);
                     if (note) act(d.provider_name, "reject", { note });
                   }}
                   disabled={busy !== ""}

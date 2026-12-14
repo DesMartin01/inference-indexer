@@ -66,7 +66,7 @@ const PAGES: Record<string, ComparePageDef> = {
     kicker: "Comparison · Zero data retention",
     title: "Verified zero-data-retention inference providers, compared",
     stance:
-      "[COPY: One-paragraph stance on ZDR: what 'ZDR' means here (dossier definitions), why approval-gated is not the same as default, and what the receipt proves. Des drafts this.]",
+      "[COPY: One-paragraph stance on ZDR: what 'ZDR' means here (report definitions), why approval-gated is not the same as default, and what the receipt proves. Des drafts this.]",
     providers: ZDR_PROVIDERS,
     honesty: [
       { label: "ZDR posture & exact clause quotes", status: "verified" },
@@ -224,7 +224,7 @@ async function FilterCompare({
             <th style={th}>Abuse-log retention</th>
             <th style={th}>Certs</th>
             <th style={th}>7d probes (EU-measured)</th>
-            <th style={th}>Dossier</th>
+            <th style={th}>Report</th>
           </tr>
         </thead>
         <tbody>
@@ -283,7 +283,7 @@ async function FilterCompare({
           {present.length === 0 && (
             <tr>
               <td style={td} colSpan={7}>
-                The API returned no dossiers when this page was generated. Refresh shortly.
+                The API returned no reports when this page was generated. Refresh shortly.
               </td>
             </tr>
           )}
@@ -292,8 +292,8 @@ async function FilterCompare({
 
       {missingDossiers.length > 0 && (
         <div style={{ marginTop: "18px", fontSize: "13px", color: "var(--warn)" }}>
-          No audited dossier yet for: {missingDossiers.join(", ")}. They are excluded from the
-          table until a verified dossier is published, rather than shown with guessed values.
+          No audited report yet for: {missingDossiers.join(", ")}. They are excluded from the
+          table until a verified report is published, rather than shown with guessed values.
         </div>
       )}
 
@@ -461,7 +461,7 @@ async function HostVsHostPage({
 
       {missing.length > 0 && (
         <div style={{ marginTop: "18px", fontSize: "13px", color: "var(--warn)" }}>
-          No audited dossier for: {missing.join(", ")}. Their rows show prices but no compliance data.
+          No audited report for: {missing.join(", ")}. Their rows show prices but no compliance data.
         </div>
       )}
 

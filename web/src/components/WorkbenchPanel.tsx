@@ -717,7 +717,7 @@ export default function WorkbenchPanel({
               <div className="ctrl-hint">
                 {maxTtft !== null
                   ? "Measured hosts only; still-probing endpoints are hidden while active."
-                  : "Measured TTFT p50 (7d probe). Chain per audited dossier."}
+                  : "Measured TTFT p50 (7d probe). Chain per audited report."}
               </div>
             </div>
             <div className="ctrl-block">
@@ -1219,7 +1219,7 @@ function RowWithDrawer(props: {
                   </>
                 ) : (
                   <p className="clause-text">
-                    No audited compliance dossier for {provider ?? "this host"} yet. This row is ranked on verified
+                    No audited compliance report for {provider ?? "this host"} yet. This row is ranked on verified
                     pricing{aa != null ? " and the AA intelligence reference" : ""}.
                   </p>
                 )}
@@ -1268,7 +1268,7 @@ function RowWithDrawer(props: {
                     </button>
                   )}
                   <Link href={`/providers/${encodeURIComponent(provider ?? "")}`} onClick={(e) => e.stopPropagation()}>
-                    Full {provider} dossier &rarr;
+                    Full {provider} report &rarr;
                   </Link>
                 </div>
               </div>
@@ -1324,7 +1324,7 @@ function SwitchColumn({ rec, idx }: { rec: Rec; idx: number }) {
       return {
         code: `// ${provider} is not pinned through OpenRouter in the audited dossier.\n// Use Direct SDK or LiteLLM Config to keep 0 intermediary hops.`,
         note: "No verified OpenRouter pin for this host.",
-        linkLabel: "View host dossier",
+        linkLabel: "View host report",
         linkHref: `/providers/${encodeURIComponent(provider)}`,
       };
     }

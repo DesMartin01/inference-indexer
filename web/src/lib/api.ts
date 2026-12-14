@@ -635,7 +635,7 @@ export interface ProviderCompliance {
  * Audited compliance dossier for one provider (GET /v1/providers/{name}/compliance).
  * Card-level data: returns null instead of throwing so a single missing
  * dossier never takes the page down (the ISR last-good rule is for page-load-
- * bearing fetches; dossiers render an honest "no audited dossier" state).
+ * bearing fetches; reports render an honest "no audited report" state).
  */
 export async function getProviderCompliance(providerName: string): Promise<ProviderCompliance | null> {
   try {

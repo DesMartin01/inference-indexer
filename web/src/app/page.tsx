@@ -47,8 +47,8 @@ const SPEC_LEDGER = [
   },
   {
     name: "Audited privacy and geography",
-    body: "Human-verified DPA dossiers per provider: ZDR posture, retention windows, forwarding carve-outs, EU entity vs EU-hosted, with exact clause quotes and primary-source links.",
-    proof: "15 dossiers, receipts",
+    body: "Human-verified DPA reports per provider: ZDR posture, retention windows, forwarding carve-outs, EU entity vs EU-hosted, with exact clause quotes and primary-source links.",
+    proof: "15 reports, receipts",
     caption: "Every published change carries its audit date",
   },
   {
@@ -195,7 +195,7 @@ export default async function HomePage() {
         {/* Coverage strip */}
         <section className="coverage-strip">
           <div className="ii-container coverage-inner">
-            <div className="coverage-title">Audited hosts, human-verified dossiers</div>
+            <div className="coverage-title">Audited hosts, human-verified reports</div>
             <div className="coverage-names">
               {rosterDossiers.map((d) => (
                 <Link
@@ -378,7 +378,7 @@ export default async function HomePage() {
                   <strong>MCP server</strong> with 10 tools including recommend and explain
                 </li>
                 <li>
-                  <strong>Compliance dossiers</strong> as JSON:{" "}
+                  <strong>Compliance reports</strong> as JSON:{" "}
                   <code>GET /v1/providers/{"{name}"}/compliance</code>
                 </li>
               </ul>
